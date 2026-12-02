@@ -280,7 +280,10 @@ export function CapabilitiesStory() {
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const [step, setStep] = useState(0);
-  useMotionValueEvent(scrollYProgress, "change", (v) => setStep(v < 0.34 ? 0 : v < 0.67 ? 1 : 2));
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    if (typeof window !== "undefined" && !window.matchMedia("(min-width: 1024px)").matches) return;
+    setStep(v < 0.34 ? 0 : v < 0.67 ? 1 : 2);
+  });
 
   return (
     <section className="bg-background text-dashboard-ink" aria-labelledby="for-employers">
@@ -289,7 +292,7 @@ export function CapabilitiesStory() {
           <div className="lg:col-span-5">
             <p className="font-urbanist text-sm font-bold uppercase tracking-[0.25em] text-secondary">For employers</p>
             <h2 id="for-employers" className="lx-story-title mt-3">Hire certified people in three steps.</h2>
-            <ol className="mt-8 border-l-2 md:mt-10 border-border">
+            <ol className="mt-8 hidden border-l-2 md:mt-10 border-border lg:block">
               {STEPS.map((st, i) => {
                 const on = i === step;
                 return (
@@ -307,12 +310,38 @@ export function CapabilitiesStory() {
                 );
               })}
             </ol>
+            <div className="mt-6 lg:hidden">
+              <div role="tablist" aria-label="Hiring steps" className="grid grid-cols-3 gap-1 rounded-full bg-muted p-1">
+                {STEPS.map((st, i) => (
+                  <button key={st.title} type="button" role="tab" aria-selected={i === step} onClick={() => setStep(i)}
+                    className={`min-h-[44px] rounded-full font-urbanist text-sm font-extrabold transition-colors ${i === step ? "bg-dashboard-ink text-dashboard-on-ink shadow" : "text-dashboard-ink/60"}`}>
+                    Step {i + 1}
+                  </button>
+                ))}
+              </div>
+              <motion.div key={`m-${step}`} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+                <h3 className="mt-5 font-urbanist text-2xl font-extrabold tracking-tight">{STEPS[step].title}</h3>
+                <p className="mt-1 text-[15px] leading-relaxed text-dashboard-ink/75">{STEPS[step].body}</p>
+                <div className="mt-5 overflow-hidden rounded-3xl bg-card shadow-xl shadow-dashboard-ink/15 ring-1 ring-border">
+                  <div className="relative h-28">
+                    <img src={hirePhoto} alt="" className="h-full w-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-dashboard-ink/80 to-dashboard-ink/10" />
+                    <div className="absolute inset-x-4 bottom-3 flex items-end justify-between text-dashboard-on-ink">
+                      <div><p className="text-[11px] font-semibold uppercase tracking-wider opacity-80">Open role</p><p className="font-urbanist text-lg font-extrabold">Customer Success Lead</p></div>
+                      <span className="flex items-center gap-1 rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-bold text-dashboard-ink"><BadgeCheck className="h-3.5 w-3.5 text-secondary" />Verified</span>
+                    </div>
+                  </div>
+                  <div className="p-3"><StepView step={step} /></div>
+                </div>
+                <p className="mt-2 text-center text-xs text-dashboard-ink/60">Illustrative preview with sample names.</p>
+              </motion.div>
+            </div>
             <button type="button" onClick={() => navigate("/signup")}
               className="group mt-8 flex min-h-[56px] w-full justify-center sm:w-auto sm:justify-start md:mt-10 items-center gap-3 rounded-full bg-dashboard-ink px-8 font-urbanist text-lg font-bold text-dashboard-on-ink transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-dashboard-ink/30">
               Start hiring free<ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
             </button>
           </div>
-          <div className="relative lg:col-span-7">
+          <div className="relative hidden lg:col-span-7 lg:block">
             <div className="relative overflow-hidden rounded-[2.5rem]">
               <img src={hirePhoto} alt="A meeting table set for an interview, with a resume folder and two coffees" className="h-[600px] w-full object-cover sm:h-[560px] md:h-[640px]" />
               <div className="absolute inset-0 bg-gradient-to-t from-dashboard-ink/70 via-dashboard-ink/10 to-transparent" />
