@@ -57,22 +57,24 @@ export function ProfilePage() {
   // OR when coming from onboarding completion
   useEffect(() => {
     if (!profile.isLoading && user?.id) {
-      // If coming from onboarding, always show modal
+      // The onboarding carousel already offered the CV import and collected the card,
+      // so arriving from it must not ask "CV or scratch?" a second time.
       if (location.state?.fromOnboarding) {
-        setChoiceModalOpen(true);
+        localStorage.setItem(`profileChoiceMade_${user.id}`, 'true');
         // Clear the state to prevent reopening on refresh
         window.history.replaceState({}, document.title);
         return;
       }
       
       // Otherwise, check if core fields are missing
-      const missingCore = !profile.userTitle || !profile.aboutText || (profile.userSkills?.length || 0) === 0;
+      // Onboarding never asks for an About text, so only a missing headline or skills means the card is unstarted.
+      const missingCore = !profile.userTitle || (profile.userSkills?.length || 0) === 0;
       const choiceMade = localStorage.getItem(`profileChoiceMade_${user.id}`) === 'true';
       if (missingCore && !choiceMade) {
         setChoiceModalOpen(true);
       }
     }
-  }, [profile.isLoading, profile.userTitle, profile.aboutText, profile.userSkills, user?.id, location.state]);
+  }, [profile.isLoading, profile.userTitle, profile.userSkills, user?.id, location.state]);
 
   const handleChooseManual = () => {
     if (user?.id) {

@@ -2,19 +2,37 @@ import { ExperienceItem, EducationItem, LanguageItem } from "@/hooks/profile/pro
 import { v4 as uuidv4 } from "@/utils/uuid";
 import { Json } from "@/integrations/supabase/types";
 
+const yearIn = (v: unknown): number | undefined => {
+  const m = typeof v === "number" ? String(v) : typeof v === "string" ? v.match(/(19|20)\d{2}/)?.[0] : undefined;
+  return m ? parseInt(m, 10) : undefined;
+};
+const yearsFromRange = (range: unknown): { start?: number; end?: number | null } => {
+  if (typeof range !== "string") return {};
+  const found = range.match(/(19|20)\d{2}/g) || [];
+  const current = /present|current|now|heden|actual/i.test(range);
+  return { start: found[0] ? parseInt(found[0], 10) : undefined, end: current ? null : found[1] ? parseInt(found[1], 10) : undefined };
+};
+const joinParts = (...parts: unknown[]) => parts.filter((x) => typeof x === "string" && x.trim()).map((x) => (x as string).trim()).join(", ");
+
 /**
- * Convert JSON from database to typed experience objects
+ * Convert JSON from database to typed experience objects.
+ * Also reads CV-import rows, which store company/duration instead of startYear/endYear.
  */
 export const convertJsonToExperienceItems = (jsonData: any): ExperienceItem[] => {
   if (!jsonData || !Array.isArray(jsonData)) return [];
-  
-  return jsonData.map((item: any) => ({
-    id: item.id || uuidv4(),
-    title: item.title || "",
-    description: item.description || "",
-    startYear: item.startYear || undefined,
-    endYear: item.endYear === null ? null : item.endYear || undefined
-  }));
+
+  return jsonData.map((item: any) => {
+    const range = yearsFromRange(item.duration);
+    const title = item.company && item.title && !String(item.title).includes(item.company) ? joinParts(item.title, item.company) : (item.title || item.company || "");
+    const end = item.endYear !== undefined ? item.endYear : item.isCurrentRole ? null : range.end ?? yearIn(item.endDate);
+    return {
+      id: item.id || uuidv4(),
+      title,
+      description: item.description || "",
+      startYear: item.startYear || range.start || yearIn(item.startDate),
+      endYear: end === null ? null : end || undefined
+    };
+  });
 };
 
 /**
@@ -33,18 +51,23 @@ export const convertExperienceItemsToJson = (items: ExperienceItem[]): Json => {
 };
 
 /**
- * Convert JSON from database to typed education objects
+ * Convert JSON from database to typed education objects.
+ * Also reads CV-import rows, which store degree/institution/year instead of title.
  */
 export const convertJsonToEducationItems = (jsonData: any): EducationItem[] => {
   if (!jsonData || !Array.isArray(jsonData)) return [];
-  
-  return jsonData.map((item: any) => ({
-    id: item.id || uuidv4(),
-    title: item.title || "",
-    description: item.description || "",
-    startYear: item.startYear || undefined,
-    endYear: item.endYear === null ? null : item.endYear || undefined
-  }));
+
+  return jsonData.map((item: any) => {
+    const range = yearsFromRange(item.year);
+    const end = item.endYear !== undefined ? item.endYear : range.end ?? (range.start ? undefined : yearIn(item.graduationYear));
+    return {
+      id: item.id || uuidv4(),
+      title: item.title || joinParts(item.degree, item.institution),
+      description: item.description || "",
+      startYear: item.startYear || range.start,
+      endYear: end === null ? null : end || undefined
+    };
+  });
 };
 
 /**

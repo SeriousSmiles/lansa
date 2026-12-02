@@ -132,7 +132,7 @@ export function SeekerFlow({ userId, draft, setDraft, onChangeRole, onFinish }: 
       return (
         <CarouselFrame {...common} aside={preview} title="Where are you right now?" lead="This tailors the jobs and learning you see first."
           onBack={() => back('intro')} nextDisabled={!p.professional_stage}
-          onNext={() => go('identity', { professional_stage: p.professional_stage }, 1, { career_path: 'student' })}>
+          onNext={() => go('identity', { professional_stage: p.professional_stage }, 1, { career_path: p.professional_stage === 'student' ? 'student' : null })}>
           <ChoiceList name="Career stage" value={(p.professional_stage || null) as any} onChange={(v) => setP({ ...p, professional_stage: v })}
             options={[
               { value: 'student', label: 'Still studying', detail: 'Internships, first jobs and part-time work', icon: <GraduationCap className="h-5 w-5" /> },
