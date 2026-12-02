@@ -1,5 +1,5 @@
 /**
- * /resume/print/:token — the page the Puppeteer render worker navigates to.
+ * /resume/print/:token, the page the Puppeteer render worker navigates to.
  *
  * The token is a short-lived, HMAC-signed id issued by the `export-resume`
  * edge function. This page exchanges the token for a payload via the
@@ -7,7 +7,7 @@
  * exactly the paper size so `page.pdf({ preferCSSPageSize: true })` in the
  * worker produces a pixel-perfect vector PDF.
  *
- * This route is intentionally NOT wrapped in <Guard> — the token itself is
+ * This route is intentionally NOT wrapped in <Guard>, the token itself is
  * the credential. It refuses to render without a valid, unexpired token.
  */
 

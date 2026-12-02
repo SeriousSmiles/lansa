@@ -18,7 +18,7 @@ export const CTASection = () => {
           Build Your Resume. Learn From Local Mentors. Get Discovered.
         </h2>
         <p className="mt-5 text-white/80 font-public-sans text-base md:text-lg max-w-xl mx-auto leading-relaxed">
-          Create a professional resume, print it, and learn from local teachers and mentors — all for free. Ready to stand out? Get Lansa Certified and start appearing in front of businesses looking for your talent.
+          Create a professional resume, print it, and learn from local teachers and mentors, all for free. Ready to stand out? Get Lansa Certified and start appearing in front of businesses looking for your talent.
         </p>
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
           <Button

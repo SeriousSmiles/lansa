@@ -142,7 +142,7 @@ export const jobFeedService = {
 
       if (error) throw error;
 
-      // Transform data to expected format — keep nested organizations/companies
+      // Transform data to expected format, keep nested organizations/companies
       // so consumers can use the shared getJobLogo() helper, matching the feed shape.
       return (data || []).map((app: any) => {
         const j = app.job_listings_v2;
@@ -163,7 +163,7 @@ export const jobFeedService = {
             is_remote: j.is_remote,
             salary_range: j.salary_range,
             company_name: j.organizations?.name || j.companies?.name || 'Unknown Company',
-            // Nested objects (preferred) — used by getJobLogo()
+            // Nested objects (preferred), used by getJobLogo()
             organizations: j.organizations || undefined,
             companies: j.companies || undefined,
             // Flattened fallbacks (kept for backwards compatibility)

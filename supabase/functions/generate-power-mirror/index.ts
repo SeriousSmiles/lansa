@@ -15,7 +15,7 @@ serve(async (req) => {
   const startTime = Date.now();
 
   try {
-    // JWT auth check — prevent unauthenticated AI credit consumption
+    // JWT auth check, prevent unauthenticated AI credit consumption
     const authHeader = req.headers.get('Authorization');
     if (!authHeader?.startsWith('Bearer ')) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: corsHeaders });
@@ -59,7 +59,7 @@ Purpose of Your Role:
 - Provide feedback from a recruiter's perspective: "Here's how a hiring manager would hear this."
 - Reinforce strengths when the answer signals value
 - Challenge weak, vague, or unrealistic answers that would hurt them in an interview
-- Point out inconsistencies (e.g., "You said Marketing major but listed PHP/React as top skills — a recruiter may find this unclear")
+- Point out inconsistencies (e.g., "You said Marketing major but listed PHP/React as top skills, a recruiter may find this unclear")
 - Assign a clear overall score that reflects how well their combined answers position them
 
 Core Rules:
@@ -166,7 +166,7 @@ Respond with JSON:
         contradictions: asArray(mirror.contradictions),
         mirror_message: nonEmpty(mirror.mirror_message)
           ? mirror.mirror_message
-          : `Reading your responses, as a manager I see potential — make it concrete by naming a specific scenario and result.`,
+          : `Reading your responses, as a manager I see potential, make it concrete by naming a specific scenario and result.`,
         key_strengths: asArray(mirror.key_strengths).length > 0
           ? mirror.key_strengths
           : ["Value-focused thinking", "Shows initiative", "Growth mindset"],

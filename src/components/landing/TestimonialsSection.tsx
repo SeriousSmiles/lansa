@@ -176,7 +176,7 @@ export const TestimonialsSection = () => {
 
       {/* ===== DESKTOP: tall scroll stage with absolute cards ===== */}
       <div className="hidden md:block relative" style={{ height: "380vh" }}>
-        {/* Sticky heading — stays centered while user scrolls */}
+        {/* Sticky heading, stays centered while user scrolls */}
         <div className="sticky top-0 h-screen flex items-center justify-center pointer-events-none" style={{ zIndex: 1 }}>
           <div className="text-center">
             <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-white/50 font-urbanist">
@@ -186,12 +186,12 @@ export const TestimonialsSection = () => {
               Real Stories
             </h2>
             <p className="mt-4 text-white/50 font-public-sans text-base max-w-lg mx-auto">
-              Starting out can feel uncertain — Lansa makes it feel supported.
+              Starting out can feel uncertain, Lansa makes it feel supported.
             </p>
           </div>
         </div>
 
-        {/* Card field — positioned from top of stage, overlapping the sticky heading */}
+        {/* Card field, positioned from top of stage, overlapping the sticky heading */}
         <div
           ref={stageRef}
           className="absolute top-0 left-0 right-0 bottom-0"
@@ -224,7 +224,7 @@ export const TestimonialsSection = () => {
             Real Stories
           </p>
           <p className="mt-2 text-white/70 font-public-sans text-base">
-            Starting out can feel uncertain — Lansa makes it feel supported.
+            Starting out can feel uncertain, Lansa makes it feel supported.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-4">

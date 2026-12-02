@@ -16,7 +16,7 @@ const STEPS = [
       </>
     ),
     body:
-      "Skip the resume gymnastics. Lansa's guided builder turns your background — even if it's untraditional — into a profile that lands.",
+      "Skip the resume gymnastics. Lansa's guided builder turns your background, even if it's untraditional, into a profile that lands.",
     image: p2,
     alt: "Young professional working on his laptop in a bright café",
   },

@@ -124,7 +124,7 @@ export function StudentDemographicsStep({
 
           <div className="text-center pt-4">
             <p className="text-sm text-muted-foreground">
-              ✨ You're doing great — this helps us personalize your experience.
+              ✨ You're doing great, this helps us personalize your experience.
             </p>
           </div>
         </div>

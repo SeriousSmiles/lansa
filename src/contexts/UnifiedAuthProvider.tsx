@@ -174,13 +174,13 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
 
       const userId = currentSession.user.id;
 
-      // Fetch all data BEFORE setting session — prevents race condition where
+      // Fetch all data BEFORE setting session, prevents race condition where
       // isAuthenticated becomes true before hasCompletedOnboarding is set,
       // causing DefaultRoute to incorrectly redirect to /onboarding.
       const data = await fetchAllUserData(userId);
 
       // Update display name if we got one from DB
-      // Now set ALL state atomically — session + user data in same render cycle
+      // Now set ALL state atomically, session + user data in same render cycle
       // This prevents DefaultRoute from seeing isAuthenticated=true before hasCompletedOnboarding is set
       setSession(currentSession);
       setUser({
@@ -375,7 +375,7 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
 
 // ─── Hooks (backward-compatible) ─────────────────────────────────
 
-/** Primary hook — full access to unified state */
+/** Primary hook, full access to unified state */
 export function useUnifiedAuth() {
   const ctx = React.useContext(UnifiedAuthContext);
   if (!ctx) throw new Error("useUnifiedAuth must be used within UnifiedAuthProvider");

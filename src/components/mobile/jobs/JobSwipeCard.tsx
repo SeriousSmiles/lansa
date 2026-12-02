@@ -157,7 +157,7 @@ export function JobSwipeCard({ job, x, isTop = false, onTap, depth = 0 }: JobSwi
         </div>
       )}
 
-      {/* AI highlights — short callouts */}
+      {/* AI highlights, short callouts */}
       <div className="px-5 mt-4 mb-4 flex-1 min-h-0 flex flex-col">
         <div className="flex items-center gap-1.5 mb-2.5">
           <Sparkles className="w-3.5 h-3.5 text-primary" />
@@ -210,7 +210,7 @@ export function JobSwipeCard({ job, x, isTop = false, onTap, depth = 0 }: JobSwi
         </div>
       </div>
 
-      {/* Swipe overlays — only on top card */}
+      {/* Swipe overlays, only on top card */}
       {isTop && x && <SwipeOverlays x={x} />}
     </div>
   );

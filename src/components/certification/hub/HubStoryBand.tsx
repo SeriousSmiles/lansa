@@ -8,7 +8,7 @@ const CHAPTERS = [
     eyebrow: "Chapter 01 · Verified, not assumed",
     headline: "A claim on a CV is a guess. A Lansa cert is proof.",
     body:
-      "Sector-specific exams test the things employers actually hire for — accountability, applied thinking, workplace intelligence — and put a verified mark on your profile.",
+      "Sector-specific exams test the things employers actually hire for, accountability, applied thinking, workplace intelligence, and put a verified mark on your profile.",
     placement: "image-left" as const,
     tone: "cream" as const,
     src: storyVerified,
@@ -26,7 +26,7 @@ const CHAPTERS = [
     eyebrow: "Chapter 03 · Apply with weight behind your name",
     headline: "Live listings, opened to you.",
     body:
-      "Once you're certified you can apply to real jobs from real Curaçao businesses — and your application lands with a verified badge attached.",
+      "Once you're certified you can apply to real jobs from real Curaçao businesses, and your application lands with a verified badge attached.",
     placement: "image-left" as const,
     tone: "cream" as const,
     src: storyApply,

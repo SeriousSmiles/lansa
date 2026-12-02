@@ -55,14 +55,14 @@ export function PricingSlide({ openDetail }: PricingSlideProps) {
           <span className="text-[28px] md:text-[40px] lg:text-[56px] font-black text-white leading-[1.1]">Priced for Growth.</span>
         </h2>
         <p className="text-[13px] lg:text-[16px] text-white/40 font-['Urbanist'] font-light mb-4 lg:mb-6 text-center max-w-[500px]">
-          One plan, full access. Choose a commitment — the longer, the more you save.
+          One plan, full access. Choose a commitment, the longer, the more you save.
         </p>
 
         {/* Open Beta callout */}
         <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-2 mb-6 lg:mb-10">
           <Sparkles className="h-3.5 w-3.5 text-[hsl(var(--lansa-orange))]" />
           <span className="text-[11px] lg:text-[12px] text-white/50 font-['Urbanist']">
-            Open Beta — select pilot companies get free access.{" "}
+            Open Beta, select pilot companies get free access.{" "}
             <button
               onClick={() => openDetail({
                 title: "Open Beta Program",
@@ -71,8 +71,8 @@ export function PricingSlide({ openDetail }: PricingSlideProps) {
                   "Full platform access at no cost during the pilot period",
                   "Direct line to our product team for feedback",
                   "Priority when new features launch",
-                  "No commitment required — just real feedback",
-                  "Limited spots available — apply now",
+                  "No commitment required, just real feedback",
+                  "Limited spots available, apply now",
                 ],
                 stat: "Free Pilot"
               })}
@@ -83,7 +83,7 @@ export function PricingSlide({ openDetail }: PricingSlideProps) {
           </span>
         </div>
 
-        {/* Commitment picker — 3 columns */}
+        {/* Commitment picker, 3 columns */}
         <div className="flex gap-3 lg:gap-4 w-full max-w-[700px] mb-6 lg:mb-10">
           {COMMITMENTS.map((c) => (
             <button
@@ -119,17 +119,17 @@ export function PricingSlide({ openDetail }: PricingSlideProps) {
         {/* Features + CTA */}
         <button
           onClick={() => openDetail({
-            title: `Lansa for Business — ${plan.label}`,
+            title: `Lansa for Business, ${plan.label}`,
             description: `Full platform access at XCG ${plan.monthly}/month (XCG ${plan.total.toLocaleString()} total).${plan.savings > 0 ? ` Save ${plan.savings}% vs monthly.` : ''}`,
             bullets: [
-              "Unlimited candidate swipes — browse the entire certified talent pool",
+              "Unlimited candidate swipes, browse the entire certified talent pool",
               "AI-powered candidate summaries save hours of manual review",
               "Priority job listings appear at the top of candidate feeds",
               "Full hiring analytics dashboard with pipeline tracking",
               "Job posting wizard with templates",
               "In-app messaging with candidates",
               "Dedicated onboarding support for your team",
-              "All candidates are Lansa Certified — verified, practical skills",
+              "All candidates are Lansa Certified, verified, practical skills",
             ],
             stat: `XCG ${plan.monthly}/mo`
           })}
@@ -145,7 +145,7 @@ export function PricingSlide({ openDetail }: PricingSlideProps) {
             ))}
           </div>
           <div className="w-full py-2.5 lg:py-3 rounded-lg bg-[hsl(var(--lansa-blue))] text-center text-[13px] lg:text-[14px] font-semibold text-white font-['Urbanist'] group-hover:opacity-90 transition-opacity">
-            Get Started — {plan.label}
+            Get Started, {plan.label}
           </div>
         </button>
       </div>

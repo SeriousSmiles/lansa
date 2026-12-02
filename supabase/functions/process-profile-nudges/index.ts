@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
         .eq('step', nextStep)
         .maybeSingle();
       if (existing) {
-        // Already sent — just advance pointer to keep things moving
+        // Already sent, just advance pointer to keep things moving
         await supabase.from('profile_completion_state').update({ nudge_sequence_step: nextStep }).eq('user_id', row.user_id);
         results.push({ user_id: row.user_id, status: 'already_sent', step: nextStep });
         continue;

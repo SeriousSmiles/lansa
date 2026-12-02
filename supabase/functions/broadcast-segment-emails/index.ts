@@ -216,7 +216,7 @@ function wrapHtml(subject: string, headerAccent: string, accentBadge: string, he
         <tr><td style="padding:0 40px;"><hr style="border:0;border-top:1px solid #e5e7eb;margin:0;" /></td></tr>
         <tr>
           <td style="padding:24px 40px;text-align:center;">
-            <p style="color:#9ca3af;font-size:11px;margin:0 0 4px;">Lansa — Career Intelligence Platform</p>
+            <p style="color:#9ca3af;font-size:11px;margin:0 0 4px;">Lansa, Career Intelligence Platform</p>
             <p style="color:#9ca3af;font-size:11px;margin:0;">You're receiving this because you have a Lansa account.<br>
             <a href="${DASHBOARD_URL}" style="color:#6b7280;">Manage preferences</a></p>
           </td>
@@ -259,7 +259,7 @@ function buildSeekerEmail(p: SeekerEmailParams): { subject: string; html: string
   if (p.segment === 'purple') {
     headerAccent = '#6d28d9';
     accentBadge = '⭐ Advocate';
-    subject = `You're a Lansa Advocate, ${p.name} — thank you`;
+    subject = `You're a Lansa Advocate, ${p.name}, thank you`;
     headline = `You're at the top, ${p.name}. We see you.`;
     const achievements: string[] = [];
     if (p.certified) achievements.push('Lansa Certified');
@@ -269,18 +269,18 @@ function buildSeekerEmail(p: SeekerEmailParams): { subject: string; html: string
     if (p.actionCounts['power_skill_reframed']) achievements.push('Skills reframed with AI');
     const achievementText = achievements.length > 0
       ? `You've accomplished so much on your career journey: ${achievements.join(', ')}. That's real momentum.`
-      : `You've been one of our most consistent users — and it shows in your profile.`;
-    bodyText = `${achievementText} Thank you for trusting Lansa as part of your career story. Share it with someone who needs it — you could change their trajectory too.`;
+      : `You've been one of our most consistent users, and it shows in your profile.`;
+    bodyText = `${achievementText} Thank you for trusting Lansa as part of your career story. Share it with someone who needs it, you could change their trajectory too.`;
     ctaText = 'See Your Impact';
 
   } else if (p.segment === 'green') {
     headerAccent = '#059669';
     accentBadge = '🔥 Engaged';
-    subject = `You're building real momentum, ${p.name} — keep it up`;
+    subject = `You're building real momentum, ${p.name}, keep it up`;
     headline = `You're on fire, ${p.name}. Keep going.`;
     bodyText = nextFeature
-      ? `You've been consistently using Lansa — that puts you ahead of most candidates. Your next move to level up further: try the **${nextFeature}**. It could be the edge that gets you noticed by the right employer.`
-      : `You're using Lansa consistently — your AI Mirror, CV Builder, and job applications are all working together. Employers are actively searching. Stay visible and keep applying.`;
+      ? `You've been consistently using Lansa, that puts you ahead of most candidates. Your next move to level up further: try the **${nextFeature}**. It could be the edge that gets you noticed by the right employer.`
+      : `You're using Lansa consistently, your AI Mirror, CV Builder, and job applications are all working together. Employers are actively searching. Stay visible and keep applying.`;
     ctaText = nextFeature ? `Try ${nextFeature}` : 'Keep Going';
 
   } else if (p.segment === 'orange') {
@@ -290,7 +290,7 @@ function buildSeekerEmail(p: SeekerEmailParams): { subject: string; html: string
     headline = `You're building momentum, ${p.name}.`;
     const doneCount = Object.values(p.actionCounts).reduce((a, b) => a + b, 0);
     bodyText = nextFeature
-      ? `You've taken ${doneCount} action${doneCount !== 1 ? 's' : ''} — that's a great start. Your next move: try the **${nextFeature}**. It's one of the most powerful tools for getting noticed. Takes 5 minutes.`
+      ? `You've taken ${doneCount} action${doneCount !== 1 ? 's' : ''}, that's a great start. Your next move: try the **${nextFeature}**. It's one of the most powerful tools for getting noticed. Takes 5 minutes.`
       : `You're making real progress on Lansa. Keep building your profile with the AI Skill Reframer, CV Builder, and Job Discovery to stay ahead of the competition.`;
     ctaText = nextFeature ? `Try ${nextFeature}` : 'Keep Going';
 
@@ -301,8 +301,8 @@ function buildSeekerEmail(p: SeekerEmailParams): { subject: string; html: string
     subject = `Don't let your progress fade, ${p.name}`;
     headline = `Your career momentum is waiting, ${p.name}.`;
     bodyText = nextFeature
-      ? `You haven't tried the **${nextFeature}** yet — it's one of the most powerful tools for getting visible to employers. The AI Skill Reframer, Power Mirror, CV Builder, and Job Discovery are all ready for you. Take 5 minutes today.`
-      : `Your Lansa profile is set up and ready. Employers are actively looking for candidates — use the AI tools to reframe your skills, polish your CV, and get discovered.`;
+      ? `You haven't tried the **${nextFeature}** yet, it's one of the most powerful tools for getting visible to employers. The AI Skill Reframer, Power Mirror, CV Builder, and Job Discovery are all ready for you. Take 5 minutes today.`
+      : `Your Lansa profile is set up and ready. Employers are actively looking for candidates, use the AI tools to reframe your skills, polish your CV, and get discovered.`;
     ctaText = nextFeature ? `Try ${nextFeature}` : 'Come Back';
   }
 
@@ -342,27 +342,27 @@ function buildEmployerEmail(p: EmployerEmailParams): { subject: string; html: st
     if (p.actionCounts['candidate_accepted']) achievements.push(`${p.actionCounts['candidate_accepted']} candidate${p.actionCounts['candidate_accepted'] > 1 ? 's' : ''} accepted`);
     const achievementText = achievements.length > 0
       ? `Your hiring activity stands out: ${achievements.join(', ')}. That's what building a great team looks like.`
-      : `You've been consistently active on Lansa — and the candidates notice.`;
+      : `You've been consistently active on Lansa, and the candidates notice.`;
     bodyText = `${achievementText} Thank you for using Lansa to find talent. Keep reviewing your pipeline to find your next great hire.`;
     ctaText = 'Review Pipeline';
 
   } else if (p.segment === 'green') {
     headerAccent = '#059669';
     accentBadge = '🔥 Actively Hiring';
-    subject = `Your hiring pipeline is active, ${p.name} — keep reviewing`;
+    subject = `Your hiring pipeline is active, ${p.name}, keep reviewing`;
     headline = `You're actively hiring on Lansa, ${p.name}.`;
     bodyText = nextFeature
-      ? `You're making great hiring progress. Your next step: **${nextFeature}** — it helps you move candidates through your pipeline faster and find the right fit sooner.`
-      : `Your pipeline is strong — keep reviewing applications and shortlisting candidates. The right hire is likely already in your queue.`;
+      ? `You're making great hiring progress. Your next step: **${nextFeature}**, it helps you move candidates through your pipeline faster and find the right fit sooner.`
+      : `Your pipeline is strong, keep reviewing applications and shortlisting candidates. The right hire is likely already in your queue.`;
     ctaText = 'Review Candidates';
 
   } else if (p.segment === 'orange') {
     headerAccent = '#d97706';
     accentBadge = '⚡ Getting Started';
-    subject = `Your hiring pipeline is ready, ${p.name} — next step inside`;
+    subject = `Your hiring pipeline is ready, ${p.name}, next step inside`;
     headline = `You've started hiring on Lansa, ${p.name}.`;
     bodyText = nextFeature
-      ? `You've taken your first hiring steps — great start. Your next move: **${nextFeature}**. Qualified candidates are already on Lansa looking for opportunities like yours.`
+      ? `You've taken your first hiring steps, great start. Your next move: **${nextFeature}**. Qualified candidates are already on Lansa looking for opportunities like yours.`
       : `You're building your hiring pipeline on Lansa. Keep reviewing applications and browsing candidates to find your next team member.`;
     ctaText = nextFeature ? nextFeature : 'View Pipeline';
 
@@ -373,8 +373,8 @@ function buildEmployerEmail(p: EmployerEmailParams): { subject: string; html: st
     subject = `Your hiring pipeline needs attention, ${p.name}`;
     headline = `Your next hire is waiting, ${p.name}.`;
     bodyText = nextFeature
-      ? `You haven't **${nextFeature === 'Post a Job' ? 'posted a job yet' : nextFeature === 'Browse Candidates' ? 'browsed candidates yet' : 'shortlisted a candidate yet'}**. Qualified candidates are actively looking on Lansa right now — post a role or browse the talent pool to get started.`
-      : `It's been a while since you've been active. Your hiring pipeline on Lansa is ready — come back, review your open applications, and find your next hire.`;
+      ? `You haven't **${nextFeature === 'Post a Job' ? 'posted a job yet' : nextFeature === 'Browse Candidates' ? 'browsed candidates yet' : 'shortlisted a candidate yet'}**. Qualified candidates are actively looking on Lansa right now, post a role or browse the talent pool to get started.`
+      : `It's been a while since you've been active. Your hiring pipeline on Lansa is ready, come back, review your open applications, and find your next hire.`;
     ctaText = 'View Pipeline';
   }
 

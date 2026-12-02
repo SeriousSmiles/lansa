@@ -32,7 +32,7 @@ export function ProfileCompletionCard({ className = "" }: { className?: string }
               Profile completion
             </p>
             <h2 className="text-lg md:text-xl font-bold text-[#191f71] leading-tight">
-              You're {score}% ready — finish strong
+              You're {score}% ready, finish strong
             </h2>
           </div>
         </div>

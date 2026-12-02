@@ -76,7 +76,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 // ─── SVG Seal Badge ───────────────────────────────────────────────────────────
-// Tick marks computed as path data (no loops at render time — pre-computed)
+// Tick marks computed as path data (no loops at render time, pre-computed)
 function buildTickPaths(cx: number, cy: number, r1: number, r2: number, count: number): string[] {
   const paths: string[] = [];
   for (let i = 0; i < count; i++) {
@@ -416,7 +416,7 @@ export default function CertificateDoc({
   const bars = scoreBars.length > 0 ? scoreBars : fallbackBars;
 
   return (
-    <Document title={`Lansa Certificate — ${candidateName}`} author="Lansa">
+    <Document title={`Lansa Certificate, ${candidateName}`} author="Lansa">
       <Page size="A4" orientation="landscape" style={styles.page}>
         {/* ── LEFT PANEL ── */}
         <View style={styles.leftPanel}>
@@ -445,7 +445,7 @@ export default function CertificateDoc({
             </View>
           </View>
 
-          {/* Bottom left — verify code */}
+          {/* Bottom left, verify code */}
           <View style={{ alignItems: 'center' }}>
             <Text style={{ fontSize: 6.5, color: '#6B7280', letterSpacing: 0.8, textAlign: 'center', fontFamily: 'Helvetica' }}>
               VERIFICATION CODE

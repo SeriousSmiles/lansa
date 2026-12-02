@@ -63,7 +63,7 @@ export function MyApplications() {
   };
 
   const handleViewDetails = (app: Application) => {
-    // Convert to JobListing format for modal — preserve original nested
+    // Convert to JobListing format for modal, preserve original nested
     // organizations/companies so getJobLogo() resolves consistently.
     setSelectedJob({
       id: app.job.id,

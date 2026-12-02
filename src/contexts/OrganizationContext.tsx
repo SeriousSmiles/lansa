@@ -247,7 +247,7 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
     return activeMembership?.role === 'admin' || activeMembership?.role === 'owner';
   }, [activeMembership]);
 
-  // refreshUserState is now obtained directly from useUserState() — no window global needed
+  // refreshUserState is now obtained directly from useUserState(), no window global needed
 
   const value: OrganizationContextValue = {
     activeOrganization,

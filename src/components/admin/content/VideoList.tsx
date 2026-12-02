@@ -61,7 +61,7 @@ export function VideoList({ videos, onEdit }: VideoListProps) {
                   </Badge>
                 )}
               </TableCell>
-              <TableCell>{video.category || "—"}</TableCell>
+              <TableCell>{video.category || "-"}</TableCell>
               <TableCell>{formatDuration(video.duration_seconds)}</TableCell>
               <TableCell>
                 <Switch

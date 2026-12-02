@@ -45,7 +45,7 @@ export default function SignupPage() {
         <div className="ob-verify"><MailCheck className="h-10 w-10" aria-hidden /></div>
         <button type="button" className="ob-alt" onClick={resend} disabled={resendState === 'sending'}>{resendState === 'sending' ? 'Sending…' : 'Resend the email'}</button>
         {resendState === 'sent' && <p className="ob-hint" role="status">{resendMsg}</p>}
-        <button type="button" className="ob-alt" onClick={() => navigate('/login')}>I’ve confirmed — sign in</button>
+        <button type="button" className="ob-alt" onClick={() => navigate('/login')}>I’ve confirmed, sign in</button>
       </CarouselFrame></>);
   }
 

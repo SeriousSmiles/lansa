@@ -52,7 +52,7 @@ export function AICareerPlanCard({ autoOpen }: AICareerPlanCardProps) {
   // Still loading
   if (isComplete === null) return null;
 
-  // Completed state — compact success card
+  // Completed state, compact success card
   if (isComplete) {
     return (
       <Card className="border-border bg-card/60">
@@ -61,7 +61,7 @@ export function AICareerPlanCard({ autoOpen }: AICareerPlanCardProps) {
             <CheckCircle className="w-4 h-4 text-primary" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-foreground">AI Career Plan — Active</p>
+            <p className="text-sm font-semibold text-foreground">AI Career Plan, Active</p>
             {powerSkillPreview && (
               <p className="text-xs text-muted-foreground mt-0.5 truncate">"{powerSkillPreview}"</p>
             )}
@@ -86,7 +86,7 @@ export function AICareerPlanCard({ autoOpen }: AICareerPlanCardProps) {
     );
   }
 
-  // Incomplete state — prominent invite card
+  // Incomplete state, prominent invite card
   return (
     <>
       <Card className="border-2 border-primary/20 bg-gradient-to-br from-primary/5 via-card to-secondary/5 shadow-sm">

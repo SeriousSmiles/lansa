@@ -139,7 +139,7 @@ export function WhoIsInterestedSection() {
               Who's Interested in You
             </h3>
             <p className="text-xs text-muted-foreground">
-              {interested.length} employer{interested.length !== 1 ? "s" : ""} expressed interest — review and connect
+              {interested.length} employer{interested.length !== 1 ? "s" : ""} expressed interest, review and connect
             </p>
           </div>
         </div>

@@ -80,7 +80,7 @@ export function SectorShowcase({ progress, userId, onStart }: SectorShowcaseProp
           </h2>
         </div>
         <p className="text-sm font-public-sans font-light text-foreground/60 max-w-[40ch]">
-          Each exam is 40 questions, ~40 seconds each, sector-specific. XCG 25 once — verified for life.
+          Each exam is 40 questions, ~40 seconds each, sector-specific. XCG 25 once, verified for life.
         </p>
       </div>
 

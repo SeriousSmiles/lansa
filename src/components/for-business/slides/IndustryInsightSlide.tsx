@@ -136,12 +136,12 @@ const INDUSTRY_CONFIG: Record<string, IndustryConfig> = {
 /* ──────────────────────── static fallbacks ───────────────────── */
 
 const FALLBACK_INSIGHTS: Record<string, AIInsight> = {
-  retail: { headline_stat: "$4,700", headline_label: "average cost per bad hire", analysis: "Retail turnover costs are among the highest — 1 in 3 new hires leave within 90 days.", recommendation: "Lansa's certification cuts early turnover to 1 in 10 by pre-verifying candidate fit before you invest in onboarding." },
-  hospitality: { headline_stat: "42 days", headline_label: "average time to fill", analysis: "Most hospitality businesses start hiring too late and scramble to fill positions with whoever is available.", recommendation: "Lansa's pre-certified talent pool drops average fill time to 5 days — start 2 weeks out and still be fully staffed." },
-  tech: { headline_stat: "94%", headline_label: "employer satisfaction with Lansa hires", analysis: "Only 55% of tech hires match their CV claims in practice. The gap between promise and performance is expensive.", recommendation: "Lansa Certified developers are pre-tested on real-world skills — stop guessing, start verifying." },
-  healthcare: { headline_stat: "28 shifts", headline_label: "left uncovered per slow verification", analysis: "Manual credential verification creates dangerous staffing gaps during critical periods.", recommendation: "Lansa pre-verifies credentials before candidates enter the pool — they arrive deployment-ready, day one." },
-  finance: { headline_stat: "75 hrs", headline_label: "wasted screening per quarter", analysis: "Finance teams screen far more candidates than necessary because they lack reliable pre-qualification.", recommendation: "Lansa shows you only certified, pre-ranked matches — most businesses hire within 5 candidate reviews." },
-  other: { headline_stat: "Free", headline_label: "to start with Lansa", analysis: "The average business spends too long on unqualified applicants and high turnover.", recommendation: "Start with Lansa for free — 10 swipes/month, full job posting wizard, and access to the certified talent pool." },
+  retail: { headline_stat: "$4,700", headline_label: "average cost per bad hire", analysis: "Retail turnover costs are among the highest, 1 in 3 new hires leave within 90 days.", recommendation: "Lansa's certification cuts early turnover to 1 in 10 by pre-verifying candidate fit before you invest in onboarding." },
+  hospitality: { headline_stat: "42 days", headline_label: "average time to fill", analysis: "Most hospitality businesses start hiring too late and scramble to fill positions with whoever is available.", recommendation: "Lansa's pre-certified talent pool drops average fill time to 5 days, start 2 weeks out and still be fully staffed." },
+  tech: { headline_stat: "94%", headline_label: "employer satisfaction with Lansa hires", analysis: "Only 55% of tech hires match their CV claims in practice. The gap between promise and performance is expensive.", recommendation: "Lansa Certified developers are pre-tested on real-world skills, stop guessing, start verifying." },
+  healthcare: { headline_stat: "28 shifts", headline_label: "left uncovered per slow verification", analysis: "Manual credential verification creates dangerous staffing gaps during critical periods.", recommendation: "Lansa pre-verifies credentials before candidates enter the pool, they arrive deployment-ready, day one." },
+  finance: { headline_stat: "75 hrs", headline_label: "wasted screening per quarter", analysis: "Finance teams screen far more candidates than necessary because they lack reliable pre-qualification.", recommendation: "Lansa shows you only certified, pre-ranked matches, most businesses hire within 5 candidate reviews." },
+  other: { headline_stat: "Free", headline_label: "to start with Lansa", analysis: "The average business spends too long on unqualified applicants and high turnover.", recommendation: "Start with Lansa for free, 10 swipes/month, full job posting wizard, and access to the certified talent pool." },
 };
 
 /* ──────────────────────── component ─────────────────────────── */
@@ -202,7 +202,7 @@ export function IndustryInsightSlide({ industry }: IndustryInsightSlideProps) {
 
   return (
     <div className="w-full h-full flex flex-col lg:flex-row overflow-hidden">
-      {/* Photo panel — desktop only */}
+      {/* Photo panel, desktop only */}
       <div className="hidden lg:block lg:w-[45%] relative">
         <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${config.image})` }} />
         <div className="absolute inset-0 bg-gradient-to-r from-black/30 to-[hsl(215,85%,12%)]/90" />
@@ -271,7 +271,7 @@ export function IndustryInsightSlide({ industry }: IndustryInsightSlideProps) {
             {isFallback && (
               <div className="flex items-center gap-2 text-[12px] text-white/40 font-['Urbanist'] bg-white/5 rounded-lg px-3 py-2">
                 <AlertCircle className="w-3.5 h-3.5" />
-                AI temporarily unavailable — showing industry benchmark
+                AI temporarily unavailable, showing industry benchmark
               </div>
             )}
 

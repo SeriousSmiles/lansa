@@ -30,7 +30,7 @@ export function HubHero({ certifiedCount, totalSectors, highestScore, onPrimary,
             <p className="mt-6 text-[15px] md:text-[17px] leading-[1.7] font-public-sans font-light text-background/75 max-w-[52ch]">
               The Lansa certification is how Curaçao employers separate signal from noise. Pass one
               exam in your sector, become verified, and start showing up in front of businesses with
-              live job listings — instead of waiting to be found.
+              live job listings, instead of waiting to be found.
             </p>
           </div>
 
@@ -58,7 +58,7 @@ export function HubHero({ certifiedCount, totalSectors, highestScore, onPrimary,
               <div>
                 <p className="text-[10px] uppercase tracking-[0.22em] font-medium">Highest score</p>
                 <p className="font-urbanist font-thin text-2xl text-background mt-1">
-                  {highestScore > 0 ? `${highestScore.toFixed(0)}%` : "—"}
+                  {highestScore > 0 ? `${highestScore.toFixed(0)}%` : "-"}
                 </p>
               </div>
             </div>

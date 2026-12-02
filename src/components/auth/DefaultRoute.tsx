@@ -21,7 +21,7 @@ export function DefaultRoute() {
     navigate(getRoleHomePath({ userType, isAdmin }), { replace: true, state: { fromRedirect: true } });
   }, [loading, isAuthenticated, userType, hasCompletedOnboarding, isAdmin, navigate]);
 
-  // CRITICAL: Show loader while auth resolves — prevents landing page flash
+  // CRITICAL: Show loader while auth resolves, prevents landing page flash
   if (loading && !isRefreshing) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -35,7 +35,7 @@ export function DefaultRoute() {
     return <Index />;
   }
 
-  // Authenticated but waiting for redirect effect — show loader, not landing page
+  // Authenticated but waiting for redirect effect, show loader, not landing page
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <LoadingSpinner />

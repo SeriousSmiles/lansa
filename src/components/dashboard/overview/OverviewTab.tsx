@@ -23,13 +23,13 @@ export function OverviewTab({ userName, role, goal, insight, highlightActions, i
 
   return (
     <div className="space-y-6">
-      {/* Listing Activation — only renders for certified seekers */}
+      {/* Listing Activation, only renders for certified seekers */}
       <ListingActivationCard />
 
-      {/* AI Career Plan card — shown to all job seekers */}
+      {/* AI Career Plan card, shown to all job seekers */}
       <AICareerPlanCard autoOpen={openAIPlan} />
 
-      {/* Analytics and Certification + Who's Interested — masonry grid */}
+      {/* Analytics and Certification + Who's Interested, masonry grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 min-w-0">
         <div className="lg:col-span-2 h-full min-w-0">
           <SeekerSnapshotCard />

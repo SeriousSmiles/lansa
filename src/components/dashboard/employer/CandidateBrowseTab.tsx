@@ -89,7 +89,7 @@ export function CandidateBrowseTab() {
       setSwipeCount(prev => prev + 1);
 
       // Note: In-app notifications are now handled server-side via DB trigger
-      // (notify_candidate_on_swipe_trigger) — no client-side notification needed here
+      // (notify_candidate_on_swipe_trigger), no client-side notification needed here
 
       // Check for match if it was a right swipe
       if (direction === 'right') {
@@ -117,7 +117,7 @@ export function CandidateBrowseTab() {
     }
   };
 
-  // With certifiedOnly=true the pool is finite — no infinite scroll needed
+  // With certifiedOnly=true the pool is finite, no infinite scroll needed
   const handleEndReached = () => {
     return;
   };

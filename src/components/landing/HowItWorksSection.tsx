@@ -11,7 +11,7 @@ const steps = [
     icon: UserPlus,
     title: "Build Your Profile",
     description:
-      "Sign up for free, answer a few guided questions, and let our AI craft your professional profile and CV instantly — no writing experience needed. In under five minutes, you'll have a polished profile ready to share with employers.",
+      "Sign up for free, answer a few guided questions, and let our AI craft your professional profile and CV instantly, no writing experience needed. In under five minutes, you'll have a polished profile ready to share with employers.",
     image: homepage5,
   },
   {
@@ -27,7 +27,7 @@ const steps = [
     icon: Briefcase,
     title: "Connect & Get Hired",
     description:
-      "Employers browse certified talent, match with candidates who fit their needs, and reach out directly through the platform. No middlemen, no gatekeeping — just real opportunities.",
+      "Employers browse certified talent, match with candidates who fit their needs, and reach out directly through the platform. No middlemen, no gatekeeping, just real opportunities.",
     image: homepage7,
   },
 ];
@@ -71,11 +71,11 @@ export const HowItWorksSection = () => {
             Simple by Design
           </p>
           <h2 className="text-3xl font-bold font-urbanist text-foreground md:text-5xl leading-tight">
-            From Sign-Up to Hired —{" "}
+            From Sign-Up to Hired -{" "}
             <span className="text-primary">In Three Steps</span>
           </h2>
           <p className="mt-4 text-muted-foreground font-public-sans text-base md:text-lg leading-relaxed">
-            We removed every barrier between you and your next opportunity. No résumé writers, no expensive courses, no waiting — just clear steps forward.
+            We removed every barrier between you and your next opportunity. No résumé writers, no expensive courses, no waiting, just clear steps forward.
           </p>
         </motion.div>
       </div>

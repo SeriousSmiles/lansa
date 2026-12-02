@@ -1,5 +1,5 @@
 /**
- * <ResumeDocument> — the single vector-first renderer.
+ * <ResumeDocument>, the single vector-first renderer.
  *
  * Used in three places identically:
  *   1. The Resume Editor live preview.
@@ -10,7 +10,7 @@
  * `page.pdf({ preferCSSPageSize: true })` in the worker produces a true vector
  * PDF with selectable text and ATS-parseable structure.
  *
- * Everything visual is driven by DesignTokens — no hardcoded colors, no
+ * Everything visual is driven by DesignTokens, no hardcoded colors, no
  * hardcoded fonts, no template-specific components. To add a new "template"
  * you produce a new DesignTokens preset, not a new React tree.
  */
@@ -499,7 +499,7 @@ function formatRange(start?: string | number, end?: string | number | null, isCu
   const s = start ? String(start) : '';
   const e = isCurrent ? 'Present' : end ? String(end) : '';
   if (!s && !e) return '';
-  return `${s}${s && e ? ' — ' : ''}${e}`;
+  return `${s}${s && e ? ' - ' : ''}${e}`;
 }
 
 function ResumeDocumentStyles({

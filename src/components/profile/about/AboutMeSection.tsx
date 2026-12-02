@@ -202,7 +202,7 @@ export function AboutMeSection({
         </div>
       </div>
 
-      {/* AI Activation Prompt — shown before calling AI when Career Goal Plan not complete */}
+      {/* AI Activation Prompt, shown before calling AI when Career Goal Plan not complete */}
       {showActivationPrompt && (
         <div className="mb-4">
           <AIActivationPrompt onUseGeneral={proceedWithAI} />

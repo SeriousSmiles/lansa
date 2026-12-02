@@ -20,7 +20,7 @@ interface PortalPageShellProps {
   fullBleed?: boolean;
   /** Removes vertical padding under the header (when header is shown). */
   tightTop?: boolean;
-  /** Optional right-side context (Profile/AI/Activity) for legacy passing — defaults provided by PortalContextPanel. */
+  /** Optional right-side context (Profile/AI/Activity) for legacy passing, defaults provided by PortalContextPanel. */
   contextRole?: string;
   contextGoal?: string;
   className?: string;
@@ -33,7 +33,7 @@ interface PortalPageShellProps {
  *   • Centred content with optional title header
  *   • PortalContextPanel (right slide-over drawer)
  *
- * Page bodies remain unchanged — only the chrome around them is unified.
+ * Page bodies remain unchanged, only the chrome around them is unified.
  */
 export function PortalPageShell({
   eyebrow,

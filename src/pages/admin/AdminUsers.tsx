@@ -193,7 +193,7 @@ export default function AdminUsers() {
       }
       return (data || []) as { user_id: string; last_sign_in_at: string | null }[];
     },
-    staleTime: 60_000, // cache for 1 min — auth data changes rarely
+    staleTime: 60_000, // cache for 1 min, auth data changes rarely
   });
 
   // Build a lookup map: user_id → last_sign_in_at
@@ -432,7 +432,7 @@ export default function AdminUsers() {
                 <div className="text-xl md:text-2xl font-bold text-purple-600">{stats?.colors.purple || 0}</div>
               </div>
             </TooltipTrigger>
-            <TooltipContent className="text-xs max-w-xs">Advocate — Consistently uses Lansa for its core purpose, creates outputs, and returns regularly. Highest engagement score.</TooltipContent>
+            <TooltipContent className="text-xs max-w-xs">Advocate, Consistently uses Lansa for its core purpose, creates outputs, and returns regularly. Highest engagement score.</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -442,7 +442,7 @@ export default function AdminUsers() {
                 <div className="text-xl md:text-2xl font-bold text-green-600">{stats?.colors.green || 0}</div>
               </div>
             </TooltipTrigger>
-            <TooltipContent className="text-xs max-w-xs">Engaged — Actively using 2–3+ key features in the last 30 days. Strong positive signal.</TooltipContent>
+            <TooltipContent className="text-xs max-w-xs">Engaged, Actively using 2–3+ key features in the last 30 days. Strong positive signal.</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -452,7 +452,7 @@ export default function AdminUsers() {
                 <div className="text-xl md:text-2xl font-bold text-orange-600">{stats?.colors.orange || 0}</div>
               </div>
             </TooltipTrigger>
-            <TooltipContent className="text-xs max-w-xs">Underused — Completed onboarding and has used some features, but activity is infrequent or limited to 1 tool.</TooltipContent>
+            <TooltipContent className="text-xs max-w-xs">Underused, Completed onboarding and has used some features, but activity is infrequent or limited to 1 tool.</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -462,7 +462,7 @@ export default function AdminUsers() {
                 <div className="text-xl md:text-2xl font-bold text-red-600">{stats?.colors.red || 0}</div>
               </div>
             </TooltipTrigger>
-            <TooltipContent className="text-xs max-w-xs">Drifting — No meaningful action in 21+ days. Score halved by recency penalty. Automated nudge email sent when entering this segment.</TooltipContent>
+            <TooltipContent className="text-xs max-w-xs">Drifting, No meaningful action in 21+ days. Score halved by recency penalty. Automated nudge email sent when entering this segment.</TooltipContent>
           </Tooltip>
         </div>
 

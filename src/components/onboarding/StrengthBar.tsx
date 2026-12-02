@@ -23,17 +23,17 @@ export function StrengthBar({ strength, weakestDimension }: StrengthBarProps) {
   const getThresholdInfo = () => {
     if (strength < 0.5) {
       return {
-        text: "Weak — managers can't see the outcome yet.",
+        text: "Weak, managers can't see the outcome yet.",
         color: "text-red-600"
       };
     } else if (strength < 0.7) {
       return {
-        text: "Getting there — make it specific and measurable.",
+        text: "Getting there, make it specific and measurable.",
         color: "text-yellow-600"
       };
     } else {
       return {
-        text: "Strong — this reads like value.",
+        text: "Strong, this reads like value.",
         color: "text-green-600"
       };
     }

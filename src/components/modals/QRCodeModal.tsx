@@ -151,7 +151,7 @@ export function QRCodeModal({ isOpen, onClose, userName }: QRCodeModalProps) {
           ctx.restore();
           photoLoaded = true;
         } catch {
-          // CORS or load failure — fall through to initials
+          // CORS or load failure, fall through to initials
         }
       }
 

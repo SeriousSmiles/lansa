@@ -37,11 +37,11 @@ interface UserDrawerProps {
 const SEEKER_SIGNALS = [
   {
     key: 'job_applied', label: 'Job Applied', icon: Briefcase, tier: 'high',
-    tooltip: 'Number of times this user applied to a job listing (job_applied action). Strongest intent signal — they are actively seeking work.'
+    tooltip: 'Number of times this user applied to a job listing (job_applied action). Strongest intent signal, they are actively seeking work.'
   },
   {
     key: 'resume_exported', label: 'CV Exported', icon: FileText, tier: 'high',
-    tooltip: 'Number of times this user exported their resume/CV (resume_exported action). Output creation — high-value signal.'
+    tooltip: 'Number of times this user exported their resume/CV (resume_exported action). Output creation, high-value signal.'
   },
   {
     key: 'profile_shared', label: 'Profile Shared', icon: Eye, tier: 'high',
@@ -53,11 +53,11 @@ const SEEKER_SIGNALS = [
   },
   {
     key: 'power_skill_reframed', label: 'Skill Reframed', icon: Brain, tier: 'medium',
-    tooltip: 'Times the AI Skill Reframer was used — the user submitted a skill and received an employer-framed version (power_skill_reframed action). Logged via DB trigger on user_power_skills.'
+    tooltip: 'Times the AI Skill Reframer was used, the user submitted a skill and received an employer-framed version (power_skill_reframed action). Logged via DB trigger on user_power_skills.'
   },
   {
     key: 'ai_mirror_used', label: 'AI Mirror', icon: Brain, tier: 'medium',
-    tooltip: 'Times this user ran the AI Power Mirror review — generating a hire-signal score and manager-read summary (ai_mirror_used action). Logged via DB trigger on ai_mirror_reviews.'
+    tooltip: 'Times this user ran the AI Power Mirror review, generating a hire-signal score and manager-read summary (ai_mirror_used action). Logged via DB trigger on ai_mirror_reviews.'
   },
   {
     key: 'goal_90day_created', label: '90-Day Goal', icon: Target, tier: 'medium',
@@ -77,7 +77,7 @@ const SEEKER_SIGNALS = [
   },
   {
     key: 'dashboard_visited', label: 'Dashboard Visit', icon: Activity, tier: 'low',
-    tooltip: 'Number of times this user loaded the main dashboard. Low-value signal — indicates app opens but not meaningful feature usage.'
+    tooltip: 'Number of times this user loaded the main dashboard. Low-value signal, indicates app opens but not meaningful feature usage.'
   },
   {
     key: 'insight_opened', label: 'AI Insight', icon: Zap, tier: 'low',
@@ -88,7 +88,7 @@ const SEEKER_SIGNALS = [
 const EMPLOYER_SIGNALS = [
   {
     key: 'candidate_accepted', label: 'Accepted Candidate', icon: CheckCircle, tier: 'high',
-    tooltip: 'Number of job applicants this employer has accepted or moved forward (candidate_accepted action). Full-cycle completion — highest value employer signal.'
+    tooltip: 'Number of job applicants this employer has accepted or moved forward (candidate_accepted action). Full-cycle completion, highest value employer signal.'
   },
   {
     key: 'job_posted', label: 'Job Posted', icon: Briefcase, tier: 'medium',
@@ -104,7 +104,7 @@ const EMPLOYER_SIGNALS = [
   },
   {
     key: 'dashboard_visited', label: 'Dashboard Visit', icon: Activity, tier: 'low',
-    tooltip: 'Number of times this employer loaded the dashboard. Low-value signal — app opens but not meaningful action.'
+    tooltip: 'Number of times this employer loaded the dashboard. Low-value signal, app opens but not meaningful action.'
   },
 ];
 
@@ -120,11 +120,11 @@ const INTENT_TOOLTIPS: Record<string, string> = {
   building: 'User is actively building their profile, skills, and career positioning.',
   ready: 'User has completed key profile sections and is ready for employer visibility.',
   matched: 'User has been matched with or connected to an employer.',
-  placed: 'User has been placed in a role — highest positive outcome.',
+  placed: 'User has been placed in a role, highest positive outcome.',
 };
 
 const COLOR_OVERRIDE_TOOLTIPS: Record<string, string> = {
-  none: 'No override — the auto-calculated score (color_auto) will be used. This is the default.',
+  none: 'No override, the auto-calculated score (color_auto) will be used. This is the default.',
   purple: 'Override to Advocate. Use when a user is clearly high-value but their tracked actions are incomplete.',
   green: 'Override to Engaged. Use when a user is actively using Lansa but the score hasn\'t caught up.',
   orange: 'Override to Underused. Use when a user has potential but isn\'t using the right features.',
@@ -133,7 +133,7 @@ const COLOR_OVERRIDE_TOOLTIPS: Record<string, string> = {
 
 function SignalBadge({ count, tier }: { count: number; tier: string }) {
   if (count === 0) return (
-    <span className="text-xs text-muted-foreground/50 font-mono">—</span>
+    <span className="text-xs text-muted-foreground/50 font-mono">-</span>
   );
   return (
     <span className={`text-xs font-bold px-1.5 py-0.5 rounded border ${TIER_COLORS[tier as keyof typeof TIER_COLORS]}`}>
@@ -361,7 +361,7 @@ export function UserDrawer({ userId, open, onClose, onUpdate }: UserDrawerProps)
                 </div>
                 <p className="text-sm text-muted-foreground truncate">{user.email}</p>
                 {userAnswers?.user_type && (
-                  <p className="text-xs text-muted-foreground/70 mt-0.5">{userAnswers.user_type} · {userAnswers.career_path || '—'}</p>
+                  <p className="text-xs text-muted-foreground/70 mt-0.5">{userAnswers.user_type} · {userAnswers.career_path || '-'}</p>
                 )}
                 <div className="flex items-center gap-2 mt-2 flex-wrap">
                   {effectiveColor && <ColorChip color={effectiveColor} />}
@@ -385,7 +385,7 @@ export function UserDrawer({ userId, open, onClose, onUpdate }: UserDrawerProps)
                 <TooltipTrigger asChild>
                   <div className="rounded-lg border p-3 text-center cursor-help">
                     <div className="text-2xl font-bold text-foreground">
-                      {daysSinceActive !== null ? daysSinceActive : '—'}
+                      {daysSinceActive !== null ? daysSinceActive : '-'}
                     </div>
                     <div className="text-xs text-muted-foreground mt-1">Days Inactive</div>
                     {daysSinceActive !== null && (
@@ -396,7 +396,7 @@ export function UserDrawer({ userId, open, onClose, onUpdate }: UserDrawerProps)
                   </div>
                 </TooltipTrigger>
                 <TooltipContent className="text-xs max-w-xs">
-                  Days since this user's last tracked action in user_actions or last chat message. "—" means no actions have ever been recorded. Drifting = 21+ days inactive (score is halved by the scoring engine).
+                  Days since this user's last tracked action in user_actions or last chat message. "-" means no actions have ever been recorded. Drifting = 21+ days inactive (score is halved by the scoring engine).
                 </TooltipContent>
               </Tooltip>
 
@@ -506,7 +506,7 @@ export function UserDrawer({ userId, open, onClose, onUpdate }: UserDrawerProps)
                       </div>
                     </TooltipTrigger>
                     <TooltipContent className="text-xs">
-                      This user is opted in to the employer catalogue — recruiters can see their profile.
+                      This user is opted in to the employer catalogue, recruiters can see their profile.
                     </TooltipContent>
                   </Tooltip>
                 )}
@@ -520,7 +520,7 @@ export function UserDrawer({ userId, open, onClose, onUpdate }: UserDrawerProps)
                   <h4 className="font-semibold text-sm flex items-center gap-2">
                     <Clock className="w-4 h-4 text-primary" />
                     Recent Actions
-                    <InfoTooltip content="Raw event log from user_actions — the last 20 tracked events. Shows exact action types and timestamps. All entries are auto-inserted by DB triggers or explicit tracking calls." />
+                    <InfoTooltip content="Raw event log from user_actions, the last 20 tracked events. Shows exact action types and timestamps. All entries are auto-inserted by DB triggers or explicit tracking calls." />
                   </h4>
                   <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => setShowAllActions(v => !v)}>
                     {showAllActions ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -544,7 +544,7 @@ export function UserDrawer({ userId, open, onClose, onUpdate }: UserDrawerProps)
             <div className="border rounded-lg p-4 space-y-4">
               <h4 className="font-semibold text-sm flex items-center gap-2">
                 Manual Override
-                <InfoTooltip content="Admin color overrides take precedence over the auto-calculated color_auto score and will NOT be changed by the scoring engine. Use sparingly — overrides can mask real data. Clear the override (set to None) to let the engine score normally." />
+                <InfoTooltip content="Admin color overrides take precedence over the auto-calculated color_auto score and will NOT be changed by the scoring engine. Use sparingly, overrides can mask real data. Clear the override (set to None) to let the engine score normally." />
               </h4>
               <div className="space-y-2">
                 <Label className="text-xs text-muted-foreground flex items-center gap-1">
@@ -581,7 +581,7 @@ export function UserDrawer({ userId, open, onClose, onUpdate }: UserDrawerProps)
               <div className="space-y-2">
                 <Label className="text-xs text-muted-foreground flex items-center gap-1">
                   Intent Stage
-                  <InfoTooltip content="Admin-assigned journey stage. This is a manual label for your tracking purposes — it does NOT affect scoring or emails. Use it to track where a user is in their Lansa journey." />
+                  <InfoTooltip content="Admin-assigned journey stage. This is a manual label for your tracking purposes, it does NOT affect scoring or emails. Use it to track where a user is in their Lansa journey." />
                 </Label>
                 <RadioGroup
                   value={selectedIntent}

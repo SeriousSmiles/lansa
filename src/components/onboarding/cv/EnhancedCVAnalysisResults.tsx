@@ -178,7 +178,7 @@ export function EnhancedCVAnalysisResults({
                   {expandedSections.found ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                 </div>
                 <CardDescription>
-                  Great start — we extracted {data.extractedData.skills.length} skills and {data.extractedData.experience.length} experiences
+                  Great start, we extracted {data.extractedData.skills.length} skills and {data.extractedData.experience.length} experiences
                 </CardDescription>
               </CardHeader>
             </CollapsibleTrigger>

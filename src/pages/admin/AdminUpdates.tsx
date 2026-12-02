@@ -205,7 +205,7 @@ export default function AdminUpdates() {
                     </div>
                   </div>
                   <div className="flex flex-col md:flex-row gap-1 md:gap-2 shrink-0">
-                    {/* Notify Users button — only for published updates */}
+                    {/* Notify Users button, only for published updates */}
                     {isPast && (
                       <Button
                         size="sm"

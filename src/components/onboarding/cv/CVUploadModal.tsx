@@ -229,7 +229,7 @@ export function CVUploadModal({ open, onOpenChange, onComplete }: CVUploadModalP
               <ul className="text-sm text-muted-foreground space-y-1.5">
                 <li className="flex items-start gap-2">
                   <span className="mt-0.5 text-destructive">•</span>
-                  Scanned / image-only PDFs — no selectable text
+                  Scanned / image-only PDFs, no selectable text
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="mt-0.5 text-destructive">•</span>

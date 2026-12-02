@@ -77,10 +77,10 @@ export function Guard({
   // ─── 2. Admin check ─────────────────────────────────────────────
   if (admin) {
     if (!isAdmin) return <Navigate to="/" replace />;
-    return children; // Admin bypass — skip onboarding/type checks
+    return children; // Admin bypass, skip onboarding/type checks
   }
 
-  // Admins can access any in-app page — bypass onboarding / type restrictions.
+  // Admins can access any in-app page, bypass onboarding / type restrictions.
   // (Initial post-login landing is handled by DefaultRoute, not here.)
   if (isAdmin) {
     return children;

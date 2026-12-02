@@ -188,7 +188,7 @@ Deno.serve(async (req) => {
         employerName,
       });
     } else if (notification_type === 'match_created') {
-      // Use metadata.other_user_id directly — avoids race condition with thread creation
+      // Use metadata.other_user_id directly, avoids race condition with thread creation
       let otherPartyName = 'your match';
       const otherUserId = metadata?.other_user_id;
       if (otherUserId) {

@@ -1,12 +1,12 @@
 /**
- * resume-print-fetch — invoked by the /resume/print/:token page in the app.
+ * resume-print-fetch, invoked by the /resume/print/:token page in the app.
  *
  * Accepts a token, verifies it against `resume_print_jobs.token_hash`, and
  * returns the stored payload (design data + tokens). Rows expire after 10
  * minutes and are marked consumed on first successful fetch so a leaked
  * token has a small blast radius.
  *
- * verify_jwt is false (managed by Lovable) — the token itself is the auth.
+ * verify_jwt is false (managed by Lovable), the token itself is the auth.
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -48,7 +48,7 @@ serve(async (req) => {
     if (!job) return json({ error: 'Invalid token' }, 404);
     if (new Date(job.expires_at) < new Date()) return json({ error: 'Token expired' }, 410);
 
-    // Mark consumed (idempotent — worker may reload the page)
+    // Mark consumed (idempotent, worker may reload the page)
     if (!job.consumed_at) {
       await supabase
         .from('resume_print_jobs')

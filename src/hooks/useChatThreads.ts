@@ -23,7 +23,7 @@ export function useChatThreads() {
     }
   }, [user]);
 
-  // Debounced reload — waits 600ms after last event before re-fetching.
+  // Debounced reload, waits 600ms after last event before re-fetching.
   // This prevents the race where markThreadRead hasn't committed yet when
   // the realtime UPDATE fires and would restore the old unread count.
   const debouncedReload = useCallback(() => {

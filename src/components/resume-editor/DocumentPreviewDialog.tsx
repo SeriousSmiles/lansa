@@ -1,5 +1,5 @@
 /**
- * DocumentPreviewDialog — renders <ResumeDocument> with the current
+ * DocumentPreviewDialog, renders <ResumeDocument> with the current
  * DesignTokens exactly as the vector export will produce it.
  * This is the migration bridge: what you preview here is what you export.
  */

@@ -37,7 +37,7 @@ export function MobileChatThread({ threadId, currentUserId, onBack }: MobileChat
       className="flex flex-col overflow-hidden bg-background"
       style={{ height: '100dvh' }}
     >
-      {/* Header — fixed at top */}
+      {/* Header, fixed at top */}
       <div
         className="flex items-center gap-2 px-4 pb-4 border-b border-border/40 bg-card flex-shrink-0 shadow-sm z-10"
         style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 16px)' }}
@@ -73,7 +73,7 @@ export function MobileChatThread({ threadId, currentUserId, onBack }: MobileChat
         </button>
       </div>
 
-      {/* Messages — scrollable middle */}
+      {/* Messages, scrollable middle */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto">
         <div className="px-4 py-5 space-y-1">
           {messages.length === 0 ? (
@@ -103,7 +103,7 @@ export function MobileChatThread({ threadId, currentUserId, onBack }: MobileChat
         </div>
       </div>
 
-      {/* Input — fixed at bottom */}
+      {/* Input, fixed at bottom */}
       <div
         className="px-4 border-t border-border/40 bg-card flex-shrink-0 shadow-[0_-1px_8px_0_rgba(0,0,0,0.06)]"
         style={{ paddingTop: '12px', paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}

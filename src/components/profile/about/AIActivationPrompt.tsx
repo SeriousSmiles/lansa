@@ -18,7 +18,7 @@ export function AIActivationPrompt({ onUseGeneral }: AIActivationPromptProps) {
         <div className="flex-1">
           <p className="text-sm font-semibold text-foreground">Get personalised AI suggestions</p>
           <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-            Complete your 5-min Career Goal Plan so your AI coach knows your background, skills, and goals — making every suggestion uniquely relevant to you.
+            Complete your 5-min Career Goal Plan so your AI coach knows your background, skills, and goals, making every suggestion uniquely relevant to you.
           </p>
         </div>
       </div>

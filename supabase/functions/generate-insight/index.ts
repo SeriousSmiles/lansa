@@ -61,7 +61,7 @@ serve(async (req) => {
       1) One clear insight that helps them see their situation differently
       2) One concrete action step they can take right now (end with this step)
 
-      Style: warm, direct, respectful, conversational, and grounded. Avoid fluff. If it feels natural, you may include a single local word in Papiamentu/Papiamento (e.g., dushi, huntu, kambio, pasa bon, tuma paso) — only when it fits. Reinforce that consistent actions on Lansa improve visibility over time.
+      Style: warm, direct, respectful, conversational, and grounded. Avoid fluff. If it feels natural, you may include a single local word in Papiamentu/Papiamento (e.g., dushi, huntu, kambio, pasa bon, tuma paso), only when it fits. Reinforce that consistent actions on Lansa improve visibility over time.
 
       User onboarding answers:
       ${JSON.stringify(userAnswers, null, 2)}
@@ -79,7 +79,7 @@ serve(async (req) => {
         body: JSON.stringify({
           model: 'gpt-4o-mini',
           messages: [
-            { role: 'system', content: `You are the Lansa In-App AI Coach — an expert guide in professional growth, visibility, and goal achievement.
+            { role: 'system', content: `You are the Lansa In-App AI Coach, an expert guide in professional growth, visibility, and goal achievement.
 
 Core purpose: help users communicate their unique value, take clear next steps, and build consistent visibility on Lansa.
 
@@ -191,16 +191,16 @@ function getFallbackInsight(identity?: string): string {
   // Personalized insights based on identity
   switch (identity) {
     case "Freelancer":
-      return "The freelancers who get respect aren't just good — they're clear about their value and position themselves accordingly.";
+      return "The freelancers who get respect aren't just good, they're clear about their value and position themselves accordingly.";
     case "Job-seeker":
       return "When you understand how your unique strengths connect to market needs, you stop competing and start attracting the right opportunities.";
     case "Student":
-      return "The most successful students don't wait for a degree to validate them — they actively curate experiences that showcase their unique perspective.";
+      return "The most successful students don't wait for a degree to validate them, they actively curate experiences that showcase their unique perspective.";
     case "Entrepreneur":
-      return "The entrepreneurs who break through fastest aren't necessarily the most innovative — they're the ones who make their innovation the easiest to understand and support.";
+      return "The entrepreneurs who break through fastest aren't necessarily the most innovative, they're the ones who make their innovation the easiest to understand and support.";
     case "Visionary":
-      return "The visionaries who make the biggest impact aren't necessarily the boldest — they're the ones who learned to communicate their ideas in ways that build bridges rather than walls.";
+      return "The visionaries who make the biggest impact aren't necessarily the boldest, they're the ones who learned to communicate their ideas in ways that build bridges rather than walls.";
     default:
-      return "The professionals who advance fastest aren't just good at what they do — they're intentional about how they're perceived and positioned in their field.";
+      return "The professionals who advance fastest aren't just good at what they do, they're intentional about how they're perceived and positioned in their field.";
   }
 }

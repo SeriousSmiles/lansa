@@ -87,7 +87,7 @@ export function ProfileCard({ role, goal }: ProfileCardProps) {
     if (isProfilePublic) {
       navigate(shareUrl);
     } else {
-      // Profile exists but isn't public — show the make-public prompt
+      // Profile exists but isn't public, show the make-public prompt
       navigate(shareUrl, { state: { isOwnProfile: true, userId: user.id, shareUrl } });
     }
   };

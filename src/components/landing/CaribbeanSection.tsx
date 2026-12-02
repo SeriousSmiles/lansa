@@ -32,7 +32,7 @@ export const CaribbeanSection = () => {
             </h2>
             <p className="text-muted-foreground font-public-sans text-base md:text-lg leading-relaxed">
               Lansa gives young professionals across the Caribbean the tools to
-              compete — globally. Build an AI-powered profile in minutes, earn
+              compete, globally. Build an AI-powered profile in minutes, earn
               verified certifications that employers trust, generate a
               professional CV for free, and connect directly with businesses
               looking for talent like you.

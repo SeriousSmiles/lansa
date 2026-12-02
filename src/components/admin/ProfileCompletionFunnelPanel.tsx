@@ -147,7 +147,7 @@ export function ProfileCompletionFunnelPanel() {
                         disabled={r.is_complete}
                       />
                     </td>
-                    <td className="px-3 py-2 font-medium">{r.email ?? '—'}</td>
+                    <td className="px-3 py-2 font-medium">{r.email ?? '-'}</td>
                     <td className="px-3 py-2">
                       <Badge variant={r.is_complete ? 'default' : 'secondary'} className="text-[10px]">
                         {r.score}%
@@ -155,7 +155,7 @@ export function ProfileCompletionFunnelPanel() {
                     </td>
                     <td className="px-3 py-2 text-muted-foreground">{r.missing_count}</td>
                     <td className="px-3 py-2 text-muted-foreground">
-                      {r.signed_up_at ? formatDistanceToNow(new Date(r.signed_up_at), { addSuffix: true }) : '—'}
+                      {r.signed_up_at ? formatDistanceToNow(new Date(r.signed_up_at), { addSuffix: true }) : '-'}
                     </td>
                     <td className="px-3 py-2">{r.nudge_sequence_step} / 5</td>
                     <td className="px-3 py-2 text-muted-foreground">

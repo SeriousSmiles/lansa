@@ -1,5 +1,5 @@
 /**
- * DesignTokensPanel — Phase 3 personalization UI.
+ * DesignTokensPanel, Phase 3 personalization UI.
  *
  * Edits the DesignTokens contract that drives both the live <ResumeDocument>
  * preview and the vector export pipeline. Everything visual a user can

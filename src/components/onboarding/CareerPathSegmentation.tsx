@@ -29,7 +29,7 @@ export function CareerPathSegmentation({ onSelect }: CareerPathSegmentationProps
   const careerPaths = {
     student: {
       title: "Career Advancement",
-      description: "Whether you're starting your career as a student or advancing to your next role as a professional — build the foundation for success",
+      description: "Whether you're starting your career as a student or advancing to your next role as a professional, build the foundation for success",
       features: [
         "Personalized career guidance & mentorship",
         "Internship, job & promotion opportunities", 

@@ -279,7 +279,7 @@ export function generateSegmentChangeEmail(data: SegmentChangeEmailData): { subj
       highlightText: '#7f1d1d',
       message: "It's been a while since we've seen you on Lansa. We've made improvements and would love to have you back!",
       tips: ['Check out our new features', 'Update your profile to attract opportunities', 'See personalized job recommendations', 'Connect with your professional network'],
-      sub: "We've made improvements — come see",
+      sub: "We've made improvements, come see",
     }
   };
 
@@ -309,7 +309,7 @@ export function generateSegmentChangeEmail(data: SegmentChangeEmailData): { subj
 
   return {
     subject: subjectMap[data.newSegment] || 'Your Lansa journey update',
-    html: wrapper(config.headerBg, header, body, "Questions? Reply to this email — we're here to help!", config.contentBg)
+    html: wrapper(config.headerBg, header, body, "Questions? Reply to this email, we're here to help!", config.contentBg)
   };
 }
 
@@ -326,7 +326,7 @@ export function generateChatRequestEmail(data: ChatRequestEmailData): { subject:
       <tr>
         <td style="background-color:#eff6ff;border-left:4px solid #1a56db;border-radius:0 8px 8px 0;padding:16px 20px;">
           <p style="margin:0 0 8px;font-size:15px;color:#1f2937;font-style:italic;font-family:Arial,Helvetica,sans-serif;">"${data.introNote}"</p>
-          <p style="margin:0;font-size:13px;color:#6b7280;font-family:Arial,Helvetica,sans-serif;">— ${data.requesterName}</p>
+          <p style="margin:0;font-size:13px;color:#6b7280;font-family:Arial,Helvetica,sans-serif;">- ${data.requesterName}</p>
         </td>
       </tr>
     </table>` : '';
@@ -354,8 +354,8 @@ export function generateChatAcceptedEmail(data: ChatAcceptedEmailData): { subjec
 
   const body = `
     ${p(`Hi ${data.recipientName},`)}
-    ${p(`Your connection with <strong>${withOrg}</strong> has been accepted — your private chat is now open!`)}
-    ${highlightBox('💬 Start your conversation now — introduce yourself and explore the opportunity together.', '#eff6ff', '#1a56db', '#1e40af')}
+    ${p(`Your connection with <strong>${withOrg}</strong> has been accepted, your private chat is now open!`)}
+    ${highlightBox('💬 Start your conversation now, introduce yourself and explore the opportunity together.', '#eff6ff', '#1a56db', '#1e40af')}
     ${p('Use the chat to discuss opportunities, ask questions, and take the next step together.')}
     ${ctaButton('Open Chat', `https://lansa.online${data.threadUrl}`, '#1a56db')}`;
 
@@ -399,7 +399,7 @@ export function generateNewMessageEmail(data: NewMessageEmailData): { subject: s
 export function generateEmployerInterestEmail(data: EmployerInterestEmailData): { subject: string; html: string } {
   const employerLine = data.employerName
     ? `<strong>${data.employerName}</strong> liked your profile on Lansa and expressed interest in connecting with you!`
-    : 'Great news — an employer on Lansa liked your profile and expressed interest in connecting with you!';
+    : 'Great news, an employer on Lansa liked your profile and expressed interest in connecting with you!';
 
   const header = `
     ${logoHtml()}
@@ -425,8 +425,8 @@ export function generateEmployerInterestEmail(data: EmployerInterestEmailData): 
 
 export function generateEmployerNudgeEmail(data: EmployerInterestEmailData): { subject: string; html: string } {
   const nudgeLine = data.employerName
-    ? `<strong>${data.employerName}</strong> sent you <strong>Super Interest</strong> on Lansa — they're especially excited about your profile and really want to connect!`
-    : 'An employer on Lansa sent you <strong>Super Interest</strong> — this means they\'re especially excited about your profile and really want to connect!';
+    ? `<strong>${data.employerName}</strong> sent you <strong>Super Interest</strong> on Lansa, they're especially excited about your profile and really want to connect!`
+    : 'An employer on Lansa sent you <strong>Super Interest</strong>, this means they\'re especially excited about your profile and really want to connect!';
 
   const header = `
     ${logoHtml()}
@@ -436,7 +436,7 @@ export function generateEmployerNudgeEmail(data: EmployerInterestEmailData): { s
   const body = `
     ${p(`Hi ${data.recipientName},`)}
     ${p(nudgeLine)}
-    ${highlightBox('⚡ Super Interest is a priority signal — don\'t miss this opportunity!', '#fef3c7', '#f59e0b', '#92400e')}
+    ${highlightBox('⚡ Super Interest is a priority signal, don\'t miss this opportunity!', '#fef3c7', '#f59e0b', '#92400e')}
     ${p("Visit your dashboard to discover who sent you super interest and decide if you'd like to connect back.")}
     ${ctaButton('View My Dashboard', `https://lansa.online${data.dashboardUrl}`, '#d97706')}`;
 
@@ -458,12 +458,12 @@ export function generateMatchCreatedEmail(data: MatchCreatedEmailData): { subjec
 
   const body = `
     ${p(`Hi ${data.recipientName},`)}
-    ${p(`Exciting news — you and <strong>${data.otherPartyName}</strong> have mutually matched on Lansa! A private chat is now open between you both.`)}
+    ${p(`Exciting news, you and <strong>${data.otherPartyName}</strong> have mutually matched on Lansa! A private chat is now open between you both.`)}
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:24px 0;">
       <tr>
         <td style="background-color:#ede9fe;border-radius:12px;padding:24px;text-align:center;">
           <p style="margin:0 0 6px;font-size:20px;font-weight:800;color:#4c1d95;font-family:Arial,Helvetica,sans-serif;">You ❤️ ${data.otherPartyName}</p>
-          <p style="margin:0;font-size:14px;color:#6d28d9;font-family:Arial,Helvetica,sans-serif;">Your chat is ready — say hello!</p>
+          <p style="margin:0;font-size:14px;color:#6d28d9;font-family:Arial,Helvetica,sans-serif;">Your chat is ready, say hello!</p>
         </td>
       </tr>
     </table>

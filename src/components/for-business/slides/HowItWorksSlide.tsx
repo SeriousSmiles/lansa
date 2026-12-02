@@ -13,7 +13,7 @@ const STEPS = [
         "Skills tagging matches you with certified candidates automatically",
         "Set salary range, location, and work mode in seconds",
         "Preview your listing as candidates will see it",
-        "Publish instantly — no approval queue",
+        "Publish instantly, no approval queue",
       ],
       stat: "< 5 minutes"
     }
@@ -28,7 +28,7 @@ const STEPS = [
       bullets: [
         "AI-powered matching ranks candidates by fit score",
         "View certification results, skills, and 90-day goals",
-        "Swipe right to shortlist, left to pass — it's that simple",
+        "Swipe right to shortlist, left to pass, it's that simple",
         "Save candidates to revisit later",
         "No more reading through 50 unqualified CVs",
       ],
@@ -43,7 +43,7 @@ const STEPS = [
       title: "Direct Connection",
       description: "When you find someone great, you're one tap away from starting a conversation.",
       bullets: [
-        "Built-in messaging — no email tag needed",
+        "Built-in messaging, no email tag needed",
         "Share job details and next steps in-app",
         "Track candidate status through your pipeline",
         "Schedule interviews directly from the chat",
@@ -72,7 +72,7 @@ export function HowItWorksSlide({ openDetail }: HowItWorksSlideProps) {
         </h2>
       </div>
 
-      {/* Steps — photo cards */}
+      {/* Steps, photo cards */}
       <div className="flex-1 flex flex-col lg:flex-row gap-4 lg:gap-6 px-6 md:px-12 lg:px-[120px] pb-6 lg:pb-16">
         {STEPS.map((step, i) => (
           <button

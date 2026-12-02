@@ -200,7 +200,7 @@ function buildProductUpdateEmail(p: ProductUpdateEmailParams): string {
         <!-- Footer -->
         <tr>
           <td style="padding:24px 40px;text-align:center;">
-            <p style="color:#9ca3af;font-size:11px;margin:0 0 4px;">Lansa — Career Intelligence Platform</p>
+            <p style="color:#9ca3af;font-size:11px;margin:0 0 4px;">Lansa, Career Intelligence Platform</p>
             <p style="color:#9ca3af;font-size:11px;margin:0;">You're receiving this because you have a Lansa account.<br>
             <a href="${DASHBOARD_URL}" style="color:#6b7280;">Manage preferences</a></p>
           </td>

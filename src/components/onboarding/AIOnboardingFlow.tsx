@@ -225,7 +225,7 @@ export function AIOnboardingFlow({ initialStep = 'welcome', onComplete: onComple
     try {
       setIsLoading(true);
       
-      // If invoked from dashboard modal — just call the callback (onboarding already marked complete)
+      // If invoked from dashboard modal, just call the callback (onboarding already marked complete)
       if (onCompleteProp) {
         toast.success('Career Goal Plan complete! Your AI coach is now personalised.');
         if (refreshUserState) await refreshUserState();
@@ -287,7 +287,7 @@ export function AIOnboardingFlow({ initialStep = 'welcome', onComplete: onComple
     },
     {
       before: "I studied psychology",
-      after: "I know how to design surveys that people actually answer — so we can get real feedback.",
+      after: "I know how to design surveys that people actually answer, so we can get real feedback.",
       category: "Research Skills"
     },
     {
@@ -391,7 +391,7 @@ export function AIOnboardingFlow({ initialStep = 'welcome', onComplete: onComple
             stepNumber={getStepNumber()}
             totalSteps={5}
             title="Tell us about yourself"
-            subtitle="We need both sides of your story — your education and your career — to match you accurately."
+            subtitle="We need both sides of your story, your education and your career, to match you accurately."
             image={demographicsImage}
           />
 
@@ -420,11 +420,11 @@ export function AIOnboardingFlow({ initialStep = 'welcome', onComplete: onComple
                 ))}
               </div>
 
-              {/* TAB 1 — As a Student */}
+              {/* TAB 1, As a Student */}
               {demoTab === 'student' && (
                 <div className="p-5 space-y-6">
                   <div>
-                    <p className="text-xs text-muted-foreground mb-1">This captures your formal education background — even if you've been working for years.</p>
+                    <p className="text-xs text-muted-foreground mb-1">This captures your formal education background, even if you've been working for years.</p>
                   </div>
 
                   {/* Academic Status */}
@@ -485,7 +485,7 @@ export function AIOnboardingFlow({ initialStep = 'welcome', onComplete: onComple
                 </div>
               )}
 
-              {/* TAB 2 — As a Working Professional */}
+              {/* TAB 2, As a Working Professional */}
               {demoTab === 'professional' && (
                 <div className="p-5 space-y-6">
                   {/* Still Studying Toggle */}
@@ -521,7 +521,7 @@ export function AIOnboardingFlow({ initialStep = 'welcome', onComplete: onComple
                     <div className={cn("rounded-xl border-2 border-dashed border-border p-6 text-center space-y-2 opacity-60")}>
                       <Lock className="h-8 w-8 mx-auto text-muted-foreground" />
                       <p className="text-sm text-muted-foreground font-medium">Complete this section once you've started your career journey</p>
-                      <p className="text-xs text-muted-foreground">Your student background is enough for now — we'll ask again as you grow.</p>
+                      <p className="text-xs text-muted-foreground">Your student background is enough for now, we'll ask again as you grow.</p>
                     </div>
                   ) : (
                     <div className="space-y-6">

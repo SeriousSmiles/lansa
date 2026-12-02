@@ -163,7 +163,7 @@ export const savedJobsService = {
   },
 
   /**
-   * Save a job to the "Interested" list — equivalent to a right swipe in the
+   * Save a job to the "Interested" list, equivalent to a right swipe in the
    * mobile swipe deck. Idempotent: safe to call when already saved.
    */
   async saveJob(opts: {

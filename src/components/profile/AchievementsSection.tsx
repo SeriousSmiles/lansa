@@ -238,7 +238,7 @@ export function AchievementsSection({
                         )}
                       </div>
 
-                      {/* Meta line: organization · date — wraps cleanly on mobile */}
+                      {/* Meta line: organization · date, wraps cleanly on mobile */}
                       {(achievement.organization || achievement.dateAchieved) && (
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground mb-2">
                           {achievement.organization && <span>{achievement.organization}</span>}

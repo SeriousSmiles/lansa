@@ -77,13 +77,13 @@ export function InsightCard({ insight, isLoading = false }: InsightCardProps) {
         ) : loadingError ? (
           <div>
             <p className="text-base md:text-lg italic">
-              "The professionals who advance fastest aren't just good at what they do — they're intentional about how they're perceived and positioned in their field."
+              "The professionals who advance fastest aren't just good at what they do, they're intentional about how they're perceived and positioned in their field."
             </p>
           </div>
         ) : !insight ? (
           <div>
             <p className="text-base md:text-lg italic">
-              "The professionals who advance fastest aren't just good at what they do — they're intentional about how they're perceived and positioned in their field."
+              "The professionals who advance fastest aren't just good at what they do, they're intentional about how they're perceived and positioned in their field."
             </p>
           </div>
         ) : (

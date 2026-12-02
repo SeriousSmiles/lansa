@@ -89,11 +89,11 @@ Experience: ${candidateProfile.experiences?.map((exp: any) => exp.title).join(',
 Professional Goal: ${candidateProfile.professional_goal || 'Not specified'}
 Certification: ${certData?.lansa_certified ? `Lansa Certified (Score: ${certData.assessment_score || 'N/A'})` : 'Not certified'}
 About: ${candidateProfile.about_text?.slice(0, 300) || 'No description'}
-Education Background: ${candidateProfile.academic_status || 'Not specified'} — Field: ${candidateProfile.major || 'Not specified'}
+Education Background: ${candidateProfile.academic_status || 'Not specified'}, Field: ${candidateProfile.major || 'Not specified'}
 Work Experience: ${candidateProfile.work_experience_years || 'Not specified'}
 Current Industry: ${candidateProfile.current_industry || 'Not specified'}
 Career Intention: ${candidateProfile.career_intention_professional || candidateProfile.career_goal_type || 'Not specified'}
-Still Studying: ${candidateProfile.still_studying ? 'Yes — currently in education' : 'No'}
+Still Studying: ${candidateProfile.still_studying ? 'Yes, currently in education' : 'No'}
 `;
 
     const systemPrompt = `You are a professional recruitment AI analyzing candidate-employer compatibility. Generate a concise, personalized 2-3 sentence summary explaining why this candidate could be a great match for the employer's needs.
@@ -107,9 +107,9 @@ Focus on:
 - Education-to-career progression and growth trajectory
 
 Also classify the match tier as one of:
-- "Promising" — strong skills alignment, relevant experience/education, clear career goals matching employer needs
-- "Good" — solid foundation but not as strong a match, some gaps but coachable and motivated
-- "Medium" — some risks or misalignment, but potential with mentoring and coaching
+- "Promising", strong skills alignment, relevant experience/education, clear career goals matching employer needs
+- "Good", solid foundation but not as strong a match, some gaps but coachable and motivated
+- "Medium", some risks or misalignment, but potential with mentoring and coaching
 
 DO NOT reveal specific certification answers, assessment details, or any private information.
 Keep it professional, positive, and action-oriented.

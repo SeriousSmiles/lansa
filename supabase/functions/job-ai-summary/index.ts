@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const prompt = `Return 4 to 6 SHORT callout tags for this job posting — like chips on a card. Each tag MUST be 2 to 5 words, no sentences, no trailing punctuation, no emojis. Think: working style, seniority, sector, standout perk, one key skill. Examples: "Remote-friendly", "Entry-level", "Tourism sector", "Team role", "Fast-paced", "English required". Do NOT repeat the job title. Do NOT mention compensation.\n\nJob title: ${job.title}\nLocation: ${job.location ?? 'N/A'}${job.is_remote ? ' (remote)' : ''}\nSkills: ${Array.isArray(job.skills_required) ? job.skills_required.join(', ') : ''}\nDescription:\n${job.description ?? ''}`;
+    const prompt = `Return 4 to 6 SHORT callout tags for this job posting, like chips on a card. Each tag MUST be 2 to 5 words, no sentences, no trailing punctuation, no emojis. Think: working style, seniority, sector, standout perk, one key skill. Examples: "Remote-friendly", "Entry-level", "Tourism sector", "Team role", "Fast-paced", "English required". Do NOT repeat the job title. Do NOT mention compensation.\n\nJob title: ${job.title}\nLocation: ${job.location ?? 'N/A'}${job.is_remote ? ' (remote)' : ''}\nSkills: ${Array.isArray(job.skills_required) ? job.skills_required.join(', ') : ''}\nDescription:\n${job.description ?? ''}`;
 
     let bullets: string[] = [];
     try {

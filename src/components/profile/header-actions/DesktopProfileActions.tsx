@@ -89,7 +89,7 @@ export function DesktopProfileActions({
       await profileData.updateIsPublic(newValue);
       toast.success(
         newValue
-          ? "Profile link is now public — anyone with the link can view it."
+          ? "Profile link is now public, anyone with the link can view it."
           : "Profile link is now private."
       );
     } catch {
@@ -181,7 +181,7 @@ export function DesktopProfileActions({
             Visibility Settings
           </p>
 
-          {/* Toggle 1: Shareable profile link — ALL users */}
+          {/* Toggle 1: Shareable profile link, ALL users */}
           <Card className="p-3 sm:p-4 border border-border mb-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -196,8 +196,8 @@ export function DesktopProfileActions({
                   </span>
                   <span className="text-[10px] sm:text-xs text-muted-foreground">
                     {profileData.isProfilePublic
-                      ? "On — anyone with the link can view it"
-                      : "Off — your profile URL is private"}
+                      ? "On, anyone with the link can view it"
+                      : "Off, your profile URL is private"}
                   </span>
                 </div>
               </div>
@@ -210,7 +210,7 @@ export function DesktopProfileActions({
             </div>
           </Card>
 
-          {/* Toggle 2: Appear to employers — certified users only */}
+          {/* Toggle 2: Appear to employers, certified users only */}
           {isCertified ? (
             <Card className="p-3 sm:p-4 border border-border">
               <div className="flex items-center justify-between gap-2">
@@ -226,8 +226,8 @@ export function DesktopProfileActions({
                     </span>
                     <span className="text-[10px] sm:text-xs text-muted-foreground">
                       {visibleToEmployers
-                        ? "On — employers can find you in search"
-                        : "Off — not visible in employer search"}
+                        ? "On, employers can find you in search"
+                        : "Off, not visible in employer search"}
                     </span>
                   </div>
                 </div>

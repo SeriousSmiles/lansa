@@ -150,7 +150,7 @@ const App: React.FC = () => {
                 <Route path="/jobs" element={
                   <Guard auth onboarding types={['job_seeker']}><LearningJobFeed /></Guard>
                 } />
-                {/* Legacy redirect — /jobs/legacy → /jobs */}
+                {/* Legacy redirect, /jobs/legacy → /jobs */}
                 <Route path="/jobs/legacy" element={<Navigate to="/jobs" replace />} />
                 <Route path="/profile" element={
                   <Guard auth onboarding types={['job_seeker']}><Profile /></Guard>
@@ -161,7 +161,7 @@ const App: React.FC = () => {
                 <Route path="/discovery" element={
                   <Guard auth onboarding types={['job_seeker']}><OpportunityDiscovery /></Guard>
                 } />
-                {/* Legacy redirect — /opportunity-discovery → /discovery */}
+                {/* Legacy redirect, /opportunity-discovery → /discovery */}
                 <Route path="/opportunity-discovery" element={<Navigate to="/discovery" replace />} />
                 <Route path="/resources" element={
                   <Guard auth types={['job_seeker']}><Resources /></Guard>
@@ -217,7 +217,7 @@ const App: React.FC = () => {
                   <Route path="settings" element={<AdminSettings />} />
                 </Route>
                 
-                {/* 404 — any unmatched route */}
+                {/* 404, any unmatched route */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </AppShell>

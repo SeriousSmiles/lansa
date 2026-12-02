@@ -254,7 +254,7 @@ export function QuickActionsSheet({ isOpen, onClose, userName, onAddAchievement 
         )}
       </AnimatePresence>
 
-      {/* Modals — outside AnimatePresence to avoid key conflicts */}
+      {/* Modals, outside AnimatePresence to avoid key conflicts */}
       <CVUploadModal 
         open={showCVModal}
         onOpenChange={setShowCVModal}

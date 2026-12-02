@@ -13,7 +13,7 @@ const FEATURES = [
         "Smart skills tagging automatically matches your listing with certified candidates",
         "Set salary range, location, work mode, and contract type in a few taps",
         "Preview exactly how candidates will see your listing before publishing",
-        "Edit and update live listings anytime — changes reflect instantly",
+        "Edit and update live listings anytime, changes reflect instantly",
         "Duplicate successful listings for similar roles with one click"
       ],
       stat: "< 5 min to post"
@@ -28,8 +28,8 @@ const FEATURES = [
       description: "A curated feed of pre-certified candidates, ranked by how well they match your role.",
       bullets: [
         "AI-powered matching considers skills, location, availability, and certification results",
-        "Every candidate in your feed is Lansa Certified — no unverified profiles",
-        "Swipe right to shortlist, left to pass — simple and decisive",
+        "Every candidate in your feed is Lansa Certified, no unverified profiles",
+        "Swipe right to shortlist, left to pass, simple and decisive",
         "View candidate 90-day goals to gauge ambition and alignment",
         "Save promising candidates to custom shortlists for later review",
         "Filter by certification sector, availability, and location"
@@ -64,7 +64,7 @@ const FEATURES = [
       description: "Built for teams, not just individual recruiters.",
       bullets: [
         "Invite team members to your organization with role-based permissions",
-        "Shared candidate shortlists — no more forwarding CVs via email",
+        "Shared candidate shortlists, no more forwarding CVs via email",
         "Activity log shows who viewed, shortlisted, or contacted candidates",
         "Organization branding on your listings builds employer trust",
         "Manage multiple active job listings from one dashboard",
@@ -104,7 +104,7 @@ export function FeatureShowcaseSlide({ openDetail }: FeatureShowcaseSlideProps) 
               className="flex-1 flex flex-col lg:flex-row rounded-xl overflow-hidden cursor-pointer group hover:shadow-xl transition-shadow duration-300 min-h-[140px] lg:min-h-0"
               style={{ flexDirection: photoLeft ? undefined : undefined }}
             >
-              {/* Photo side — on mobile always on top, on desktop alternates */}
+              {/* Photo side, on mobile always on top, on desktop alternates */}
               <div className={`h-[120px] lg:h-auto lg:w-[35%] relative overflow-hidden shrink-0 ${!photoLeft ? 'lg:order-2' : ''}`}>
                 <div
                   className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"

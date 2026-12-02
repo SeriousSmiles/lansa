@@ -11,7 +11,7 @@ export const convertFileToImages = async (file: File): Promise<string[]> => {
     if (file.type === 'application/pdf') {
       const pdfjs = await import('pdfjs-dist');
 
-      // Static public path — never Vite-hashed, works in dev and prod
+      // Static public path, never Vite-hashed, works in dev and prod
       pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 
       const arrayBuffer = await file.arrayBuffer();

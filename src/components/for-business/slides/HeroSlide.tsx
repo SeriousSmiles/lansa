@@ -124,7 +124,7 @@ export function HeroSlide({ industry, setIndustry }: HeroSlideProps) {
               <div className="absolute top-0 right-0 w-px h-full bg-white/10 z-10" />
 
               <div className="relative z-10 h-full flex flex-col items-center justify-end pb-20 px-6">
-                {/* Collapsed — vertical label */}
+                {/* Collapsed, vertical label */}
                 <div
                   className={cn(
                     "absolute inset-0 flex items-center justify-center transition-opacity duration-300",
@@ -139,7 +139,7 @@ export function HeroSlide({ industry, setIndustry }: HeroSlideProps) {
                   </h2>
                 </div>
 
-                {/* Expanded — full content */}
+                {/* Expanded, full content */}
                 <div
                   className={cn(
                     "flex flex-col items-start gap-5 transition-all duration-500 w-full max-w-[400px]",
@@ -206,7 +206,7 @@ export function HeroSlide({ industry, setIndustry }: HeroSlideProps) {
               <div className="absolute bottom-0 left-0 right-0 h-px bg-white/10 z-10" />
 
               <div className="relative z-10 h-full flex items-center px-6 sm:px-8">
-                {/* Collapsed — horizontal label */}
+                {/* Collapsed, horizontal label */}
                 <div
                   className={cn(
                     "transition-all duration-300",
@@ -218,7 +218,7 @@ export function HeroSlide({ industry, setIndustry }: HeroSlideProps) {
                   </h2>
                 </div>
 
-                {/* Expanded — tagline + select */}
+                {/* Expanded, tagline + select */}
                 <div
                   className={cn(
                     "flex items-center justify-between w-full gap-4 transition-all duration-500",

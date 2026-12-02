@@ -42,7 +42,7 @@ export const TESTIMONIALS: Testimonial[] = [
   },
   {
     id: "t5",
-    quote: "Every startup founder knows hiring is make-or-break. Lansa doesn't just give me resumes—it gives me insights into how candidates think and grow. I can spot the hidden gems who'll scale with my company.",
+    quote: "Every startup founder knows hiring is make-or-break. Lansa doesn't just give me resumes, it gives me insights into how candidates think and grow. I can spot the hidden gems who'll scale with my company.",
     name: "Jordan Richardson",
     title: "Tech Entrepreneur",
     avatar: "https://images.unsplash.com/photo-1559028012-481c04fa702d?auto=format&fit=crop&w=600&q=80",
@@ -58,7 +58,7 @@ export const TESTIMONIALS: Testimonial[] = [
   },
   {
     id: "t7",
-    quote: "Running a small business means every hire matters. Lansa helped me find a student who didn't just fit the job description—they fit our culture and vision. That alignment is everything in a team of twelve.",
+    quote: "Running a small business means every hire matters. Lansa helped me find a student who didn't just fit the job description, they fit our culture and vision. That alignment is everything in a team of twelve.",
     name: "Sofia Alvarez",
     title: "Business Owner",
     avatar: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=600&q=80",
@@ -66,7 +66,7 @@ export const TESTIMONIALS: Testimonial[] = [
   },
   {
     id: "t8",
-    quote: "My first technical interview was a disaster—I just listed programming languages. After Lansa, I walked into my second interview explaining how I solve problems and learn new systems. They offered me the position that day.",
+    quote: "My first technical interview was a disaster, I just listed programming languages. After Lansa, I walked into my second interview explaining how I solve problems and learn new systems. They offered me the position that day.",
     name: "Marco van Dijk",
     title: "Junior Developer",
     avatar: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80",

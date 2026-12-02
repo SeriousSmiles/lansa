@@ -262,7 +262,7 @@ export const chatService = {
       .on(
         'postgres_changes',
         {
-          // Listen to thread updates (last_message_at changes) — avoids the
+          // Listen to thread updates (last_message_at changes), avoids the
           // global chat_messages broadcast that fired for every user on every message.
           event: 'UPDATE',
           schema: 'public',
@@ -296,7 +296,7 @@ export const chatService = {
   },
 
   /**
-   * Get a single thread by ID — direct query, no full-list fetch.
+   * Get a single thread by ID, direct query, no full-list fetch.
    */
   async getThread(threadId: string): Promise<ChatThread | null> {
     const { data: { user } } = await supabase.auth.getUser();

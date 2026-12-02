@@ -87,7 +87,7 @@ Extract information accurately from the CV/resume images provided. Return ONLY v
   "personalInfo": {
     "name": "Full name from CV",
     "title": "Professional title/current role",
-    "summary": "The candidate's personal/professional bio paragraph. This section goes by many names: 'Profile', 'About Me', 'Bio', 'Summary', 'Personal Statement', 'Objective', 'Introduction', 'Professional Summary', 'Career Summary', 'Personal Profile', or similar. Extract the full text of this paragraph — it is the section where the candidate describes themselves in their own words. Do NOT invent one if none exists.",
+    "summary": "The candidate's personal/professional bio paragraph. This section goes by many names: 'Profile', 'About Me', 'Bio', 'Summary', 'Personal Statement', 'Objective', 'Introduction', 'Professional Summary', 'Career Summary', 'Personal Profile', or similar. Extract the full text of this paragraph, it is the section where the candidate describes themselves in their own words. Do NOT invent one if none exists.",
     "email": "Email address if visible",
     "phone": "Phone number if visible"
   },
@@ -117,7 +117,7 @@ Focus on:
 - The personal bio/profile paragraph (look for ANY free-text section describing the person, regardless of its heading name)
 - Extract exact text, don't invent information`;
 
-    // Call Lovable AI gateway (Gemini 2.5 Flash — vision-capable)
+    // Call Lovable AI gateway (Gemini 2.5 Flash, vision-capable)
     const aiResponse = await fetch(
       "https://ai.gateway.lovable.dev/v1/chat/completions",
       {
@@ -229,7 +229,7 @@ Focus on:
           );
         } else if (professionalStage === 'student') {
           mismatchWarnings.push(
-            `CV shows "${extractedData.personalInfo?.title}" — make sure this aligns with your career intention as a student.`
+            `CV shows "${extractedData.personalInfo?.title}", make sure this aligns with your career intention as a student.`
           );
         }
       }

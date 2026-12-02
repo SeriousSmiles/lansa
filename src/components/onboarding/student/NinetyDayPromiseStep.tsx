@@ -172,7 +172,7 @@ export function NinetyDayPromiseStep({
 
           <div className="text-center pt-4">
             <p className="text-sm text-muted-foreground">
-              🚀 This shows initiative — employers love forward-thinking candidates.
+              🚀 This shows initiative, employers love forward-thinking candidates.
             </p>
           </div>
         </div>

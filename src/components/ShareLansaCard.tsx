@@ -12,19 +12,19 @@ const VARIANT_CONTENT: Record<ShareVariant, { headline: string; subtitle: string
   employer: {
     headline: 'Find the Right Talent, Faster',
     subtitle: 'Scan to hire smarter with Lansa',
-    shareText: 'Find verified candidates faster with Lansa — https://lansa.online',
+    shareText: 'Find verified candidates faster with Lansa, https://lansa.online',
     filename: 'lansa-employers-qr.png',
   },
   seeker: {
     headline: 'Get Trained. Get Certified.\nGet Hired.',
     subtitle: 'Scan to start your journey on Lansa',
-    shareText: 'Build your career and connect with local businesses on Lansa — https://lansa.online',
+    shareText: 'Build your career and connect with local businesses on Lansa, https://lansa.online',
     filename: 'lansa-careers-qr.png',
   },
   mentor: {
     headline: 'Grow Your Reach.\nTrain More Talent.',
     subtitle: 'Scan to join Lansa as a mentor',
-    shareText: 'Expand your student pool with warm local leads on Lansa — https://lansa.online',
+    shareText: 'Expand your student pool with warm local leads on Lansa, https://lansa.online',
     filename: 'lansa-mentors-qr.png',
   },
 };

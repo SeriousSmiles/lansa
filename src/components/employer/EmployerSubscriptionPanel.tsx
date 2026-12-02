@@ -50,7 +50,7 @@ export function EmployerSubscriptionPanel() {
       <div>
         <h2 className="text-xl font-bold">Subscription Plan</h2>
         <p className="text-sm text-muted-foreground">
-          Choose your commitment — the longer the term, the more you save.
+          Choose your commitment, the longer the term, the more you save.
         </p>
       </div>
 
@@ -114,7 +114,7 @@ export function EmployerSubscriptionPanel() {
           ))}
 
           <Button className="w-full mt-4" onClick={handleUpgrade}>
-            Subscribe — {plan.label}
+            Subscribe, {plan.label}
           </Button>
         </CardContent>
       </Card>

@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
       .single();
 
     if (recentEmail) {
-      console.log(`[send-segment-email] Skipping — email sent within ${MIN_EMAIL_GAP_DAYS}d for user ${user_id}`);
+      console.log(`[send-segment-email] Skipping, email sent within ${MIN_EMAIL_GAP_DAYS}d for user ${user_id}`);
       return jsonResponse({ message: 'Rate-limited: recent email exists' });
     }
 
@@ -189,20 +189,20 @@ function buildEmailContent(p: EmailParams): { subject: string; html: string } {
       subject = `Your career momentum is stalling, ${p.name}`;
       headline = `Don't let your progress fade, ${p.name}.`;
       bodyText = nextFeature
-        ? `You haven't tried the ${nextFeature} yet — it's one of the most powerful tools for getting visible to employers. Take 5 minutes today.`
+        ? `You haven't tried the ${nextFeature} yet, it's one of the most powerful tools for getting visible to employers. Take 5 minutes today.`
         : `Your Lansa profile is set up, but you haven't logged back in recently. Employers are actively looking for candidates like you.`;
       ctaText = nextFeature ? `Try ${nextFeature}` : 'Continue Building';
     }
   } else if (p.newSegment === 'orange') {
     if (p.isEmployer) {
-      subject = `You're getting started — here's your next step`;
+      subject = `You're getting started, here's your next step`;
       headline = `Good start, ${p.name}. Here's what to do next.`;
       bodyText = nextFeature
         ? `To get the most from Lansa, your next step is to ${nextFeature === 'Post a Job' ? 'post your first job listing' : nextFeature === 'Review Applications' ? 'review your incoming applications' : 'accept your first candidate'}. It only takes a few minutes.`
         : `You're making progress on Lansa. Keep your pipeline moving to find your next great hire.`;
       ctaText = 'Continue';
     } else {
-      subject = `You've started on Lansa — here's your next power move`;
+      subject = `You've started on Lansa, here's your next power move`;
       headline = `You're building momentum, ${p.name}.`;
       const doneCount = Object.keys(p.actionCounts).length;
       bodyText = nextFeature
@@ -212,7 +212,7 @@ function buildEmailContent(p: EmailParams): { subject: string; html: string } {
     }
   } else {
     // Recovery (red → green/orange)
-    subject = `You're back — and Lansa noticed 🎉`;
+    subject = `You're back, and Lansa noticed 🎉`;
     headline = `Welcome back, ${p.name}!`;
     bodyText = `Your engagement is growing. ${nextFeature ? `Next up: try the ${nextFeature} to keep the momentum going.` : 'Keep using Lansa to stay visible and move your career forward.'}`;
     ctaText = 'See What\'s New';

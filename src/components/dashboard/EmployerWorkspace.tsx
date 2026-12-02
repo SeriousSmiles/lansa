@@ -30,7 +30,7 @@ export function EmployerWorkspace({ stats, loading, onPostJob, onBrowseCandidate
       />
       <section aria-label="Hiring overview" className="grid grid-cols-3 gap-3 border-b border-border pb-6">
         {[{ label: "Active jobs", value: stats.activeJobs }, { label: "Applications", value: stats.totalApplications }, { label: "Candidates viewed", value: stats.candidatesViewed }].map(item => (
-          <div key={item.label} className="min-w-0 border-l-2 border-primary pl-3 sm:pl-5"><p className="text-3xl font-bold tabular-nums text-dashboard-blue-text">{loading ? "—" : item.value}</p><p className="mt-1 text-xs sm:text-sm leading-relaxed text-muted-foreground">{item.label}</p></div>
+          <div key={item.label} className="min-w-0 border-l-2 border-primary pl-3 sm:pl-5"><p className="text-3xl font-bold tabular-nums text-dashboard-blue-text">{loading ? "-" : item.value}</p><p className="mt-1 text-xs sm:text-sm leading-relaxed text-muted-foreground">{item.label}</p></div>
         ))}
       </section>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

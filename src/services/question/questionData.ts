@@ -90,7 +90,7 @@ export const questions: OnboardingQuestion[] = [
       "I'm trying to find a job that fits me",
       "I want more clarity for my business/idea",
       "I'm preparing for my next move as a student",
-      "I'm not sure — I just know I want more"
+      "I'm not sure, I just know I want more"
     ]
   },
   {

@@ -23,7 +23,7 @@ export const ValuePropBand = () => {
           </Display>
           <Lede className="mt-6 max-w-xl text-[#0d0d0d]/70">
             Lansa turns your story, skills and certifications into a profile
-            employers actually want to see — and connects you to the right ones.
+            employers actually want to see, and connects you to the right ones.
           </Lede>
           <div className="mt-8 flex flex-wrap gap-3">
             <PillButton variant="dark" onClick={() => navigate("/signup")}>

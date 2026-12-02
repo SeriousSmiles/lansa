@@ -187,7 +187,7 @@ export default function Notifications() {
     <PortalPageShell
       eyebrow="Comms"
       title="Notifications"
-      subtitle="Inbox, updates, and what's new on Lansa — all in one place."
+      subtitle="Inbox, updates, and what's new on Lansa, all in one place."
     >
       <div className="max-w-4xl mx-auto">
         <Card>

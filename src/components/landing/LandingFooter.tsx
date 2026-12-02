@@ -12,7 +12,7 @@ export const LandingFooter = () => {
           <img src={lansaLogo} alt="Lansa" className="h-7 brightness-0 invert" />
           <p className="text-sm text-white/85 font-public-sans max-w-md">
             Empowering Caribbean professionals to build careers they're proud
-            of — with AI, certifications, and real connections.
+            of, with AI, certifications, and real connections.
           </p>
 
           <div className="flex flex-wrap justify-center gap-6 text-sm font-public-sans">

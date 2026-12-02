@@ -38,7 +38,7 @@ export function ProfileContent({ profile, textColor, navigate, variant = "legacy
   
   // Animate elements when the page loads.
   // Portal v2 skips these gsap.from(opacity:0) entrance animations to avoid
-  // the post-load flicker — Portal pages elsewhere render instantly.
+  // the post-load flicker, Portal pages elsewhere render instantly.
   useEffect(() => {
     if (profile.isLoading) return;
     if (isPortal) return;
@@ -127,7 +127,7 @@ export function ProfileContent({ profile, textColor, navigate, variant = "legacy
       {/* Right Column - Experience & Education */}
       <div ref={contentRef} className="lg:col-span-8 min-w-0">
         <div className="space-y-4 md:space-y-8">
-          {/* Profile completion engine — only renders when score < 85 */}
+          {/* Profile completion engine, only renders when score < 85 */}
           <ProfileCompletionCard />
 
           {/* About Me */}

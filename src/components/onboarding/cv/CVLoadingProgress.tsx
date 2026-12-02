@@ -168,14 +168,14 @@ export function CVLoadingProgress({ fileName, onComplete }: CVLoadingProgressPro
           <Sparkles className="w-3 h-3" />
         <span>
             {isComplete 
-              ? "Analysis complete — let's build something amazing!"
+              ? "Analysis complete, let's build something amazing!"
               : currentStep === 0
                 ? "Reading your CV…"
                 : currentStep === 1
                   ? "Sending to AI for analysis…"
                   : currentStep === 2
                     ? "Extracting your data…"
-                    : "Almost done — creating personalized insights…"
+                    : "Almost done, creating personalized insights…"
             }
           </span>
           <Sparkles className="w-3 h-3" />

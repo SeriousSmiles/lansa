@@ -98,7 +98,7 @@ export function CertificationCard() {
                 <div className="text-left">
                   <p className="text-xs text-muted-foreground">Latest Score</p>
                   <p className="text-sm font-medium">
-                    {latestResult.sector.charAt(0).toUpperCase() + latestResult.sector.slice(1)} — {latestResult.total_score}%
+                    {latestResult.sector.charAt(0).toUpperCase() + latestResult.sector.slice(1)}, {latestResult.total_score}%
                   </p>
                 </div>
                 <TrendingUp className={`h-5 w-5 ${latestResult.pass_fail ? 'text-green-500' : 'text-orange-500'}`} />

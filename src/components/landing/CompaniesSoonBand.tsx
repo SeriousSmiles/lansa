@@ -24,7 +24,7 @@ export const CompaniesSoonBand = () => {
           </Display>
           <Lede className="mt-6 max-w-xl text-[#0d0d0d]/75">
             We're onboarding the first wave of companies on Lansa. Be one of the
-            founding employers — get featured access to certified candidates the
+            founding employers, get featured access to certified candidates the
             day we go public.
           </Lede>
           <div className="mt-8 flex flex-wrap items-center gap-4">

@@ -75,7 +75,7 @@ interface CertificationSlideProps {
 export function CertificationSlide({ openDetail }: CertificationSlideProps) {
   return (
     <div className="w-full h-full flex flex-col lg:flex-row overflow-hidden">
-      {/* Photo — hidden on mobile, top on tablet, left on desktop */}
+      {/* Photo, hidden on mobile, top on tablet, left on desktop */}
       <div className="hidden md:block md:h-[35%] lg:h-full lg:w-[45%] relative shrink-0">
         <div
           className="absolute inset-0 bg-cover bg-center"

@@ -115,7 +115,7 @@ export function SplitPanelBrowser({
       {hasReachedEnd && (
         <div className="shrink-0 text-center py-2.5 border-t border-border bg-muted/20">
           <p className="text-xs text-muted-foreground font-medium">
-            You've reviewed all available candidates — check back soon
+            You've reviewed all available candidates, check back soon
           </p>
         </div>
       )}

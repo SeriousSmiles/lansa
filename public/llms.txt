@@ -8,7 +8,7 @@ Lansa helps job seekers stand out with a verified profile and sector certificati
 
 - [Home](/): Overview of Lansa for job seekers, employers, and mentors.
 - [About](/about): Mission, team, and the Curaçao job market context.
-- [For Business](/for-business): Employer offering — browse certified candidates and post jobs.
+- [For Business](/for-business): Employer offering, browse certified candidates and post jobs.
 - [Pricing](/pricing): Plans for seekers, employers, and mentors in XCG.
 - [Help](/help): Support articles and FAQ.
 - [Resources](/resources): Career guides and learning content.

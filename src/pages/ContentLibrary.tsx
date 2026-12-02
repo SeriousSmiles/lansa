@@ -16,7 +16,7 @@ export default function ContentLibrary() {
   const isMobile = useIsMobile();
   const userName = user?.email ? user.email.split("@")[0] : "Lansa User";
 
-  // Mobile path keeps existing chrome — desktop falls through to Portal v2.
+  // Mobile path keeps existing chrome, desktop falls through to Portal v2.
   if (isMobile) {
   if (isLoading) {
     return (
@@ -64,7 +64,7 @@ export default function ContentLibrary() {
   );
   }
 
-  // Portal v2 — desktop
+  // Portal v2, desktop
   return (
     <PortalPageShell
       eyebrow="Library"

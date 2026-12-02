@@ -245,7 +245,7 @@ export function StudentOnboardingContainer() {
         );
         
       default:
-        return null; // safety guard — never render welcome card unexpectedly
+        return null; // safety guard, never render welcome card unexpectedly
     }
   };
 

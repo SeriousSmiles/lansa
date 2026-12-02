@@ -1,5 +1,5 @@
 /**
- * Template presets — Phase 3 deliverable.
+ * Template presets, Phase 3 deliverable.
  * Every visual "template" is a DesignTokens preset consumed by <ResumeDocument>.
  * Adding a new template = new entry here. No new React tree required.
  */

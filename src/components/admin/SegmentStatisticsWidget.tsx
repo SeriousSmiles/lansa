@@ -30,10 +30,10 @@ const SEGMENT_COLORS = {
 };
 
 const SEGMENT_TOOLTIPS = {
-  purple: 'Advocate — Consistently uses Lansa for its core purpose, creates outputs, and returns regularly. Highest-value user.',
-  green: 'Engaged — Actively using 2–3+ key features in the last 30 days.',
-  orange: 'Underused — Completed onboarding and has done some things, but stuck on 1 feature or infrequent.',
-  red: 'Drifting — Opened the app but hasn\'t done anything meaningful in 21+ days, or onboarded but never came back.',
+  purple: 'Advocate, Consistently uses Lansa for its core purpose, creates outputs, and returns regularly. Highest-value user.',
+  green: 'Engaged, Actively using 2–3+ key features in the last 30 days.',
+  orange: 'Underused, Completed onboarding and has done some things, but stuck on 1 feature or infrequent.',
+  red: 'Drifting, Opened the app but hasn\'t done anything meaningful in 21+ days, or onboarded but never came back.',
 };
 
 function InfoTooltip({ content }: { content: string }) {
@@ -50,13 +50,13 @@ function InfoTooltip({ content }: { content: string }) {
 }
 
 function segmentLabel(seg: string | null): string {
-  if (!seg) return '—';
+  if (!seg) return '-';
   const map: Record<string, string> = { purple: 'Advocate', green: 'Engaged', orange: 'Underused', red: 'Drifting' };
   return map[seg] || seg;
 }
 
 function SegmentBadge({ segment }: { segment: string | null }) {
-  if (!segment) return <span className="text-muted-foreground text-xs">—</span>;
+  if (!segment) return <span className="text-muted-foreground text-xs">-</span>;
   const colors: Record<string, string> = {
     purple: 'bg-purple-100 text-purple-700 border-purple-200',
     green: 'bg-green-100 text-green-700 border-green-200',
@@ -149,7 +149,7 @@ export function SegmentStatisticsWidget() {
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <div className="flex items-center gap-1.5">
                 <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-                <InfoTooltip content="Total number of users with a completed profile in user_profiles. Note: auth.users may show a higher count — users who signed up but never finished onboarding are not included here." />
+                <InfoTooltip content="Total number of users with a completed profile in user_profiles. Note: auth.users may show a higher count, users who signed up but never finished onboarding are not included here." />
               </div>
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -194,7 +194,7 @@ export function SegmentStatisticsWidget() {
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <div className="flex items-center gap-1.5">
                 <CardTitle className="text-sm font-medium">Recoveries</CardTitle>
-                <InfoTooltip content="Users who were previously Drifting (red) and whose score moved back up to Underused, Engaged, or Advocate — triggering a positive re-engagement email." />
+                <InfoTooltip content="Users who were previously Drifting (red) and whose score moved back up to Underused, Engaged, or Advocate, triggering a positive re-engagement email." />
               </div>
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -213,7 +213,7 @@ export function SegmentStatisticsWidget() {
               Broadcast Segment Emails
             </CardTitle>
             <CardDescription>
-              Send a personalised email to every user based on their current segment — nudging them toward the next tier. Respects a 5-day rate limit per user.
+              Send a personalised email to every user based on their current segment, nudging them toward the next tier. Respects a 5-day rate limit per user.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -390,7 +390,7 @@ export function SegmentStatisticsWidget() {
                 <div className="text-sm text-muted-foreground space-y-1 border rounded-lg p-3 bg-muted/30">
                   <p>📊 Each bar = emails sent on that day, stacked by which segment the user moved <strong>into</strong>.</p>
                   <p>📧 <strong>{stats.summary.averageEmailsPerDay.toFixed(1)}</strong> avg emails/day in the last 30 days</p>
-                  <p className="text-xs text-muted-foreground/70">Transitions chart shows email send events — not raw user segment changes.</p>
+                  <p className="text-xs text-muted-foreground/70">Transitions chart shows email send events, not raw user segment changes.</p>
                 </div>
               </TabsContent>
 

@@ -96,7 +96,7 @@ export const learningJobFeedService = {
 
     if (!error) return data;
 
-    // Parse error response — supabase-js v2 surfaces the original Response on
+    // Parse error response, supabase-js v2 surfaces the original Response on
     // FunctionsHttpError.context, so we must read it asynchronously.
     const ctx: any = (error as any).context;
     let payload: any = {};

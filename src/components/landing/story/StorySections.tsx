@@ -12,7 +12,7 @@ import examPhoto from "@/assets/landing/action/certificate.webp";
 import discoverPhoto from "@/assets/landing/action/phone-cafe.webp";
 import hirePhoto from "@/assets/landing/action/interview-table.webp";
 
-/* Illustrative product UI — fictional sample content, for marketing only. */
+/* Illustrative product UI, fictional sample content, for marketing only. */
 function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-3xl border border-border bg-card p-5 text-dashboard-ink shadow-2xl ${className}`}>{children}</div>;
 }
@@ -159,9 +159,9 @@ function DiscoverUI({ p }: { p: MotionValue<number> }) {
 }
 
 const CHAPTERS = [
-  { n: "01", kicker: "Build", title: "Tell your real story.", body: "Guided prompts and gentle AI turn your background — even an untraditional one — into a profile that lands.", photo: workPhoto, UI: BuilderUI },
+  { n: "01", kicker: "Build", title: "Tell your real story.", body: "Guided prompts and gentle AI turn your background, even an untraditional one, into a profile that lands.", photo: workPhoto, UI: BuilderUI },
   { n: "02", kicker: "Get certified", title: "Prove what you know.", body: "A timed sector exam. Pass once and the verified badge follows your profile everywhere employers look.", photo: examPhoto, UI: ExamUI },
-  { n: "03", kicker: "Get discovered", title: "The right employer comes to you.", body: "Certified, verified profiles surface to companies. They show interest — you decide when to talk.", photo: discoverPhoto, UI: DiscoverUI },
+  { n: "03", kicker: "Get discovered", title: "The right employer comes to you.", body: "Certified, verified profiles surface to companies. They show interest, you decide when to talk.", photo: discoverPhoto, UI: DiscoverUI },
 ] as const;
 
 function Chapter({ c, index }: { c: (typeof CHAPTERS)[number]; index: number }) {
@@ -215,7 +215,7 @@ export function ChapterStory() {
 /* ---------- 3. Employer workspace: one clear story, three steps, one product view ---------- */
 const STEPS = [
   { icon: Search, title: "Search certified talent", body: "Every profile you see has passed a Lansa sector exam and been verified." },
-  { icon: Users, title: "Shortlist in one pipeline", body: "Move people from New to Interview to Matched — no spreadsheets, no CV pile." },
+  { icon: Users, title: "Shortlist in one pipeline", body: "Move people from New to Interview to Matched, no spreadsheets, no CV pile." },
   { icon: MessageCircle, title: "Talk when it's mutual", body: "Chat opens once both sides say yes, so every conversation is wanted." },
 ] as const;
 

@@ -46,10 +46,10 @@ export function CertificationCtaSlot({ src }: CertificationCtaSlotProps) {
       tone="accent"
       eyebrow="Certify yourself"
       headline="Pass one exam. Show up everywhere employers look."
-      body="Curaçao employers only see verified candidates. The Lansa certification is your way in — and unlocks live job applications too."
+      body="Curaçao employers only see verified candidates. The Lansa certification is your way in, and unlocks live job applications too."
       cta={{ label: "Start your certification", onClick: () => navigate("/certification") }}
       src={src}
-      alt="Become certified — Lansa"
+      alt="Become certified, Lansa"
     />
   );
 }

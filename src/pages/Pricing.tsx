@@ -80,17 +80,17 @@ const faqs: Faq[] = [
   {
     audience: "pro",
     q: "Is Lansa really free for professionals?",
-    a: "Yes. Creating your profile, generating your CV, discovering jobs, and messaging are all completely free. The only cost is XCG 25 per certification exam, which includes 2 attempts. Certification is what gets you in front of employers — it's the gateway to opportunity.",
+    a: "Yes. Creating your profile, generating your CV, discovering jobs, and messaging are all completely free. The only cost is XCG 25 per certification exam, which includes 2 attempts. Certification is what gets you in front of employers, it's the gateway to opportunity.",
   },
   {
     audience: "both",
     q: "What is XCG?",
-    a: "XCG stands for Caribbean Guilder (also known as ANG — Antilliaanse Gulden), the official currency of Curaçao and Sint Maarten. All Lansa pricing is displayed in XCG.",
+    a: "XCG stands for Caribbean Guilder (also known as ANG, Antilliaanse Gulden), the official currency of Curaçao and Sint Maarten. All Lansa pricing is displayed in XCG.",
   },
   {
     audience: "biz",
     q: "How does the business commitment model work?",
-    a: "Employers choose a commitment period: 3, 6, or 12 months. The longer the commitment, the lower the monthly rate. All plans include the full feature set — unlimited swipes, AI summaries, analytics, and more.",
+    a: "Employers choose a commitment period: 3, 6, or 12 months. The longer the commitment, the lower the monthly rate. All plans include the full feature set, unlimited swipes, AI summaries, analytics, and more.",
   },
   {
     audience: "biz",
@@ -130,7 +130,7 @@ const COPY: Record<View, {
       eyebrow: "Pricing for professionals",
       lineA: "Free for talent.",
       lineB: "Always.",
-      lede: "Build your profile, prove your skills, and get found by Caribbean employers — at zero cost.",
+      lede: "Build your profile, prove your skills, and get found by Caribbean employers, at zero cost.",
     },
     comparison: {
       eyebrow: "What you get free",
@@ -147,7 +147,7 @@ const COPY: Record<View, {
     faq: {
       eyebrow: "Questions from professionals",
       line: "Your questions, answered.",
-      lede: "Filter to see questions from employers too — every item is tagged.",
+      lede: "Filter to see questions from employers too, every item is tagged.",
     },
   },
   biz: {
@@ -172,7 +172,7 @@ const COPY: Record<View, {
     faq: {
       eyebrow: "Questions from employers",
       line: "Hiring on Lansa, explained.",
-      lede: "Filter to see questions from professionals too — every item is tagged.",
+      lede: "Filter to see questions from professionals too, every item is tagged.",
     },
   },
 };
@@ -212,14 +212,14 @@ const ProfessionalCard = ({ onAction }: { onAction: () => void }) => (
           XCG 0
         </h3>
         <p className="mt-3 font-public-sans text-[#0d0d0d]/60 text-base">
-          Build your profile, find jobs, and connect with employers — at no cost.
+          Build your profile, find jobs, and connect with employers, at no cost.
         </p>
       </div>
 
       <div className="mb-8 flex items-start gap-3 rounded-2xl bg-[hsl(40_33%_96%)] px-5 py-4">
         <Award className="h-5 w-5 text-primary shrink-0 mt-0.5" />
         <span className="font-public-sans text-sm text-[#0d0d0d]/75">
-          Certification exams: <span className="font-semibold text-[#191f71]">XCG 25 per exam</span> — 2 attempts included.
+          Certification exams: <span className="font-semibold text-[#191f71]">XCG 25 per exam</span>, 2 attempts included.
         </span>
       </div>
 
@@ -335,7 +335,7 @@ const BusinessCard = ({ onAction }: { onAction: () => void }) => {
         </ul>
 
         <PillButton variant="orange" onClick={onAction}>
-          Get started — {plan.label}
+          Get started, {plan.label}
           <ArrowUpRight className="ml-2 h-5 w-5" />
         </PillButton>
       </div>
@@ -388,7 +388,7 @@ const Pricing = () => {
       />
       <LandingNavbar />
 
-      {/* Hero — blue band */}
+      {/* Hero, blue band */}
       <Band tone="blue" className="pt-32 md:pt-36">
         <div className="mx-auto max-w-3xl text-center">
           <Eyebrow tone="white">{copy.hero.eyebrow}</Eyebrow>
@@ -437,7 +437,7 @@ const Pricing = () => {
         </div>
       </Band>
 
-      {/* Plan card — cream/white band */}
+      {/* Plan card, cream/white band */}
       <Band tone={view === "pro" ? "cream" : "white"}>
         <AnimatePresence mode="wait">
           {view === "pro" ? (
@@ -494,7 +494,7 @@ const Pricing = () => {
         </div>
       </Band>
 
-      {/* Trust strip — orange band */}
+      {/* Trust strip, orange band */}
       <Band tone="orange">
         <div className="mx-auto max-w-3xl text-center">
           <ShieldCheck className="mx-auto h-12 w-12 text-[#191f71]" strokeWidth={2} />
@@ -525,7 +525,7 @@ const Pricing = () => {
         </div>
       </Band>
 
-      {/* FAQ — cream band */}
+      {/* FAQ, cream band */}
       <Band tone="cream">
         <div className="mx-auto max-w-3xl">
           <Eyebrow>{copy.faq.eyebrow}</Eyebrow>

@@ -35,7 +35,7 @@ export const FinalCTABand = () => {
           </h2>
           <p className="mt-6 font-public-sans text-base md:text-lg text-white/75 max-w-lg">
             Build your profile, take the certification, get found. The platform
-            does the heavy lifting — you just stay you.
+            does the heavy lifting, you just stay you.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <PillButton variant="white" onClick={() => navigate("/signup")}>

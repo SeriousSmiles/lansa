@@ -1,5 +1,5 @@
 /**
- * DesignTokens — the contract that both the live editor preview and the
+ * DesignTokens, the contract that both the live editor preview and the
  * server-rendered export consume. One shape, one source of truth.
  *
  * Anything visual that a user can personalize in the Resume Editor lives here.
@@ -77,7 +77,7 @@ export interface DesignTokens {
     watermark?: string;
   };
 
-  /** ordered section keys — the ResumeDocument renders them in this order */
+  /** ordered section keys, the ResumeDocument renders them in this order */
   sectionOrder: ResumeSectionKey[];
 }
 

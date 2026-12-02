@@ -148,7 +148,7 @@ export function useSharedProfileData(urlParam: string | undefined) {
         .maybeSingle() as { data: PublicProfileFields | null; error: any };
         
       if (profileError) {
-        console.error("Error fetching profile — code:", profileError.code, "message:", profileError.message, "details:", profileError.details);
+        console.error("Error fetching profile, code:", profileError.code, "message:", profileError.message, "details:", profileError.details);
         if (profileError.code === 'PGRST301' || profileError.message?.includes('permission') || profileError.message?.includes('policy')) {
           setProfileError('permission_denied');
         } else {
@@ -159,7 +159,7 @@ export function useSharedProfileData(urlParam: string | undefined) {
       }
       
       if (!profileData) {
-        console.log("No profile row found for userId:", userId, "— profile may not be public or does not exist");
+        console.log("No profile row found for userId:", userId, "- profile may not be public or does not exist");
         setProfileError('not_found');
         setIsLoading(false);
         return;

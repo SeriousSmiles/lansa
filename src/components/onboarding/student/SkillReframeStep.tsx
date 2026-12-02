@@ -33,7 +33,7 @@ export function SkillReframeStep({
     },
     {
       before: "I studied psychology",
-      after: "I know how to design surveys that people actually answer — so we can get real feedback."
+      after: "I know how to design surveys that people actually answer, so we can get real feedback."
     },
     {
       before: "I did a group project",
@@ -98,7 +98,7 @@ export function SkillReframeStep({
                 </div>
                 <div className="space-y-3">
                   <p className="text-sm text-muted-foreground">
-                    Lots of students say things like "I know Excel" or "I did a marketing course." That's not bad — but it doesn't show value.
+                    Lots of students say things like "I know Excel" or "I did a marketing course." That's not bad, but it doesn't show value.
                   </p>
                   <p className="text-sm font-medium text-foreground">
                     Let's try something different:
@@ -186,7 +186,7 @@ export function SkillReframeStep({
 
           <div className="text-center pt-4">
             <p className="text-sm text-muted-foreground">
-              🚀 This one's important — take your time and be specific.
+              🚀 This one's important, take your time and be specific.
             </p>
           </div>
         </div>

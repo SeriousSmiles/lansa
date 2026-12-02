@@ -14,7 +14,7 @@ import { PortalPageShell } from "@/components/dashboard/portal/PortalPageShell";
 export default function OpportunityDiscovery() {
   const { user } = useAuth();
   // This route is guarded to job_seeker only. Networking discovery is for
-  // employers reviewing candidates — seekers must never see other seekers.
+  // employers reviewing candidates, seekers must never see other seekers.
   const [activeTab, setActiveTab] = useState<'jobs'>('jobs');
   const [profiles, setProfiles] = useState<DiscoveryProfile[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -187,7 +187,7 @@ function DiscoveryBody(props: any) {
           </Card>
         </div>
 
-        {/* Jobs-only surface — networking discovery removed; seekers must
+        {/* Jobs-only surface, networking discovery removed; seekers must
             never see other seekers per project data-integrity rules. */}
         <div className="w-full flex-1 flex flex-col min-h-0">
           <div className="text-center mb-4 flex-shrink-0">

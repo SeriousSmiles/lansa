@@ -25,7 +25,7 @@ export function TodaysFocus({ role }: TodaysFocusProps) {
       return;
     }
     // For non-route actions ("ai-coach", "pdf-download") fall back to /dashboard
-    // — the relevant tile/panel handles its own deep linking.
+    //, the relevant tile/panel handles its own deep linking.
     navigate("/dashboard");
   };
 

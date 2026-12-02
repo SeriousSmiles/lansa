@@ -86,7 +86,7 @@ export function ProfilePortalLayout({
       actions={actions}
     >
       <AnnouncementBanner />
-      {/* No ref={mainContentRef} here — Portal v2 skips the gsap fade-in
+      {/* No ref={mainContentRef} here, Portal v2 skips the gsap fade-in
           to keep the page render instant and prevent flicker. */}
       <main className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mt-2">
         {children}

@@ -21,7 +21,7 @@ export function useChat(threadId: string | null) {
       ]);
       setMessages(msgs);
       setThread(t);
-      // Mark as read when opening — then clear unread count on thread
+      // Mark as read when opening, then clear unread count on thread
       await chatService.markThreadRead(threadId);
       setThread(prev => prev ? { ...prev, unread_count: 0 } : t ? { ...t, unread_count: 0 } : null);
     } catch (e) {

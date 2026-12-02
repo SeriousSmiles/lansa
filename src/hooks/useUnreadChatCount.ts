@@ -15,7 +15,7 @@ export function useUnreadChatCount() {
     setUnreadCount(count);
   }, [user]);
 
-  // Debounced refresh — waits 700ms after last event.
+  // Debounced refresh, waits 700ms after last event.
   const debouncedRefresh = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => refresh(), 700);

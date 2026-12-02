@@ -201,9 +201,9 @@ export function EmployerAnalyticsTab() {
         </CardHeader>
         <CardContent>
           <div className="space-y-3 text-muted-foreground text-sm">
-            <p>• Your match rate is <span className="font-semibold text-foreground">{analytics.matchRate}</span> — based on mutual interests vs total candidates reviewed</p>
+            <p>• Your match rate is <span className="font-semibold text-foreground">{analytics.matchRate}</span>, based on mutual interests vs total candidates reviewed</p>
             <p>• You've reviewed <span className="font-semibold text-foreground">{analytics.candidatesViewed}</span> candidate profiles and expressed interest in <span className="font-semibold text-foreground">{analytics.rightSwipes}</span></p>
-            <p>• <span className="font-semibold text-foreground">{analytics.mutualMatches}</span> mutual match{analytics.mutualMatches !== 1 ? 'es' : ''} confirmed — candidates who are interested back</p>
+            <p>• <span className="font-semibold text-foreground">{analytics.mutualMatches}</span> mutual match{analytics.mutualMatches !== 1 ? 'es' : ''} confirmed, candidates who are interested back</p>
             <p>• <span className="font-semibold text-foreground">{analytics.activeJobs}</span> active job{analytics.activeJobs !== 1 ? 's are' : ' is'} currently accepting applications</p>
           </div>
         </CardContent>

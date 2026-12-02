@@ -63,7 +63,7 @@ export function LeftPanel({ profile }: LeftPanelProps) {
         }}
       />
 
-      {/* Identity block — avatar overlapping banner */}
+      {/* Identity block, avatar overlapping banner */}
       <div className="relative px-5 pb-4">
         <div className="absolute -top-9 left-5">
           <div className="relative">

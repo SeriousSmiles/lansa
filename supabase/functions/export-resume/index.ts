@@ -1,5 +1,5 @@
 /**
- * export-resume — Vector export pipeline v2.
+ * export-resume, Vector export pipeline v2.
  *
  * Flow:
  *   1. Verify caller.
@@ -151,7 +151,7 @@ serve(async (req) => {
 
     const workerUrl = Deno.env.get('RENDER_WORKER_URL');
     if (!workerUrl) {
-      // Worker not deployed yet — return print URL so client can fall back.
+      // Worker not deployed yet, return print URL so client can fall back.
       return json({
         success: false,
         error: 'RENDER_WORKER_URL not configured',

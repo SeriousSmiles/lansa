@@ -45,7 +45,7 @@ export default function Dashboard() {
     };
   }, []);
 
-  // Single consolidated data fetch on mount — Guard already ensures user is 
+  // Single consolidated data fetch on mount, Guard already ensures user is 
   // authenticated, onboarded, and is a job_seeker before rendering this page.
   useEffect(() => {
     async function loadDashboard() {
@@ -57,7 +57,7 @@ export default function Dashboard() {
       try {
         track('dashboard_visited');
 
-        // Check profile completeness (single DB call — no duplicate onboarding check)
+        // Check profile completeness (single DB call, no duplicate onboarding check)
         const [answers, profileStatus] = await Promise.all([
           getUserAnswers(user.id),
           getProfileStatus(user.id),

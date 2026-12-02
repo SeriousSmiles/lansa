@@ -133,7 +133,7 @@ export function PaymentModal({
           </div>
 
           <Badge variant="outline" className="w-full justify-center py-1 text-xs">
-            Powered by Sentoo — Secure bank transfer
+            Powered by Sentoo, Secure bank transfer
           </Badge>
         </div>
 

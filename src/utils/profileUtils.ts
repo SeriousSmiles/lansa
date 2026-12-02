@@ -9,7 +9,7 @@ export function getSkillsBasedOnAnswers(answers: UserAnswers | null): string[] {
     "I'm trying to find a job that fits me": ["Interview Skills", "Resume Development", "Self-Assessment", "Job Research", "Career Planning"],
     "I want more clarity for my business/idea": ["Strategic Thinking", "Market Research", "Business Planning", "Value Proposition", "Brand Development"],
     "I'm preparing for my next move as a student": ["Academic Focus", "Professional Development", "Research Skills", "Networking", "Career Exploration"],
-    "I'm not sure — I just know I want more": ["Self-Awareness", "Goal Setting", "Personal Development", "Exploration", "Reflection"],
+    "I'm not sure, I just know I want more": ["Self-Awareness", "Goal Setting", "Personal Development", "Exploration", "Reflection"],
     
     // New identity-based skills
     "Freelancer": ["Client Acquisition", "Project Management", "Self-Marketing", "Portfolio Development", "Service Pricing"],

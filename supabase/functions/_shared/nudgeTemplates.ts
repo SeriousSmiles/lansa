@@ -30,7 +30,7 @@ function shell(title: string, bodyHtml: string): string {
 <tr><td style="padding:36px 32px 28px;">${bodyHtml}</td></tr>
 <tr><td style="padding:16px 32px 24px;border-top:1px solid #f1f5f9;">
 <p style="margin:0;font-size:12px;color:${MUTED};line-height:1.6;">
-You signed up for Lansa with this email. If you're no longer interested, just ignore this — we'll stop emailing automatically.
+You signed up for Lansa with this email. If you're no longer interested, just ignore this, we'll stop emailing automatically.
 </p>
 </td></tr>
 </table>
@@ -69,7 +69,7 @@ export function buildNudge(step: number, ctx: NudgeContext): NudgeTemplate {
       return {
         subject: 'Your Lansa profile is waiting',
         html: shell('Your profile is waiting', `
-<h1 style="margin:0 0 12px;font-size:24px;font-weight:800;color:${DEEP_BLUE};letter-spacing:-0.5px;">You started — let's finish it</h1>
+<h1 style="margin:0 0 12px;font-size:24px;font-weight:800;color:${DEEP_BLUE};letter-spacing:-0.5px;">You started, let's finish it</h1>
 <p style="margin:0 0 20px;font-size:15px;color:${TEXT};line-height:1.6;">${greeting(name)} you signed up for Lansa but your profile is only <strong>${ctx.score}% ready</strong>. A few minutes is all it takes to get matched with real opportunities.</p>
 ${missingList(ctx.missingSteps)}
 ${cta('Finish my profile →', url)}
@@ -77,7 +77,7 @@ ${cta('Finish my profile →', url)}
       };
     case 2:
       return {
-        subject: `You're ${ctx.score}% there — here's what's left`,
+        subject: `You're ${ctx.score}% there, here's what's left`,
         html: shell('What you are missing', `
 <h1 style="margin:0 0 12px;font-size:24px;font-weight:800;color:${DEEP_BLUE};letter-spacing:-0.5px;">3 things between you and getting found</h1>
 <p style="margin:0 0 20px;font-size:15px;color:${TEXT};line-height:1.6;">${greeting(name)} employers can't match you with roles yet because your profile is incomplete. Here's exactly what's blocking you:</p>
@@ -95,7 +95,7 @@ ${cta('Complete my profile →', url)}`),
       };
     case 4:
       return {
-        subject: 'Last push — your Lansa profile',
+        subject: 'Last push, your Lansa profile',
         html: shell('Last push', `
 <h1 style="margin:0 0 12px;font-size:24px;font-weight:800;color:${DEEP_BLUE};letter-spacing:-0.5px;">We'll stop emailing soon</h1>
 <p style="margin:0 0 20px;font-size:15px;color:${TEXT};line-height:1.6;">${greeting(name)} this is one of the last nudges we'll send. If you still want a shot at the roles on Lansa, take 3 minutes to finish your profile.</p>
@@ -105,7 +105,7 @@ ${cta('Finish now →', url)}`),
     case 5:
     default:
       return {
-        subject: 'Final email — your Lansa profile',
+        subject: 'Final email, your Lansa profile',
         html: shell('Goodbye for now', `
 <h1 style="margin:0 0 12px;font-size:24px;font-weight:800;color:${DEEP_BLUE};letter-spacing:-0.5px;">We won't email again</h1>
 <p style="margin:0 0 20px;font-size:15px;color:${TEXT};line-height:1.6;">${greeting(name)} this is our final nudge. Your profile is still waiting if you change your mind. After this we'll stop emailing about onboarding.</p>

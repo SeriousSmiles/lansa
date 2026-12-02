@@ -57,7 +57,7 @@ export function useProfileActions({
       if (error) {
         console.error('Failed to mark profile as public:', error);
       } else {
-        // Track profile_shared — fires assign_user_color scoring via DB trigger
+        // Track profile_shared, fires assign_user_color scoring via DB trigger
         await trackUserAction('profile_shared', { user_id: userId });
       }
     } catch (e) {

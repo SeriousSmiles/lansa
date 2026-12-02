@@ -35,14 +35,14 @@ export function ProfileActionRouter() {
       );
     };
 
-    // Special: onboarding — go to /onboarding immediately.
+    // Special: onboarding, go to /onboarding immediately.
     if (action === "onboarding_done") {
       clearParam();
       navigate("/onboarding");
       return;
     }
 
-    // Special: visibility — flip the flag, toast, do not dispatch.
+    // Special: visibility, flip the flag, toast, do not dispatch.
     if (action === "visibility_on") {
       (async () => {
         if (!user?.id) return;
@@ -69,7 +69,7 @@ export function ProfileActionRouter() {
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      // Dispatch even if scroll target is missing — the listener may live
+      // Dispatch even if scroll target is missing, the listener may live
       // inside a deep child whose container did not carry the attribute.
       window.dispatchEvent(
         new CustomEvent("lansa:profile-action", { detail: { key: action } })

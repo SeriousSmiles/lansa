@@ -36,7 +36,7 @@ export function JobEditForm({ job, organizationId, canEdit, onSaved, onCancel }:
       const updated = await jobPostingService.saveJobEdits(job.id, organizationId, patch as Partial<JobListing>);
       onSaved(updated);
     } catch (err: any) {
-      setSaveError(`${err?.message || "Your changes weren't saved."} Your edits are still here — try again.`);
+      setSaveError(`${err?.message || "Your changes weren't saved."} Your edits are still here, try again.`);
     } finally {
       lock.current = false; setSaving(false);
     }

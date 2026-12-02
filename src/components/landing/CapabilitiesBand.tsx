@@ -18,7 +18,7 @@ const TILES: readonly Tile[] = [
   {
     icon: ScrollText,
     title: "Resume Studio",
-    body: "Designer-quality resumes in one click — exported as PDF, ready to send immediately.",
+    body: "Designer-quality resumes in one click, exported as PDF, ready to send immediately.",
   },
   {
     icon: BadgeCheck,
@@ -71,7 +71,7 @@ export const CapabilitiesBand = () => {
           </div>
         </motion.div>
 
-        {/* Right: tile grid — matches left column height */}
+        {/* Right: tile grid, matches left column height */}
         <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-6 lg:h-full lg:auto-rows-fr">
           {TILES.map((t, i) => {
             return (
