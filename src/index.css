@@ -866,3 +866,8 @@
   .ob-stage.has-aside .ob-aside { order: 2; position: sticky; top: 96px; }
   .ob-stage.has-aside .ob-card { padding: 36px; }
 }
+
+/* Signup: divider and Google button inside the step card */
+.ob-or { display:flex; align-items:center; gap:.75rem; margin:1rem 0 .25rem; color:hsl(var(--muted-foreground)); font-size:.8rem; }
+.ob-or::before, .ob-or::after { content:""; flex:1; height:1px; background:hsl(var(--border)); }
+.ob-google { border:1px solid hsl(var(--border)); border-radius:999px; padding:.75rem 1rem; width:100%; }
