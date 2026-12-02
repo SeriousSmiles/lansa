@@ -3,7 +3,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { LandingNavbar } from "@/components/landing/LandingNavbar";
 import { TrustStrip } from "@/components/landing/TrustStrip";
 import { ManifestoScroll, ChapterStory, CapabilitiesStory } from "@/components/landing/story/StorySections";
-import { TestimonialBand } from "@/components/landing/TestimonialBand";
+// import { TestimonialBand } from "@/components/landing/TestimonialBand"; // hidden for now
 import { CompaniesSoonBand } from "@/components/landing/CompaniesSoonBand";
 import { LeadMagnetTeaser } from "@/components/landing/LeadMagnetTeaser";
 import { FinalCTABand } from "@/components/landing/FinalCTABand";
@@ -25,7 +25,7 @@ export default function IndexPage() {
       <ManifestoScroll />
       <ChapterStory />
       <CapabilitiesStory />
-      <TestimonialBand />
+      {/* <TestimonialBand /> hidden for now */}
       <CompaniesSoonBand />
       <LeadMagnetTeaser />
       <FinalCTABand />
