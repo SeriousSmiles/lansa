@@ -1,7 +1,7 @@
 const STATS = [
   { value: "40", label: "Questions per exam", note: "~40 seconds each" },
   { value: "4", label: "Sectors to choose from", note: "One that fits you" },
-  { value: "XCG 25", label: "One-time fee", note: "No subscription" },
+  { value: "Free", label: "For a limited time", note: "No payment needed" },
   { value: "∞", label: "Verified for life", note: "Badge stays on your profile" },
 ];
 

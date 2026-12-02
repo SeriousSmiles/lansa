@@ -55,7 +55,7 @@ interface CompRow { feature: string; included: boolean | string; }
 const professionalComparison: CompRow[] = [
   { feature: "AI Profile Generation", included: true },
   { feature: "CV Download (PDF)", included: true },
-  { feature: "Certification Exams", included: "XCG 25 / exam" },
+  { feature: "Certification Exams", included: "Free for now" },
   { feature: "Job Discovery Feed", included: true },
   { feature: "In-app Messaging", included: true },
   { feature: "Mentor Content", included: true },
@@ -80,7 +80,7 @@ const faqs: Faq[] = [
   {
     audience: "pro",
     q: "Is Lansa really free for professionals?",
-    a: "Yes. Creating your profile, generating your CV, discovering jobs, and messaging are all completely free. The only cost is XCG 25 per certification exam, which includes 2 attempts. Certification is what gets you in front of employers, it's the gateway to opportunity.",
+    a: "Yes. Creating your profile, generating your CV, discovering jobs, and messaging are all completely free. Certification exams are free right now too, for a limited time. Certification is what gets you in front of employers, it's the gateway to opportunity.",
   },
   {
     audience: "both",
@@ -219,7 +219,7 @@ const ProfessionalCard = ({ onAction }: { onAction: () => void }) => (
       <div className="mb-8 flex items-start gap-3 rounded-2xl bg-[hsl(40_33%_96%)] px-5 py-4">
         <Award className="h-5 w-5 text-primary shrink-0 mt-0.5" />
         <span className="font-public-sans text-sm text-[#0d0d0d]/75">
-          Certification exams: <span className="font-semibold text-[#191f71]">XCG 25 per exam</span>, 2 attempts included.
+          Certification exams: <span className="font-semibold text-[#191f71]">free for a limited time</span>.
         </span>
       </div>
 
@@ -374,7 +374,7 @@ const Pricing = () => {
     <div className="min-h-screen bg-[hsl(40_33%_96%)]">
       <SEOHead
         title="Pricing for Job Seekers & Employers in Curaçao | Lansa"
-        description="Lansa is free for job seekers in Curaçao. See clear XCG pricing for certification exams and employer hiring plans, with no hidden fees."
+        description="Lansa is free for job seekers in Curaçao. Certification exams are free for now. See clear XCG pricing for employer hiring plans, with no hidden fees."
         canonical="https://lansa.online/pricing"
         jsonLd={{
           "@context": "https://schema.org",

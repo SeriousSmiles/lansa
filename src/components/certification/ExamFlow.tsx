@@ -98,7 +98,7 @@ export default function ExamFlow({ sector, userId }: ExamFlowProps) {
     if (error || !session?.session_id || !Array.isArray(session.questions) || !session.questions.length) {
       toast({
         title: "Error",
-        description: "Unable to start this exam. Check your payment and try again.",
+        description: "Unable to start this exam. Please try again.",
         variant: "destructive",
       });
       navigate('/certification');

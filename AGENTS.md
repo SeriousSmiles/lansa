@@ -48,3 +48,4 @@
 # Illustrations
 - Painted people-first art lives in src/assets/illustrations (webp) and is used only through components/common/Illustration (Illustration, IllustratedEmpty, EmployerEmpty art prop) so empty states stay consistent.
 - Route changes scroll to top via ScrollToTop in App.tsx (skips back/forward and #hash links) so new pages never open mid-scroll.
+- Certification exams are temporarily free: start_certification_exam skips the payment check and the hub opens exams directly; restore both together when fees return.

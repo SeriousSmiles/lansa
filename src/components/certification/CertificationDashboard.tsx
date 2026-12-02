@@ -82,8 +82,9 @@ export default function CertificationDashboard({ userId }: CertificationDashboar
     setLoading(false);
   };
 
-  const handleStartExam = (sectorId: string, sectorName: string) => {
-    setPaymentModal({ open: true, sectorId, sectorName });
+  // Certification is free for now: go straight to the exam (PaymentModal kept for when fees return).
+  const handleStartExam = (sectorId: string, _sectorName: string) => {
+    navigate(`/certification/${sectorId}`);
   };
 
   const handlePaymentComplete = () => {

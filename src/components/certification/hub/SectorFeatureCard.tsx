@@ -110,7 +110,7 @@ export function SectorFeatureCard({
             variant={passed ? "outline" : "primary"}
             className="sm:flex-1"
           >
-            {passed ? "Retake exam" : lastScore !== null ? "Try again · XCG 25" : "Start exam · XCG 25"}
+            {passed ? "Retake exam" : lastScore !== null ? "Try again · Free" : "Start exam · Free"}
           </Button>
           {passed && result && certification && (
             <CertificateDownloadButton
