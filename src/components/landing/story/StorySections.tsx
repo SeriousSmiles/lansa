@@ -248,18 +248,29 @@ function StepView({ step }: { step: number }) {
     );
   if (step === 1)
     return (
-      <div className="grid grid-cols-3 gap-3">
-        {(["New", "Interview", "Matched"] as const).map((col) => (
-          <div key={col} className="rounded-2xl bg-muted p-3">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">{col}</p>
-            {PIPE.filter((r) => r.stage === col).map((r) => (
-              <div key={r.name} className="rounded-xl bg-card p-2 text-center shadow-sm">
-                <img src={r.img} alt="" className="mx-auto h-10 w-10 rounded-full object-cover" />
-                <p className="mt-1 text-xs font-bold">{r.name}</p>
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        {(["New", "Interview", "Matched"] as const).map((col, ci) => {
+          const people = PIPE.filter((r) => r.stage === col);
+          return (
+            <div key={col} className="flex flex-col rounded-2xl bg-home-mist/70 p-2 sm:p-2.5">
+              <div className="mb-2 flex items-center justify-between gap-1 px-0.5">
+                <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-dashboard-ink/70">
+                  <span aria-hidden className={`h-1.5 w-1.5 rounded-full bg-dashboard-ink ${["opacity-25", "opacity-55", "opacity-100"][ci]}`} />
+                  {col}
+                </p>
+                <span className="font-urbanist text-[10px] font-extrabold tabular-nums text-dashboard-ink/40">{people.length}</span>
               </div>
-            ))}
-          </div>
-        ))}
+              <div className="flex-1 space-y-2">
+                {people.map((r) => (
+                  <div key={r.name} className="rounded-xl bg-card p-1.5 shadow-sm ring-1 ring-dashboard-ink/5">
+                    <img src={r.img} alt="" className="aspect-square w-full rounded-lg object-cover" />
+                    <p className="mt-1.5 truncate px-0.5 text-center text-[11px] font-bold leading-tight">{r.name}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </div>
     );
   return (
