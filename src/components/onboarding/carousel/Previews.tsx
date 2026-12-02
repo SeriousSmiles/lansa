@@ -4,7 +4,8 @@ import { initials } from "@/components/feed/careerFeedModel";
 export function MiniProfileCard(p: { name: string; title: string; location?: string; goal?: string; skills: string[]; photo?: string | null; visibility?: string; background?: string[] }) {
   const name = p.name.trim() || 'Your name';
   return (
-    <div className="ob-mini" data-testid="mini-profile">
+    <div className="ob-mini is-visual" data-testid="mini-profile">
+      <span className="ob-mini-tag" aria-hidden>LANSA card</span>
       <div className="ob-mini-photo">
         {p.photo ? <img src={p.photo} alt="" /> : <span>{initials(name)}</span>}
       </div>
@@ -29,7 +30,8 @@ export function MiniProfileCard(p: { name: string; title: string; location?: str
 
 export function MiniCompanyCard(p: { name: string; industry?: string; size?: string; location?: string; description?: string; website?: string; logo?: string | null; status?: string }) {
   return (
-    <div className="ob-mini is-company" data-testid="mini-company">
+    <div className="ob-mini is-company is-visual" data-testid="mini-company">
+      <span className="ob-mini-tag" aria-hidden>Company</span>
       <div className="ob-mini-logo">{p.logo ? <img src={p.logo} alt="" /> : p.name.trim() ? <span>{p.name.trim()[0].toUpperCase()}</span> : <Building2 className="h-7 w-7" />}</div>
       <div className="ob-mini-body">
         <strong className="ob-mini-name">{p.name.trim() || 'Your company'}</strong>

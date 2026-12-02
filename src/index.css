@@ -823,3 +823,19 @@
 .ob-foot { background: linear-gradient(hsl(var(--ob-canvas) / 0), hsl(var(--ob-canvas)) 35%); }
 .ob-next { box-shadow: 0 12px 24px -12px hsl(var(--primary) / .6); }
 @media (min-width: 1024px) { .ob-card { background: hsl(0 0% 100% / .6); border: 1px solid hsl(var(--ob-line)); border-radius: 32px; padding: 32px; box-shadow: var(--ob-lift); } }
+
+/* Visual live preview card: navy brand card with glow */
+.ob-mini.is-visual { padding: 18px 16px 16px; border: 0; color: hsl(0 0% 100%); background:
+  radial-gradient(70% 90% at 100% 0%, hsl(205 90% 70% / .35), transparent 60%),
+  radial-gradient(60% 80% at 0% 100%, hsl(215 85% 55% / .55), transparent 65%),
+  linear-gradient(135deg, hsl(236 63% 22%), hsl(232 63% 32%));
+  box-shadow: 0 24px 48px -22px hsl(236 63% 22% / .65); }
+.ob-mini.is-visual::before { height: auto; inset: auto -40px -60px auto; width: 160px; aspect-ratio: 1; border-radius: 999px; background: none; border: 18px solid hsl(0 0% 100% / .06); }
+.ob-mini-tag { position: absolute; top: 12px; right: 12px; padding: 4px 9px; border-radius: 999px; background: hsl(0 0% 100% / .14); font: 800 10px/1 'Urbanist', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: hsl(0 0% 100% / .9); }
+.ob-mini.is-visual .ob-mini-photo, .ob-mini.is-visual .ob-mini-logo { background: linear-gradient(135deg, hsl(215 85% 60%), hsl(215 85% 48%)); border: 3px solid hsl(0 0% 100% / .9); box-shadow: 0 8px 18px -8px hsl(0 0% 0% / .5); }
+.ob-mini.is-visual .ob-mini-body { position: relative; padding-right: 64px; }
+.ob-mini.is-visual .ob-mini-name { color: hsl(0 0% 100%); }
+.ob-mini.is-visual .ob-mini-title, .ob-mini.is-visual .ob-mini-meta, .ob-mini.is-visual .ob-mini-bg { color: hsl(0 0% 100% / .78); }
+.ob-mini.is-visual .ob-mini-goal { color: hsl(0 0% 100% / .9); }
+.ob-mini.is-visual .ob-mini-chips span { background: hsl(0 0% 100% / .16); color: hsl(0 0% 100%); backdrop-filter: blur(4px); }
+.ob-mini.is-visual .ob-mini-vis { color: hsl(0 0% 100%); background: hsl(0 0% 100% / .12); padding: 4px 9px; border-radius: 999px; }
