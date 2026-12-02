@@ -38,7 +38,7 @@ export function ManifestoScroll() {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const isDesktop = useIsDesktop();
-  const { scrollYProgress } = useScroll({ target: ref, offset: isDesktop ? ["start start", "end end"] : ["start 0.85", "center 0.4"] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: isDesktop ? ["start start", "end end"] : ["start 0.9", "start 0.15"] });
   const words = MANIFESTO.split(" ");
   const phoneY = useTransform(scrollYProgress, [0, 1], ["8%", "-8%"]);
   const phoneR = useTransform(scrollYProgress, [0, 1], [-4, 3]);
@@ -46,10 +46,12 @@ export function ManifestoScroll() {
   const notifY = useTransform(scrollYProgress, [0.55, 0.75], [30, 0]);
   const Phone = (
     <div className="relative mx-auto w-full max-w-[380px]">
-      <motion.img src={handPhone} alt="A hand holding a phone showing the Lansa Discover screen" style={reduce ? undefined : { y: phoneY, rotate: phoneR }}
-        className="aspect-[2/3] w-full rounded-[2.5rem] object-cover shadow-2xl ring-1 ring-dashboard-on-ink/10" />
-      <motion.div style={reduce ? undefined : { opacity: notif, y: notifY }} className="absolute -left-2 bottom-6 sm:-left-16 sm:bottom-10">
-        <Panel className="flex w-60 items-center gap-3 p-3 sm:w-64 sm:p-4">
+      <motion.img src={handPhone} alt="A hand holding a phone showing the Lansa Discover screen" style={reduce || !isDesktop ? undefined : { y: phoneY, rotate: phoneR }}
+        className="aspect-[4/5] w-full lg:aspect-[2/3] rounded-[2.5rem] object-cover shadow-2xl ring-1 ring-dashboard-on-ink/10" />
+      <motion.div style={reduce || !isDesktop ? undefined : { opacity: notif, y: notifY }}
+        initial={!isDesktop && !reduce ? { opacity: 0, y: 20 } : undefined} whileInView={!isDesktop && !reduce ? { opacity: 1, y: 0 } : undefined} viewport={{ once: true, amount: 0.6 }}
+        className="absolute inset-x-3 bottom-3 lg:inset-x-auto lg:-left-16 lg:bottom-10">
+        <Panel className="flex w-full lg:w-64 items-center gap-3 p-3 sm:p-4">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Heart className="h-5 w-5" /></span>
           <div className="min-w-0"><p className="font-urbanist text-sm font-extrabold">Caribe Logistics is interested</p><p className="text-xs text-muted-foreground">Viewed your profile · just now</p></div>
         </Panel>
@@ -73,7 +75,7 @@ export function ManifestoScroll() {
           <div className="hidden lg:col-span-5 lg:block">{Phone}</div>
         </div>
       </div>
-      <div className="px-6 pb-16 lg:hidden">{Phone}</div>
+      <div className="px-6 pb-16 pt-2 lg:hidden">{Phone}</div>
     </section>
   );
 }
