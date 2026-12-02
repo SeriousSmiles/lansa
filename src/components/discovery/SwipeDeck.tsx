@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { SwipeCard } from "./SwipeCard";
 import { Button } from "@/components/ui/button";
 import { IconHeart, IconX, IconBolt } from "@tabler/icons-react";
@@ -19,8 +19,13 @@ export function SwipeDeck({ profiles, onSwipe, onEndReached, isLoading }: SwipeD
 
   const visibleCards = profiles.slice(currentIndex, currentIndex + 3);
 
+  // Ask for more at most once per batch; asking on every render (small or empty
+  // batches, new callback identity) looped reloads and froze the page.
+  const requestedFor = useRef<number | null>(null);
   useEffect(() => {
-    if (currentIndex >= profiles.length - 2 && !isLoading) {
+    if (isLoading || profiles.length === 0) return;
+    if (currentIndex >= profiles.length - 2 && requestedFor.current !== profiles.length) {
+      requestedFor.current = profiles.length;
       onEndReached();
     }
   }, [currentIndex, profiles.length, isLoading, onEndReached]);
