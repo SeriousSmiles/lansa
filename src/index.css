@@ -838,4 +838,4 @@
 .ob-mini.is-visual .ob-mini-title, .ob-mini.is-visual .ob-mini-meta, .ob-mini.is-visual .ob-mini-bg { color: hsl(0 0% 100% / .78); }
 .ob-mini.is-visual .ob-mini-goal { color: hsl(0 0% 100% / .9); }
 .ob-mini.is-visual .ob-mini-chips span { background: hsl(0 0% 100% / .16); color: hsl(0 0% 100%); backdrop-filter: blur(4px); }
-.ob-mini.is-visual .ob-mini-vis { color: hsl(0 0% 100%); background: hsl(0 0% 100% / .12); padding: 4px 9px; border-radius: 999px; }
+.ob-mini.is-visual .ob-mini-vis { color: hsl(0 0% 100%); background: hsl(0 0% 100% / .12); padding: 4px 9px; border-radius: 999px; align-self: flex-start; }
