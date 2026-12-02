@@ -9,6 +9,7 @@ import { CookieConsent } from "@/components/analytics/CookieConsent";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { ScrollToTop } from "@/components/common/ScrollToTop";
 import { AppShell } from "@/components/mobile/app/AppShell";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
@@ -91,6 +92,7 @@ const App: React.FC = () => {
             <HotjarScript />
             <CookieConsent />
             <BrowserRouter>
+            <ScrollToTop />
             <AppShell>
               <Routes>
                 {/* Public routes */}
