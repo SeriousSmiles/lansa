@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { ArrowLeft, Loader2 } from "lucide-react";
+import backdropPhoto from "@/assets/photos/auth-willemstad-walk.webp";
 
 type Props = {
   stepKey: string;
@@ -39,7 +40,7 @@ export function CarouselFrame(p: Props) {
     headingRef.current?.focus({ preventScroll: true });
   };
 
-  const offset = reduce ? 0 : 36 * p.direction;
+  const offset = reduce ? 0 : 140 * p.direction;
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (!p.swipeable) return;
     if (info.offset.x < -80 && p.onNext && !p.nextDisabled && !p.busy) guardedNext();
@@ -47,7 +48,12 @@ export function CarouselFrame(p: Props) {
   };
 
   return (
-    <div className="ob-root seeker-theme">
+    <div className={`ob-root seeker-theme${p.aside ? ' has-photo' : ''}`}>
+      {p.aside && (
+        <div className="ob-backdrop" aria-hidden="true">
+          <img src={backdropPhoto} alt="" />
+        </div>
+      )}
       <header className="ob-top">
         {p.onBack ? (
           <button type="button" className="ee-icon-btn" onClick={p.onBack} aria-label="Back" disabled={p.busy}>
@@ -67,7 +73,9 @@ export function CarouselFrame(p: Props) {
       </header>
       <p className="sr-only" aria-live="polite">{p.progress && p.progress.total && p.progress.index > 0 ? `Step ${p.progress.index} of ${p.progress.total}: ${p.title}` : p.title}</p>
 
-      <div className="ob-stage">
+      <div className={`ob-stage${p.aside ? ' has-aside' : ''}`}>
+        {/* The preview stays put while the question cards slide past it, so it visibly fills in. */}
+        {p.aside && <aside className="ob-aside" aria-label="Live preview">{p.aside}</aside>}
         <AnimatePresence mode="wait" initial={false} custom={p.direction}>
           <motion.section
             key={p.stepKey}
@@ -75,7 +83,7 @@ export function CarouselFrame(p: Props) {
             initial={{ opacity: 0, x: offset }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -offset }}
-            transition={{ duration: reduce ? 0.01 : 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+            transition={reduce ? { duration: 0.01 } : { type: 'spring', stiffness: 380, damping: 36, mass: 0.8 }}
             drag={p.swipeable && !reduce ? 'x' : false}
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.25}
@@ -92,7 +100,6 @@ export function CarouselFrame(p: Props) {
               {p.lead && <p className="ob-lead">{p.lead}</p>}
               {p.children && <div className="ob-content">{p.children}</div>}
             </div>
-            {p.aside && <aside className="ob-aside" aria-label="Live preview">{p.aside}</aside>}
           </motion.section>
         </AnimatePresence>
       </div>
