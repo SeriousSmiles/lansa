@@ -72,3 +72,13 @@ describe('reports and time', () => {
   });
   test('slugify makes a stable link', () => expect(slugify('Konektá Night 2026!')).toBe('konekta-night-2026'));
 });
+
+import { eventSchedule, todayIn } from './contactCard.ts';
+describe('event schedule', () => {
+  test('date without a confirmed time says so and invents no hour', () => {
+    expect(eventSchedule({ event_date: '2027-01-15', start_time: null, time_note: 'Evening' })).toEqual({ date: 'Friday 15 January 2027', time: 'Evening · time to be confirmed' });
+  });
+  test('confirmed time is shown', () => expect(eventSchedule({ event_date: '2027-01-15', start_time: '18:30:00', time_note: 'Evening' }).time).toBe('Evening · 18:30'));
+  test('no date means nothing announced', () => expect(eventSchedule({}).date).toBeNull());
+  test('today in Curaçao', () => expect(todayIn('America/Curacao', Date.parse('2027-01-16T02:00:00Z'))).toBe('2027-01-15'));
+});

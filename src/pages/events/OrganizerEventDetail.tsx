@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ExternalLink, ImageUp, Loader2, Trash2 } from 'lucide-react';
 import { EventSharePanel, EventReportPanel } from '@/components/events/OrganizerPanels';
 import { uploadEventCover } from '@/lib/events/eventService';
-import { utcToZonedInput, zonedToUtc } from '@/lib/events/contactCard';
+
 import { validateProfilePhoto } from '@/components/onboarding/carousel/onboardingFlowModel';
 import { toast } from 'sonner';
 import { OrganizerLayout as DashboardLayout } from '@/components/events/OrganizerLayout';
@@ -30,9 +30,9 @@ export default function OrganizerEventDetail() {
   const { data: ev, isLoading } = useQuery({ queryKey: ['organizer-event', id], queryFn: () => fetchOrganizerEvent(id) });
   const { data: regs } = useQuery({ queryKey: ['organizer-event-regs', id], queryFn: () => fetchRegistrations(id), enabled: !!ev });
   const [form, setForm] = useState<EventCampaign | null>(null);
-  const [when, setWhen] = useState({ start: '', end: '' });
+
   const [coverBusy, setCoverBusy] = useState(false);
-  useEffect(() => { if (ev) { setForm(ev); const tz = ev.timezone || 'America/Curacao'; setWhen({ start: utcToZonedInput(ev.starts_at, tz), end: utcToZonedInput(ev.ends_at, tz) }); } }, [ev]);
+  useEffect(() => { if (ev) setForm(ev); }, [ev]);
 
   const save = useMutation({
     mutationFn: async (f: EventCampaign) => {
@@ -41,12 +41,10 @@ export default function OrganizerEventDetail() {
       if (err) throw new Error(err);
       if (!f.title.trim()) throw new Error('Add a title');
       const tz = f.timezone || 'America/Curacao';
-      const starts_at = when.start ? zonedToUtc(when.start, tz) : null;
-      const ends_at = when.end ? zonedToUtc(when.end, tz) : null;
-      if (ends_at && !starts_at) throw new Error('Add a start time first');
-      if (starts_at && ends_at && ends_at < starts_at) throw new Error('The end time must be after the start time');
+      const start_time = f.start_time ? f.start_time.slice(0, 5) : null;
+      if (start_time && !f.event_date) throw new Error('Add a date before a start time');
       await updateEvent(id, { title: f.title.trim(), welcome: f.welcome?.trim() || null, visual_key: f.visual_key, accent: f.accent, is_published: f.is_published, listing_status: f.listing_status, student_questions: sq, company_questions: cq,
-        venue: f.venue?.trim() || null, timezone: tz, starts_at, ends_at, cover_url: f.cover_url || null, registration_open: f.registration_open !== false });
+        venue: f.venue?.trim() || null, timezone: tz, event_date: f.event_date || null, start_time, time_note: f.time_note?.trim() || null, cover_url: f.cover_url || null, registration_open: f.registration_open !== false });
     },
     onSuccess: () => { toast.success('Saved'); qc.invalidateQueries({ queryKey: ['organizer-event', id] }); qc.invalidateQueries({ queryKey: ['organizer-events'] }); qc.invalidateQueries({ queryKey: ['event', ev?.slug] }); },
     onError: (e: Error) => toast.error(e.message),
@@ -76,9 +74,10 @@ export default function OrganizerEventDetail() {
             <label className="grid gap-2 text-sm font-medium">Title<Input maxLength={80} value={form.title} onChange={(e) => set({ title: e.target.value })} /></label>
             <label className="grid gap-2 text-sm font-medium">Welcome text<Textarea rows={3} maxLength={600} value={form.welcome || ''} onChange={(e) => set({ welcome: e.target.value })} /></label>
             <label className="grid gap-2 text-sm font-medium">Place<Input maxLength={200} placeholder="Venue and address" value={form.venue || ''} onChange={(e) => set({ venue: e.target.value })} /></label>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <label className="grid gap-2 text-sm font-medium">Starts<Input type="datetime-local" value={when.start} onChange={(e) => setWhen({ ...when, start: e.target.value })} /></label>
-              <label className="grid gap-2 text-sm font-medium">Ends<Input type="datetime-local" value={when.end} onChange={(e) => setWhen({ ...when, end: e.target.value })} /></label>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <label className="grid gap-2 text-sm font-medium">Date<Input type="date" value={form.event_date || ''} onChange={(e) => set({ event_date: e.target.value || null })} /></label>
+              <label className="grid gap-2 text-sm font-medium">Start time (leave empty until confirmed)<Input type="time" value={(form.start_time || '').slice(0, 5)} onChange={(e) => set({ start_time: e.target.value || null })} /></label>
+              <label className="grid gap-2 text-sm font-medium sm:col-span-1">Time note<Input maxLength={40} placeholder="e.g. Evening" value={form.time_note || ''} onChange={(e) => set({ time_note: e.target.value })} /></label>
               <label className="grid gap-2 text-sm font-medium">Time zone
                 <select className="h-10 rounded-md border border-input bg-background px-3" value={form.timezone || 'America/Curacao'} onChange={(e) => set({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}</select></label>
             </div>

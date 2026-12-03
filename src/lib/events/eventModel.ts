@@ -11,7 +11,7 @@ export type Accent = 'orange' | 'blue' | 'navy';
 export type EventCampaign = {
   id: string; organization_id: string; slug: string; title: string; welcome: string | null;
   visual_key: VisualKey; accent: Accent; student_questions: EventQuestion[]; company_questions: EventQuestion[];
-  is_published: boolean; venue?: string | null; starts_at?: string | null; ends_at?: string | null; timezone?: string; cover_url?: string | null; registration_open?: boolean; listing_status: 'unlisted' | 'listed';
+  is_published: boolean; venue?: string | null; event_date?: string | null; start_time?: string | null; time_note?: string | null; starts_at?: string | null; ends_at?: string | null; timezone?: string; cover_url?: string | null; registration_open?: boolean; listing_status: 'unlisted' | 'listed';
 };
 
 export const QUESTION_TYPES: { value: QuestionType; label: string }[] = [

@@ -128,3 +128,22 @@ export function formatEventWhen(startsAt: string | null, endsAt: string | null, 
 
 export const SLUG_RE = /^[a-z0-9-]{3,40}$/;
 export const slugify = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** Local calendar date + optional time (America/Curacao by default). Mirrored in send-event-pass. */
+export function eventSchedule(ev: { event_date?: string | null; start_time?: string | null; time_note?: string | null }): { date: string | null; time: string | null } {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ev.event_date || '');
+  if (!m) return { date: null, time: null };
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  const date = `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  const note = (ev.time_note || '').trim();
+  const t = /^(\d{2}):(\d{2})/.exec(ev.start_time || '');
+  const time = t ? [note, `${t[1]}:${t[2]}`].filter(Boolean).join(' · ') : [note, 'time to be confirmed'].filter(Boolean).join(' · ');
+  return { date, time };
+}
+
+/** Today's calendar date in a time zone, "YYYY-MM-DD". */
+export function todayIn(tz: string, now = Date.now()): string {
+  return utcToZonedInput(new Date(now).toISOString(), tz).slice(0, 10);
+}

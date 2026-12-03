@@ -3,12 +3,11 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3.23.8';
-import QRCode from 'npm:qrcode@1.5.4';
+import { renderPassEmail } from '../_shared/eventPassEmail.ts';
 
-const Body = z.object({ registration_id: z.string().uuid(), origin: z.string().url().optional() });
-const ALLOWED_ORIGINS = ['https://lansa.online', 'https://www.lansa.online', 'https://lansa.lovable.app'];
+// origin is accepted for older clients but ignored: links always point at https://lansa.online.
+const Body = z.object({ registration_id: z.string().uuid(), origin: z.string().optional() });
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -25,7 +24,6 @@ Deno.serve(async (req) => {
   try { parsed = Body.safeParse(await req.json()); } catch { return json({ error: 'Invalid JSON' }, 400); }
   if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
   const { registration_id } = parsed.data;
-  const origin = parsed.data.origin && (ALLOWED_ORIGINS.includes(parsed.data.origin) || /^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(parsed.data.origin)) ? parsed.data.origin : 'https://lansa.online';
 
   const staleBefore = new Date(Date.now() - 120_000).toISOString();
   const { data: claimed, error: cErr } = await admin.from('event_registrations')
@@ -39,34 +37,17 @@ Deno.serve(async (req) => {
     if (!cur) return json({ error: 'Pass not found' }, 404);
     return json({ status: cur.email_status, deduped: true });
   }
-  const { data: ev } = await admin.from('event_campaigns').select('title, slug').eq('id', claimed.campaign_id).single();
-  const passUrl = `${origin}/e/${ev!.slug}/pass`;
-
   try {
-    const png = await QRCode.toBuffer(claimed.pass_code, { type: 'png', width: 480, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#191f71', light: '#ffffff' } });
-    const b64 = btoa(String.fromCharCode(...new Uint8Array(png)));
-    const title = esc(ev!.title);
-    const html = `<!doctype html><html><body style="margin:0;background:#f3f6fc;font-family:Arial,sans-serif;color:#191f71">
-<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-<table width="100%" style="max-width:440px;background:#ffffff;border-radius:20px;overflow:hidden" cellpadding="0" cellspacing="0">
-<tr><td style="background:#191f71;color:#ffffff;padding:28px 28px 22px"><div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.75">Your pass</div>
-<div style="font-size:26px;font-weight:800;margin-top:6px">${title}</div></td></tr>
-<tr><td align="center" style="padding:28px">
-<p style="margin:0 0 18px;font-size:15px">Hi ${esc(claimed.first_name)}, you're in. Show this code at the door.</p>
-<img src="cid:event-pass-qr" width="220" height="220" alt="Your pass QR code" style="display:block;border:0"/>
-<p style="margin:16px 0 4px;font-size:12px;color:#5a6390">Pass code</p>
-<p style="margin:0;font-size:22px;font-weight:700;letter-spacing:3px">${esc(claimed.pass_code)}</p>
-<p style="margin:24px 0 0"><a href="${passUrl}" style="display:inline-block;background:#191f71;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700">Open my pass</a></p>
-<p style="margin:14px 0 0;font-size:12px;color:#5a6390">The QR code is also attached as an image.</p>
-</td></tr><tr><td align="center" style="padding:0 0 22px;font-size:11px;color:#8a92b8">Powered by Lansa</td></tr></table></td></tr></table></body></html>`;
+    const { data: ev, error: eErr } = await admin.from('event_campaigns').select('title, slug, venue, event_date, start_time, time_note').eq('id', claimed.campaign_id).maybeSingle();
+    if (eErr || !ev) throw new Error('event not found');
+    const mail = await renderPassEmail({ ev, firstName: claimed.first_name, passCode: claimed.pass_code });
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json', 'Idempotency-Key': `event-pass-${claimed.id}-${claimed.email_attempts + 1}` },
+      headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json', // One stable key per pass: a retry after an uncertain outcome can never deliver twice.
+        'Idempotency-Key': `event-pass-${claimed.id}` },
       body: JSON.stringify({
         from: 'Lansa <noreply@notification.lansa.online>', to: [user.email],
-        subject: `Your pass for ${ev!.title}`, html,
-        text: `Hi ${claimed.first_name}, you're in for ${ev!.title}. Pass code: ${claimed.pass_code}. Open your pass: ${passUrl}`,
-        attachments: [{ filename: 'lansa-pass.png', content: b64, content_id: 'event-pass-qr' }],
+        subject: mail.subject, html: mail.html, text: mail.text, attachments: mail.attachments,
       }),
     });
     if (!res.ok) throw new Error(`[${res.status}] ${await res.text()}`);

@@ -1,8 +1,9 @@
 import { supabase } from '@/integrations/supabase/client';
 import { FunctionsHttpError } from '@supabase/supabase-js';
+import { todayIn } from './contactCard';
 import type { Answers, EventCampaign, GuestRole } from './eventModel';
 
-const COLS = 'id, organization_id, slug, title, welcome, visual_key, accent, student_questions, company_questions, is_published, listing_status, venue, starts_at, ends_at, timezone, cover_url, registration_open';
+const COLS = 'id, organization_id, slug, title, welcome, visual_key, accent, student_questions, company_questions, is_published, listing_status, venue, event_date, start_time, time_note, starts_at, ends_at, timezone, cover_url, registration_open';
 
 export async function fetchCampaignBySlug(slug: string): Promise<EventCampaign | null> {
   const { data, error } = await supabase.from('event_campaigns').select(COLS).eq('slug', slug).maybeSingle();
@@ -141,8 +142,8 @@ export async function fetchEventReport(campaignId: string): Promise<EventReport>
 export async function fetchListedEvents(): Promise<EventCampaign[]> {
   const { data, error } = await supabase.from('event_campaigns').select(COLS)
     .eq('is_published', true).eq('listing_status', 'listed')
-    .or(`ends_at.is.null,ends_at.gte.${new Date().toISOString()}`)
-    .order('starts_at', { ascending: true, nullsFirst: false });
+    .or(`event_date.is.null,event_date.gte.${todayIn('America/Curacao')}`)
+    .order('event_date', { ascending: true, nullsFirst: false });
   if (error) throw error;
   return (data as any) || [];
 }
