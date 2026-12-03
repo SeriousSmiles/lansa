@@ -1070,9 +1070,15 @@
 .ll-stage { position: relative; display: flex; flex-direction: column; color: #fff; background: radial-gradient(120% 80% at 80% 10%, #3a2490 0%, var(--ll-purple) 45%, var(--ll-deep) 100%); padding-bottom: 64px; overflow: hidden; }
 .ll-stage.is-compact { padding-bottom: 54px; }
 .ll-plate { background: #fff; display: flex; justify-content: center; align-items: center; padding: calc(env(safe-area-inset-top) + 14px) 20px 14px; box-shadow: 0 1px 0 rgb(40 22 107 / .08); }
-.ll-plate img { height: 64px; width: auto; display: block; }
-.ll-graphic { display: block; width: 100%; height: 150px; margin-top: 4px; }
-.ll-stage.is-compact .ll-graphic { height: 72px; }
+.ll-plate img { height: 40px; width: auto; display: block; }
+.ll-plate { position: relative; z-index: 2; }
+.ll-photo { position: absolute; inset: 0; z-index: 0; }
+.ll-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.ll-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(40 22 107 / .15) 0%, rgb(40 22 107 / .35) 30%, rgb(28 14 80 / .88) 68%, rgb(20 10 60 / .97) 100%); }
+.ll-spacer { position: relative; height: 200px; }
+.ll-stage.is-compact .ll-spacer { height: 90px; }
+.ll-head { z-index: 1; }
+.ev-marked .ev-choices.is-pair { grid-template-columns: 1fr; }
 .ll-link { stroke: var(--ll-cyan); stroke-opacity: .45; stroke-width: 1.2; stroke-dasharray: 3 5; }
 .ll-node { transform-box: fill-box; transform-origin: center; animation: ll-glow 3.2s ease-in-out infinite; }
 @keyframes ll-glow { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
@@ -1101,8 +1107,8 @@
   .ev-marked { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
   .ev-marked .ll-stage { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 0; height: 100dvh; padding-bottom: 64px; }
   .ll-plate { justify-content: flex-start; padding: 22px 56px; }
-  .ll-plate img { height: 84px; }
-  .ll-graphic, .ll-stage.is-compact .ll-graphic { flex: 1; height: auto; min-height: 160px; }
+  .ll-plate img { height: 52px; }
+  .ll-spacer { flex: 1; }
   .ll-head { padding: 0 56px; }
   .ll-title, .ll-stage.is-compact .ll-title { font-size: clamp(80px, 8vw, 136px); }
   .ll-welcome { font-size: 17px; }
