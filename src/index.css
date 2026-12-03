@@ -867,7 +867,7 @@
   .ob-stage.has-aside .ob-main { width: 100%; }
   .ob-stage.has-aside .ob-mini-photo, .ob-stage.has-aside .ob-mini-logo { width: 96px; height: 96px; aspect-ratio: 1; font-size: 32px; }
   .ob-stage.has-aside .ob-mini-body { width: 100%; padding-right: 0; }
-  .ob-root.has-photo .ob-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); column-gap: 64px; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 32px 32px; }
+  .ob-root.has-photo .ob-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); column-gap: 64px; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 32px 32px; background: none; }
   .ob-root.has-photo .ob-foot > * { grid-column: 1; max-width: none; }
 }
 
