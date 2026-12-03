@@ -26,7 +26,7 @@ export function AppShell({ children }: AppShellProps) {
   const isAuthRoute = AUTH_ROUTES.includes(location.pathname);
   const isOnboardingRoute = ONBOARDING_ROUTES.includes(location.pathname);
   const isSharedProfile = location.pathname.startsWith('/profile/share/');
-  const isAdminRoute = location.pathname.startsWith('/admin');
+  const isAdminRoute = location.pathname.startsWith('/admin') || location.pathname.startsWith('/e/');
   
   // Landing route disables transforms to preserve sticky on mobile
   const isLanding = location.pathname === "/";

@@ -933,6 +933,138 @@ export type Database = {
         }
         Relationships: []
       }
+      event_campaigns: {
+        Row: {
+          accent: string
+          company_questions: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          id: string
+          is_published: boolean
+          listing_status: string
+          organization_id: string
+          slug: string
+          student_questions: NonNullable<Json>
+          title: string
+          updated_at: string
+          visual_key: string
+          welcome: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accent?: string
+          company_questions?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_published?: boolean
+          listing_status?: string
+          organization_id: string
+          slug: string
+          student_questions?: NonNullable<Json>
+          title: string
+          updated_at?: string
+          visual_key?: string
+          welcome?: string | null
+        }
+        Update: {
+          accent?: string
+          company_questions?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_published?: boolean
+          listing_status?: string
+          organization_id?: string
+          slug?: string
+          student_questions?: NonNullable<Json>
+          title?: string
+          updated_at?: string
+          visual_key?: string
+          welcome?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_campaigns_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_registrations: {
+        Row: {
+          answers: NonNullable<Json>
+          campaign_id: string
+          checked_in_at: string | null
+          checked_in_by: string | null
+          created_at: string
+          email_attempts: number
+          email_claimed_at: string | null
+          email_last_error: string | null
+          email_sent_at: string | null
+          email_status: string
+          first_name: string
+          guest_role: string
+          id: string
+          last_name: string
+          organization_name: string | null
+          pass_code: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          campaign_id: string
+          checked_in_at?: string | null
+          checked_in_by?: string | null
+          created_at?: string
+          email_attempts?: number
+          email_claimed_at?: string | null
+          email_last_error?: string | null
+          email_sent_at?: string | null
+          email_status?: string
+          first_name: string
+          guest_role: string
+          id?: string
+          last_name: string
+          organization_name?: string | null
+          pass_code: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          campaign_id?: string
+          checked_in_at?: string | null
+          checked_in_by?: string | null
+          created_at?: string
+          email_attempts?: number
+          email_claimed_at?: string | null
+          email_last_error?: string | null
+          email_sent_at?: string | null
+          email_status?: string
+          first_name?: string
+          guest_role?: string
+          id?: string
+          last_name?: string
+          organization_name?: string | null
+          pass_code?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_registrations_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "event_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       growth_prompts: {
         Row: {
           action_label: string
@@ -3372,10 +3504,16 @@ export type Database = {
         }
         Returns: Json
       }
+      event_check_in: {
+        Args: { p_campaign_id: string; p_code: string }
+        Returns: Json
+      }
+      event_validate_questions: { Args: { q: Json }; Returns: undefined }
       generate_cert_verification_code: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_event_host_name: { Args: { p_slug: string }; Returns: string }
       get_profile_completion: { Args: { _user_id: string }; Returns: Json }
       get_received_employer_interest: {
         Args: Record<PropertyKey, never>
@@ -3405,6 +3543,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_event_organizer: {
+        Args: { _campaign_id: string; _user_id: string }
+        Returns: boolean
+      }
       is_org_member: {
         Args: { _org_id: string; _user_id: string }
         Returns: boolean
@@ -3430,6 +3572,17 @@ export type Database = {
       recompute_profile_completion: {
         Args: { _user_id: string }
         Returns: undefined
+      }
+      register_for_event: {
+        Args: {
+          p_answers: Json
+          p_first_name: string
+          p_last_name: string
+          p_organization_name: string
+          p_role: string
+          p_slug: string
+        }
+        Returns: Json
       }
       start_certification_exam: {
         Args: { p_sector: Database["public"]["Enums"]["exam_sector"] }

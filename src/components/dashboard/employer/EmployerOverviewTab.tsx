@@ -1,7 +1,7 @@
 import { EmployerWorkspace } from "../EmployerWorkspace";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Building2 } from "lucide-react";
+import { Building2, CalendarDays } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -110,6 +110,12 @@ export function EmployerOverviewTab({ businessData, onTabChange }: EmployerOverv
           <div className="min-w-0"><p className="font-semibold break-words">{activeOrganization?.name}</p><p className="text-xs text-muted-foreground mt-1">{[activeOrganization?.industry, activeOrganization?.size_range].filter(Boolean).join(" · ")}</p></div>
           <Badge variant="outline" className="ml-auto capitalize shrink-0">{userRole}</Badge>
         </div>
+      </section>
+      <section className="border-t border-border pt-5">
+        <button type="button" onClick={() => navigate("/organizer/events")} className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-border p-4 text-left transition-colors hover:bg-accent">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent text-primary"><CalendarDays className="h-5 w-5" /></span>
+          <span className="min-w-0"><span className="block font-semibold">Events</span><span className="block text-xs text-muted-foreground mt-1">Edit event pages, see guests and check people in</span></span>
+        </button>
       </section>
     </EmployerWorkspace>
   );

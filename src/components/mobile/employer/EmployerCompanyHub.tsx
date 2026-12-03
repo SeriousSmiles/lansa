@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Building2, Check, CreditCard, HelpCircle, LogOut, Mail, UserPlus, Users } from "lucide-react";
+import { Bell, Building2, CalendarDays, Check, CreditCard, HelpCircle, LogOut, Mail, UserPlus, Users } from "lucide-react";
 import { useOrganization } from "@/contexts/OrganizationContext";
 import { useOrgPermissions } from "@/hooks/useOrgPermissions";
 import { supabase } from "@/integrations/supabase/client";
@@ -60,6 +60,7 @@ export function EmployerCompanyHub({ onOpenSection, onBack, title = "Company" }:
           <EmployerRow icon={Users} label="Members" onClick={() => onOpenSection("members")} />
           <EmployerRow icon={Mail} label="Invitations" detail={viewOnly(canInviteMembers)} onClick={() => onOpenSection("invitations")} />
           <EmployerRow icon={UserPlus} label="Join requests" detail={viewOnly(canInviteMembers)} onClick={() => onOpenSection("requests")} />
+          <EmployerRow icon={CalendarDays} label="Events" detail="Passes & check-in" onClick={() => navigate("/organizer/events")} />
           {canManageBilling && <EmployerRow icon={CreditCard} label="Plan & pricing" onClick={() => navigate("/pricing")} />}
         </EmployerGroup>
 

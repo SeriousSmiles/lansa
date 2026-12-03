@@ -50,3 +50,12 @@
 - Painted people-first art lives in src/assets/illustrations (webp) and is used only through components/common/Illustration (Illustration, IllustratedEmpty, EmployerEmpty art prop) so empty states stay consistent.
 - Route changes scroll to top via ScrollToTop in App.tsx (skips back/forward and #hash links) so new pages never open mid-scroll.
 - Certification exams are temporarily free: start_certification_exam skips the payment check and the hub opens exams directly; restore both together when fees return.
+
+# Event campaigns (/e/:slug)
+- Event pages live in an event-scoped shell (EventShell, ev-* CSS) outside Guard/onboarding and seeker tabs; guests never get user_answers, roles or org memberships from registering.
+- event_campaigns.slug is permanent (trigger-enforced) so printed QR links survive title/visual/question edits; is_published (page live) and listing_status (listed/unlisted) are independent.
+- Question rules live in both src/lib/events/eventModel.ts (tested) and event_validate_questions/register_for_event; keep them in sync.
+- register_for_event, event_check_in and get_event_host_name are intentionally callable SECURITY DEFINER RPCs: they bind to auth.uid(), require confirmed email / organizer membership (owner/admin/manager), or return only a public host name.
+- Pass codes are server-generated opaque codes holding no personal data; QR images are rendered locally (browser qrcode, edge function npm:qrcode), never by third-party QR services.
+- send-event-pass emails only the caller's own confirmed address; email_status on the registration is the queue/dedupe lock (pending/sending/sent/failed, stale sending retried after 2 min).
+- Guest drafts (no password) persist in localStorage and in signup user_metadata.event_draft so confirmation on another device resumes and auto-registers.

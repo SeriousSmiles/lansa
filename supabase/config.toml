@@ -161,3 +161,6 @@ verify_jwt = false
 [functions.job-ai-summary]
 verify_jwt = true
 
+
+[functions.send-event-pass]
+verify_jwt = false

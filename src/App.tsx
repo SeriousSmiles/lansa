@@ -59,6 +59,10 @@ import AdminContent from "./pages/admin/AdminContent";
 import AdminMentors from "./pages/admin/AdminMentors";
 import ForBusiness from "./pages/ForBusiness";
 import Pricing from "./pages/Pricing";
+import EventCampaign from "./pages/events/EventCampaign";
+import EventPass from "./pages/events/EventPass";
+import OrganizerEvents from "./pages/events/OrganizerEvents";
+import OrganizerEventDetail from "./pages/events/OrganizerEventDetail";
 
 import { UnifiedAuthProvider } from "./contexts/UnifiedAuthProvider";
 import { OrganizationProvider } from "./contexts/OrganizationContext";
@@ -110,6 +114,11 @@ const App: React.FC = () => {
                 <Route path="/not-allowed" element={<NotAllowed />} />
                 <Route path="/for-business" element={<ForBusiness />} />
                 <Route path="/pricing" element={<Pricing />} />
+                {/* Event-scoped public campaign: own shell, no dashboard/onboarding guard */}
+                <Route path="/e/:slug" element={<EventCampaign />} />
+                <Route path="/e/:slug/pass" element={<EventPass />} />
+                <Route path="/organizer/events" element={<Guard auth onboarding types={['employer']}><OrganizerEvents /></Guard>} />
+                <Route path="/organizer/events/:id" element={<Guard auth onboarding types={['employer']}><OrganizerEventDetail /></Guard>} />
                 <Route path="/verify/:code" element={<VerifyCertification />} />
                 {/* Signed print target for the Puppeteer render worker. Token = credential. */}
                 <Route path="/resume/print/:token" element={<ResumePrint />} />
