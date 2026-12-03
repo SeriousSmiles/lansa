@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowUpRight, Briefcase, FileText, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowUpRight, Briefcase, CalendarDays, FileText, ShieldCheck, UserRound, Users } from "lucide-react";
 import { PortalRail } from "./PortalRail";
 import { PortalContextPanel } from "./PortalContextPanel";
 import { WelcomeStrip } from "./welcome/WelcomeStrip";
@@ -78,8 +78,10 @@ export function PortalShell({ userName, role, goal, openAIPlan }: PortalShellPro
                 {[
                   { label: "Explore jobs", detail: "Find a role that fits your next chapter.", icon: Briefcase, path: "/jobs" },
                   { label: "My profile", detail: "Show the experience behind your story.", icon: UserRound, path: "/profile" },
-                ].map((item, index) => <Button key={item.label} variant="outline" className={`dashboard-shortcut ${index === 1 ? "dashboard-shortcut-blue" : ""} group h-auto min-h-36 flex-col items-start justify-between whitespace-normal p-5 text-left gap-4 rounded-lg`} onClick={() => navigate(item.path)}>
-                  <span className="flex w-full items-center justify-between"><span className={`flex h-10 w-10 items-center justify-center rounded-lg ${index === 1 ? "bg-secondary/10 text-dashboard-blue-text" : "bg-primary/10 text-dashboard-orange-text"}`}><item.icon className="h-5 w-5" /></span><ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground" /></span><span className="min-w-0"><span className="block text-base font-semibold text-foreground">{item.label}</span><span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">{item.detail}</span></span>
+                  { label: "Events", detail: "Free events to meet companies and students.", icon: CalendarDays, path: "/events" },
+                  { label: "Connections", detail: "People you met at events.", icon: Users, path: "/connections" },
+                ].map((item, index) => <Button key={item.label} variant="outline" className={`dashboard-shortcut ${index % 2 === 1 ? "dashboard-shortcut-blue" : ""} group h-auto min-h-36 flex-col items-start justify-between whitespace-normal p-5 text-left gap-4 rounded-lg`} onClick={() => navigate(item.path)}>
+                  <span className="flex w-full items-center justify-between"><span className={`flex h-10 w-10 items-center justify-center rounded-lg ${index % 2 === 1 ? "bg-secondary/10 text-dashboard-blue-text" : "bg-primary/10 text-dashboard-orange-text"}`}><item.icon className="h-5 w-5" /></span><ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground" /></span><span className="min-w-0"><span className="block text-base font-semibold text-foreground">{item.label}</span><span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">{item.detail}</span></span>
                 </Button>)}
               </div>
             </section>

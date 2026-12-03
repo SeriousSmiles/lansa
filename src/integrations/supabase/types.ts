@@ -937,16 +937,22 @@ export type Database = {
         Row: {
           accent: string
           company_questions: NonNullable<Json>
+          cover_url: string | null
           created_at: string
           created_by: string | null
+          ends_at: string | null
           id: string
           is_published: boolean
           listing_status: string
           organization_id: string
+          registration_open: boolean
           slug: string
+          starts_at: string | null
           student_questions: NonNullable<Json>
+          timezone: string
           title: string
           updated_at: string
+          venue: string | null
           visual_key: string
           welcome: string | null
         }
@@ -954,32 +960,44 @@ export type Database = {
         Insert: {
           accent?: string
           company_questions?: NonNullable<Json>
+          cover_url?: string | null
           created_at?: string
           created_by?: string | null
+          ends_at?: string | null
           id?: string
           is_published?: boolean
           listing_status?: string
           organization_id: string
+          registration_open?: boolean
           slug: string
+          starts_at?: string | null
           student_questions?: NonNullable<Json>
+          timezone?: string
           title: string
           updated_at?: string
+          venue?: string | null
           visual_key?: string
           welcome?: string | null
         }
         Update: {
           accent?: string
           company_questions?: NonNullable<Json>
+          cover_url?: string | null
           created_at?: string
           created_by?: string | null
+          ends_at?: string | null
           id?: string
           is_published?: boolean
           listing_status?: string
           organization_id?: string
+          registration_open?: boolean
           slug?: string
+          starts_at?: string | null
           student_questions?: NonNullable<Json>
+          timezone?: string
           title?: string
           updated_at?: string
+          venue?: string | null
           visual_key?: string
           welcome?: string | null
         }
@@ -989,6 +1007,118 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_connections: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          id: string
+          initiated_by: string
+          method: string
+          user_a: string
+          user_b: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          id?: string
+          initiated_by: string
+          method: string
+          user_a: string
+          user_b: string
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          initiated_by?: string
+          method?: string
+          user_a?: string
+          user_b?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_connections_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "event_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_contact_cards: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          email: string | null
+          headline: string | null
+          id: string
+          is_shared: boolean
+          phone: string | null
+          photo_url: string | null
+          registration_id: string
+          share_email: boolean
+          share_org: boolean
+          share_phone: boolean
+          share_photo: boolean
+          share_token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          email?: string | null
+          headline?: string | null
+          id?: string
+          is_shared?: boolean
+          phone?: string | null
+          photo_url?: string | null
+          registration_id: string
+          share_email?: boolean
+          share_org?: boolean
+          share_phone?: boolean
+          share_photo?: boolean
+          share_token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          email?: string | null
+          headline?: string | null
+          id?: string
+          is_shared?: boolean
+          phone?: string | null
+          photo_url?: string | null
+          registration_id?: string
+          share_email?: boolean
+          share_org?: boolean
+          share_phone?: boolean
+          share_photo?: boolean
+          share_token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_contact_cards_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "event_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_contact_cards_registration_id_fkey"
+            columns: ["registration_id"]
+            isOneToOne: true
+            referencedRelation: "event_registrations"
             referencedColumns: ["id"]
           },
         ]
@@ -3508,11 +3638,13 @@ export type Database = {
         Args: { p_campaign_id: string; p_code: string }
         Returns: Json
       }
+      event_report: { Args: { p_campaign_id: string }; Returns: Json }
       event_validate_questions: { Args: { q: Json }; Returns: undefined }
       generate_cert_verification_code: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_event_card: { Args: { p_token: string }; Returns: Json }
       get_event_host_name: { Args: { p_slug: string }; Returns: string }
       get_profile_completion: { Args: { _user_id: string }; Returns: Json }
       get_received_employer_interest: {
@@ -3569,6 +3701,24 @@ export type Database = {
         }
         Returns: string
       }
+      my_event_connections: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          connection_id: string
+          created_at: string
+          email: string
+          event_slug: string
+          event_title: string
+          first_name: string
+          guest_role: string
+          headline: string
+          last_name: string
+          organization_name: string
+          phone: string
+          photo_url: string
+          share_token: string
+        }[]
+      }
       recompute_profile_completion: {
         Args: { _user_id: string }
         Returns: undefined
@@ -3582,6 +3732,24 @@ export type Database = {
           p_role: string
           p_slug: string
         }
+        Returns: Json
+      }
+      save_event_card: {
+        Args: {
+          p_campaign_id: string
+          p_headline: string
+          p_is_shared: boolean
+          p_phone: string
+          p_photo_url: string
+          p_share_email: boolean
+          p_share_org: boolean
+          p_share_phone: boolean
+          p_share_photo: boolean
+        }
+        Returns: Json
+      }
+      save_event_connection: {
+        Args: { p_method: string; p_token: string }
         Returns: Json
       }
       start_certification_exam: {

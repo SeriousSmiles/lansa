@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS event_contact_cards_campaign_idx ON public.event_contact_cards(campaign_id);

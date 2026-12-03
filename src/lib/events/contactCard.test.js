@@ -1,0 +1,74 @@
+import { describe, expect, test } from 'bun:test';
+import { normalizePhone, buildVCard, parseVCard, classifyScan, attendanceRate, zonedToUtc, utcToZonedInput, foldLine, slugify } from './contactCard.ts';
+
+const TOKEN = 'abcDEF123_-xyzABC456789q';
+
+describe('phone numbers', () => {
+  test('local Curaçao numbers get +599 9 once', () => {
+    expect(normalizePhone('512 3456').e164).toBe('+59995123456');
+    expect(normalizePhone('9 512 3456').e164).toBe('+59995123456');
+    expect(normalizePhone('+599 9 512 3456').e164).toBe('+59995123456');
+    expect(normalizePhone('+599 9 9 512 3456').e164).toBe('+59995123456');
+  });
+  test('international numbers are kept', () => {
+    expect(normalizePhone('+1 (305) 555-0100').e164).toBe('+13055550100');
+    expect(normalizePhone('0031 6 12345678').e164).toBe('+31612345678');
+  });
+  test('the bare suggested prefix means no phone', () => expect(normalizePhone('+599 9 ').e164).toBeNull());
+  test('invalid numbers are rejected', () => {
+    expect(normalizePhone('+599 9 51').error).toBeTruthy();
+    expect(normalizePhone('call me').error).toBeTruthy();
+    expect(normalizePhone('12345').error).toBeTruthy();
+  });
+});
+
+describe('vCard', () => {
+  const v = buildVCard({ first: 'Ana', last: "D'Souza; Jr", org: 'Bon, Bini', title: 'Line1\nLine2', phone: '+59995123456', email: 'ana@example.com', token: TOKEN, eventTitle: 'Konektá' });
+  test('uses CRLF, begins and ends correctly', () => {
+    expect(v.startsWith('BEGIN:VCARD\r\nVERSION:3.0\r\n')).toBe(true);
+    expect(v.endsWith('END:VCARD\r\n')).toBe(true);
+    expect(v.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/);
+  });
+  test('escapes and round-trips N/FN/TEL/EMAIL', () => {
+    const f = parseVCard(v);
+    expect(f.N).toBe("D'Souza; Jr;Ana;;;");
+    expect(v).toContain("N:D'Souza\\; Jr;Ana;;;");
+    expect(f.FN).toBe("Ana D'Souza; Jr");
+    expect(f.TEL).toBe('+59995123456');
+    expect(f.EMAIL).toBe('ana@example.com');
+    expect(v).toContain('ORG:Bon\\, Bini');
+    expect(f.TITLE).toBe('Line1\nLine2');
+    expect(f.UID).toBe(`urn:lansa:event-card:${TOKEN}`);
+    expect(f.URL).toBe(`https://lansa.online/c/${TOKEN}`);
+  });
+  test('omits fields the owner did not share', () => {
+    const f = parseVCard(buildVCard({ first: 'A', last: 'B', token: TOKEN }));
+    expect(f.TEL).toBeUndefined(); expect(f.EMAIL).toBeUndefined(); expect(f.ORG).toBeUndefined();
+  });
+  test('folds long lines at 75 octets', () => {
+    const folded = foldLine('NOTE:' + 'é'.repeat(60));
+    for (const l of folded.split('\r\n')) expect(new TextEncoder().encode(l).length).toBeLessThanOrEqual(75);
+  });
+});
+
+describe('scanned codes', () => {
+  test('contact vCard and link are recognised, passes are not contacts', () => {
+    expect(classifyScan(buildVCard({ first: 'A', last: 'B', token: TOKEN }))).toEqual({ kind: 'contact', token: TOKEN });
+    expect(classifyScan(`https://lansa.online/c/${TOKEN}`)).toEqual({ kind: 'contact', token: TOKEN });
+    expect(classifyScan('ABCD-EFGH-JKMN').kind).toBe('pass');
+    expect(classifyScan('hello world').kind).toBe('unknown');
+  });
+});
+
+describe('reports and time', () => {
+  test('attendance has no fake 0% when nobody registered', () => {
+    expect(attendanceRate(0, 0)).toBeNull();
+    expect(attendanceRate(8, 3)).toBe(38);
+  });
+  test('Curaçao wall time converts to UTC and back', () => {
+    expect(zonedToUtc('2026-12-11T18:30', 'America/Curacao')).toBe('2026-12-11T22:30:00.000Z');
+    expect(utcToZonedInput('2026-12-11T22:30:00.000Z', 'America/Curacao')).toBe('2026-12-11T18:30');
+    expect(zonedToUtc('2026-07-01T09:00', 'Europe/Amsterdam')).toBe('2026-07-01T07:00:00.000Z');
+  });
+  test('slugify makes a stable link', () => expect(slugify('Konektá Night 2026!')).toBe('konekta-night-2026'));
+});

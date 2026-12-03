@@ -63,6 +63,11 @@ import EventCampaign from "./pages/events/EventCampaign";
 import EventPass from "./pages/events/EventPass";
 import OrganizerEvents from "./pages/events/OrganizerEvents";
 import OrganizerEventDetail from "./pages/events/OrganizerEventDetail";
+import EventCard from "./pages/events/EventCard";
+import EventScan from "./pages/events/EventScan";
+import ContactLink from "./pages/events/ContactLink";
+import EventsDiscover from "./pages/events/EventsDiscover";
+import Connections from "./pages/Connections";
 
 import { UnifiedAuthProvider } from "./contexts/UnifiedAuthProvider";
 import { OrganizationProvider } from "./contexts/OrganizationContext";
@@ -117,6 +122,11 @@ const App: React.FC = () => {
                 {/* Event-scoped public campaign: own shell, no dashboard/onboarding guard */}
                 <Route path="/e/:slug" element={<EventCampaign />} />
                 <Route path="/e/:slug/pass" element={<EventPass />} />
+                <Route path="/e/:slug/card" element={<EventCard />} />
+                <Route path="/e/:slug/scan" element={<EventScan />} />
+                <Route path="/c/:token" element={<ContactLink />} />
+                <Route path="/connections" element={<Guard auth><Connections /></Guard>} />
+                <Route path="/events" element={<Guard auth><EventsDiscover /></Guard>} />
                 <Route path="/organizer/events" element={<Guard auth onboarding types={['employer']}><OrganizerEvents /></Guard>} />
                 <Route path="/organizer/events/:id" element={<Guard auth onboarding types={['employer']}><OrganizerEventDetail /></Guard>} />
                 <Route path="/verify/:code" element={<VerifyCertification />} />

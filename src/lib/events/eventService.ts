@@ -2,7 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import type { Answers, EventCampaign, GuestRole } from './eventModel';
 
-const COLS = 'id, organization_id, slug, title, welcome, visual_key, accent, student_questions, company_questions, is_published, listing_status';
+const COLS = 'id, organization_id, slug, title, welcome, visual_key, accent, student_questions, company_questions, is_published, listing_status, venue, starts_at, ends_at, timezone, cover_url, registration_open';
 
 export async function fetchCampaignBySlug(slug: string): Promise<EventCampaign | null> {
   const { data, error } = await supabase.from('event_campaigns').select(COLS).eq('slug', slug).maybeSingle();
@@ -82,4 +82,99 @@ export async function fetchRegistrations(campaignId: string) {
     .eq('campaign_id', campaignId).order('created_at', { ascending: false });
   if (error) throw error;
   return data || [];
+}
+
+// ---- Contact cards, connections, discovery and reports ----
+
+export type MyCard = { id: string; share_token: string; headline: string | null; phone: string | null; email: string | null; photo_url: string | null;
+  share_phone: boolean; share_email: boolean; share_org: boolean; share_photo: boolean; is_shared: boolean };
+
+export async function fetchMyCard(registrationId: string): Promise<MyCard | null> {
+  const { data, error } = await supabase.from('event_contact_cards' as any)
+    .select('id, share_token, headline, phone, email, photo_url, share_phone, share_email, share_org, share_photo, is_shared')
+    .eq('registration_id', registrationId).maybeSingle();
+  if (error) throw error;
+  return (data as any) ?? null;
+}
+
+export async function saveMyCard(campaignId: string, c: { headline: string; phone: string | null; photo_url: string | null; share_phone: boolean; share_email: boolean; share_org: boolean; share_photo: boolean; is_shared: boolean }) {
+  const { data, error } = await supabase.rpc('save_event_card' as any, {
+    p_campaign_id: campaignId, p_headline: c.headline, p_phone: c.phone, p_photo_url: c.photo_url,
+    p_share_phone: c.share_phone, p_share_email: c.share_email, p_share_org: c.share_org, p_share_photo: c.share_photo, p_is_shared: c.is_shared,
+  });
+  if (error) throw new Error(error.message);
+  return data as { id: string; share_token: string };
+}
+
+export type SharedCard = { status: 'ok' | 'self' | 'not_found' | 'not_registered'; connected?: boolean; event_title?: string; event_slug?: string; first_name?: string; last_name?: string;
+  guest_role?: GuestRole; organization_name?: string | null; headline?: string | null; phone?: string | null; email?: string | null; photo_url?: string | null; share_token?: string };
+
+export async function fetchSharedCard(token: string): Promise<SharedCard> {
+  const { data, error } = await supabase.rpc('get_event_card' as any, { p_token: token });
+  if (error) throw new Error(error.message);
+  return data as SharedCard;
+}
+
+export async function saveConnection(token: string, method: 'scan' | 'link') {
+  const { data, error } = await supabase.rpc('save_event_connection' as any, { p_token: token, p_method: method });
+  if (error) throw new Error(error.message);
+  return data as { status: 'created' | 'already' | 'self' | 'not_found' | 'not_registered' };
+}
+
+export type Connection = { connection_id: string; created_at: string; event_title: string; event_slug: string; first_name: string; last_name: string; guest_role: GuestRole;
+  organization_name: string | null; headline: string | null; phone: string | null; email: string | null; photo_url: string | null; share_token: string | null };
+
+export async function fetchConnections(): Promise<Connection[]> {
+  const { data, error } = await supabase.rpc('my_event_connections' as any);
+  if (error) throw new Error(error.message);
+  return (data as any) || [];
+}
+
+export type EventReport = { rsvps: number; checkins: number; student_rsvps: number; company_rsvps: number; student_checkins: number; company_checkins: number; cards_shared: number; connections: number };
+export async function fetchEventReport(campaignId: string): Promise<EventReport> {
+  const { data, error } = await supabase.rpc('event_report' as any, { p_campaign_id: campaignId });
+  if (error) throw new Error(error.message);
+  return data as EventReport;
+}
+
+/** Published, listed events that have not ended yet (or have no date yet). */
+export async function fetchListedEvents(): Promise<EventCampaign[]> {
+  const { data, error } = await supabase.from('event_campaigns').select(COLS)
+    .eq('is_published', true).eq('listing_status', 'listed')
+    .or(`ends_at.is.null,ends_at.gte.${new Date().toISOString()}`)
+    .order('starts_at', { ascending: true, nullsFirst: false });
+  if (error) throw error;
+  return (data as any) || [];
+}
+
+/** Registrations of the signed-in user, with their event (for "My events"). */
+export async function fetchMyEvents() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+  const { data, error } = await supabase.from('event_registrations').select('id, campaign_id, event_campaigns(slug, title)').eq('user_id', user.id);
+  if (error) throw error;
+  return (data as any[]) || [];
+}
+
+export async function fetchOrganizerOrgs(): Promise<{ id: string; name: string }[]> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+  const { data } = await supabase.from('organization_memberships').select('organization_id, organizations(id, name)')
+    .eq('user_id', user.id).eq('is_active', true).in('role', ['owner', 'admin', 'manager']);
+  return (data || []).map((m: any) => m.organizations).filter(Boolean);
+}
+
+export async function createEvent(input: { organization_id: string; slug: string; title: string }) {
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data, error } = await supabase.from('event_campaigns').insert({ ...input, created_by: user?.id, is_published: false, listing_status: 'unlisted' } as any).select('id').single();
+  if (error) throw new Error(error.code === '23505' ? 'That link is already taken. Try another.' : error.message);
+  return data as { id: string };
+}
+
+export async function uploadEventCover(campaignId: string, file: File) {
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const path = `event-assets/${campaignId}/cover-${Date.now()}.${ext}`;
+  const { error } = await supabase.storage.from('user-uploads').upload(path, file, { contentType: file.type });
+  if (error) throw new Error(error.message);
+  return supabase.storage.from('user-uploads').getPublicUrl(path).data.publicUrl;
 }

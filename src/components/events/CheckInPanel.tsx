@@ -5,8 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { checkIn } from '@/lib/events/eventService';
 import { normalizePassCode } from '@/lib/events/eventModel';
+import { classifyScan } from '@/lib/events/contactCard';
 
 type Result = Awaited<ReturnType<typeof checkIn>> | { status: 'error'; message: string };
+const CONTACT_MSG = 'This is a contact card, not an admission pass. Ask for the pass QR on the event hub.';
 
 export function CheckInPanel({ campaignId, onCheckedIn }: { campaignId: string; onCheckedIn?: () => void }) {
   const [code, setCode] = useState('');
@@ -18,6 +20,7 @@ export function CheckInPanel({ campaignId, onCheckedIn }: { campaignId: string; 
   const lastScan = useRef<{ code: string; at: number }>({ code: '', at: 0 });
 
   const submit = async (raw: string) => {
+    if (classifyScan(raw).kind === 'contact') { setResult({ status: 'error', message: CONTACT_MSG }); return; }
     const norm = normalizePassCode(raw);
     if (norm.length !== 12) { setResult({ status: 'not_found' }); return; }
     setBusy(true);

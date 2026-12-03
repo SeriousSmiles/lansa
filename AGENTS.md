@@ -59,3 +59,6 @@
 - Pass codes are server-generated opaque codes holding no personal data; QR images are rendered locally (browser qrcode, edge function npm:qrcode), never by third-party QR services.
 - send-event-pass emails only the caller's own confirmed address; email_status on the registration is the queue/dedupe lock (pending/sending/sent/failed, stale sending retried after 2 min).
 - Guest drafts (no password) persist in localStorage and in signup user_metadata.event_draft so confirmation on another device resumes and auto-registers.
+- Event contact cards (event_contact_cards) and connections (event_connections) are written only via save_event_card / save_event_connection RPCs (authenticated SECURITY DEFINER, auth.uid-bound, same-event + explicit is_shared + no self + least/greatest unique pair); get_event_card, my_event_connections and organizer-only event_report likewise. Never add direct insert grants.
+- Contact QR = vCard 3.0 (contactCard.ts, tested) with UID urn:lansa:event-card:<token> and URL /c/<token>; admission QR = pass code only. Scanners classify both and refuse the wrong kind, so the two are never interchangeable.
+- /connections and /events use Guard auth only (no onboarding) and the LightPage frame so event guests can use them before career onboarding.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Bookmark, BookOpen, Briefcase, Building2, ChevronRight, CreditCard, FileText, LayoutGrid, MessageCircle, PenLine, ShieldCheck, UserRound, Video } from "lucide-react";
+import { Bell, Bookmark, BookOpen, Briefcase, Building2, CalendarDays, ChevronRight, CreditCard, FileText, LayoutGrid, MessageCircle, PenLine, ShieldCheck, UserRound, Users, Video } from "lucide-react";
 import { EmployerGroup, EmployerRow } from "@/components/mobile/employer/employerUi";
 import { ActivityStream } from "./activity/ActivityStream";
 import { careerFeedService, type CareerPost } from "@/services/careerFeedService";
@@ -69,6 +69,11 @@ export function SeekerMobileHome({ userId, firstName, score, loading, next }: Pr
           <EmployerRow icon={UserRound} label="My profile" detail="Edit and preview what employers see" onClick={() => navigate("/profile")} />
           <EmployerRow icon={FileText} label="Resume" detail="Design and export your CV" onClick={() => navigate("/profile/resume-editor")} />
           <EmployerRow icon={CreditCard} label="Digital card" detail="Share your QR card" onClick={() => navigate("/card")} />
+        </EmployerGroup>
+
+        <EmployerGroup label="Meet people">
+          <EmployerRow icon={CalendarDays} label="Events" detail="Free events from companies and student groups" onClick={() => navigate("/events")} />
+          <EmployerRow icon={Users} label="Connections" detail="People you met at events" onClick={() => navigate("/connections")} />
         </EmployerGroup>
 
         <EmployerGroup label="Grow">

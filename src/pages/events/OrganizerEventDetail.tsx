@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ExternalLink, Loader2 } from 'lucide-react';
+import { ArrowLeft, ExternalLink, ImageUp, Loader2, Trash2 } from 'lucide-react';
+import { EventSharePanel, EventReportPanel } from '@/components/events/OrganizerPanels';
+import { uploadEventCover } from '@/lib/events/eventService';
+import { utcToZonedInput, zonedToUtc } from '@/lib/events/contactCard';
+import { validateProfilePhoto } from '@/components/onboarding/carousel/onboardingFlowModel';
 import { toast } from 'sonner';
 import { OrganizerLayout as DashboardLayout } from '@/components/events/OrganizerLayout';
 import { Button } from '@/components/ui/button';
@@ -14,7 +18,8 @@ import { fetchOrganizerEvent, fetchRegistrations, updateEvent } from '@/lib/even
 import { validateQuestions, type EventCampaign, type EventQuestion } from '@/lib/events/eventModel';
 import { EVENT_VISUALS } from '@/lib/events/eventVisuals';
 
-const TABS = [['details', 'Page'], ['questions', 'Questions'], ['guests', 'Guests'], ['checkin', 'Check-in']] as const;
+const TABS = [['details', 'Details'], ['questions', 'Questions'], ['share', 'QR & link'], ['guests', 'Guests'], ['checkin', 'Arrivals'], ['report', 'Report']] as const;
+const TIMEZONES = ['America/Curacao', 'America/Aruba', 'America/Caracas', 'America/New_York', 'Europe/Amsterdam', 'UTC'];
 const tidy = (qs: EventQuestion[]) => qs.map((q) => ({ ...q, label: q.label.trim(), options: q.options?.map((o) => o.trim()).filter(Boolean) }));
 
 export default function OrganizerEventDetail() {
@@ -25,7 +30,9 @@ export default function OrganizerEventDetail() {
   const { data: ev, isLoading } = useQuery({ queryKey: ['organizer-event', id], queryFn: () => fetchOrganizerEvent(id) });
   const { data: regs } = useQuery({ queryKey: ['organizer-event-regs', id], queryFn: () => fetchRegistrations(id), enabled: !!ev });
   const [form, setForm] = useState<EventCampaign | null>(null);
-  useEffect(() => { if (ev) setForm(ev); }, [ev]);
+  const [when, setWhen] = useState({ start: '', end: '' });
+  const [coverBusy, setCoverBusy] = useState(false);
+  useEffect(() => { if (ev) { setForm(ev); const tz = ev.timezone || 'America/Curacao'; setWhen({ start: utcToZonedInput(ev.starts_at, tz), end: utcToZonedInput(ev.ends_at, tz) }); } }, [ev]);
 
   const save = useMutation({
     mutationFn: async (f: EventCampaign) => {
@@ -33,7 +40,13 @@ export default function OrganizerEventDetail() {
       const err = validateQuestions(sq) || validateQuestions(cq);
       if (err) throw new Error(err);
       if (!f.title.trim()) throw new Error('Add a title');
-      await updateEvent(id, { title: f.title.trim(), welcome: f.welcome?.trim() || null, visual_key: f.visual_key, accent: f.accent, is_published: f.is_published, listing_status: f.listing_status, student_questions: sq, company_questions: cq });
+      const tz = f.timezone || 'America/Curacao';
+      const starts_at = when.start ? zonedToUtc(when.start, tz) : null;
+      const ends_at = when.end ? zonedToUtc(when.end, tz) : null;
+      if (ends_at && !starts_at) throw new Error('Add a start time first');
+      if (starts_at && ends_at && ends_at < starts_at) throw new Error('The end time must be after the start time');
+      await updateEvent(id, { title: f.title.trim(), welcome: f.welcome?.trim() || null, visual_key: f.visual_key, accent: f.accent, is_published: f.is_published, listing_status: f.listing_status, student_questions: sq, company_questions: cq,
+        venue: f.venue?.trim() || null, timezone: tz, starts_at, ends_at, cover_url: f.cover_url || null, registration_open: f.registration_open !== false });
     },
     onSuccess: () => { toast.success('Saved'); qc.invalidateQueries({ queryKey: ['organizer-event', id] }); qc.invalidateQueries({ queryKey: ['organizer-events'] }); qc.invalidateQueries({ queryKey: ['event', ev?.slug] }); },
     onError: (e: Error) => toast.error(e.message),
@@ -62,6 +75,25 @@ export default function OrganizerEventDetail() {
           <div className="grid min-w-0 max-w-2xl gap-5">
             <label className="grid gap-2 text-sm font-medium">Title<Input maxLength={80} value={form.title} onChange={(e) => set({ title: e.target.value })} /></label>
             <label className="grid gap-2 text-sm font-medium">Welcome text<Textarea rows={3} maxLength={600} value={form.welcome || ''} onChange={(e) => set({ welcome: e.target.value })} /></label>
+            <label className="grid gap-2 text-sm font-medium">Place<Input maxLength={200} placeholder="Venue and address" value={form.venue || ''} onChange={(e) => set({ venue: e.target.value })} /></label>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <label className="grid gap-2 text-sm font-medium">Starts<Input type="datetime-local" value={when.start} onChange={(e) => setWhen({ ...when, start: e.target.value })} /></label>
+              <label className="grid gap-2 text-sm font-medium">Ends<Input type="datetime-local" value={when.end} onChange={(e) => setWhen({ ...when, end: e.target.value })} /></label>
+              <label className="grid gap-2 text-sm font-medium">Time zone
+                <select className="h-10 rounded-md border border-input bg-background px-3" value={form.timezone || 'America/Curacao'} onChange={(e) => set({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}</select></label>
+            </div>
+            <div className="grid gap-2"><span className="text-sm font-medium">Cover photo</span>
+              <div className="flex flex-wrap items-center gap-3">
+                {form.cover_url && <img src={form.cover_url} alt="Event cover" className="h-20 w-32 rounded-xl object-cover" />}
+                <Button type="button" variant="outline" disabled={coverBusy} asChild><label className="cursor-pointer">{coverBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageUp className="h-4 w-4" />} {form.cover_url ? 'Replace' : 'Upload'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={async (e) => {
+                    const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
+                    const bad = validateProfilePhoto(file); if (bad) { toast.error(bad); return; }
+                    setCoverBusy(true); try { set({ cover_url: await uploadEventCover(id, file) }); toast.success('Cover uploaded. Save to apply.'); } catch (x: any) { toast.error(x.message); } finally { setCoverBusy(false); }
+                  }} /></label></Button>
+                {form.cover_url && <Button type="button" variant="ghost" onClick={() => set({ cover_url: null })}><Trash2 className="h-4 w-4" /> Use a built-in visual</Button>}
+              </div>
+              <span className="text-xs text-muted-foreground">Overrides the visual below. JPG, PNG or WebP up to 5 MB.</span></div>
             <fieldset className="grid gap-2"><legend className="text-sm font-medium mb-2">Visual</legend>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{EVENT_VISUALS.map((v) => (
                 <button key={v.key} type="button" aria-pressed={form.visual_key === v.key} onClick={() => set({ visual_key: v.key })}
@@ -74,9 +106,11 @@ export default function OrganizerEventDetail() {
                 <option value="orange">Orange</option><option value="blue">Blue</option><option value="navy">Navy</option></select></label>
             <label className="flex items-center justify-between gap-4 rounded-2xl border border-border p-4"><span><span className="block font-medium">Registration page is live</span><span className="block text-sm text-muted-foreground">When off, the printed link shows an honest "not open" page.</span></span>
               <Switch checked={form.is_published} onCheckedChange={(v) => set({ is_published: v })} /></label>
+            <label className="flex items-center justify-between gap-4 rounded-2xl border border-border p-4"><span><span className="block font-medium">Registration open</span><span className="block text-sm text-muted-foreground">When closed, the page stays up and registered guests keep their passes.</span></span>
+              <Switch checked={form.registration_open !== false} onCheckedChange={(v) => set({ registration_open: v })} /></label>
             <label className="grid gap-2 text-sm font-medium">Listing
               <select className="h-10 rounded-md border border-input bg-background px-3" value={form.listing_status} onChange={(e) => set({ listing_status: e.target.value as any })}>
-                <option value="unlisted">Unlisted (only people with the link or QR)</option><option value="listed">Listed (may appear in LANSA event lists)</option></select></label>
+                <option value="unlisted">Unlisted (only people with the link or QR)</option><option value="listed">Listed (shown in LANSA Events while live)</option></select></label>
             <div><Button onClick={() => save.mutate(form)} disabled={save.isPending}>{save.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Save changes</Button></div>
           </div>
         )}
@@ -107,6 +141,8 @@ export default function OrganizerEventDetail() {
           </div>
         )}
 
+        {tab === 'share' && <EventSharePanel slug={ev.slug} title={ev.title} />}
+        {tab === 'report' && <EventReportPanel campaignId={id} />}
         {tab === 'checkin' && <CheckInPanel campaignId={id} onCheckedIn={() => qc.invalidateQueries({ queryKey: ['organizer-event-regs', id] })} />}
       </div>
     </DashboardLayout>

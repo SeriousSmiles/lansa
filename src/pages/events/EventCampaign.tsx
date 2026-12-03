@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Building2, GraduationCap, Loader2, Mail } from 'lucide-react';
@@ -96,6 +96,14 @@ export default function EventCampaign() {
   if (isLoading || session === undefined) return <EventShell title="" visual="plain" compact><div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div></EventShell>;
   if (isError || !ev || !ev.is_published) return <EventUnavailable slug={slug} />;
 
+  if (ev.registration_open === false && !draft.ready) return (
+    <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} compact>
+      <div className="ev-card"><h2 className="ev-step-title">Registration is closed</h2>
+        <p className="ev-lead">The host is not taking new RSVPs for this event right now.</p>
+        <Link className="ev-next" to={`/e/${slug}/pass`}>Already registered? Open my pass</Link></div>
+    </EventShell>
+  );
+
   const go = (to: number) => { setError(null); setDir(to > idx ? 1 : -1); patch({ step: steps[to] }); };
   const next = () => {
     setError(null);
@@ -139,7 +147,7 @@ export default function EventCampaign() {
   const isLast = idx === steps.length - 1;
 
   return (
-    <EventShell title={ev.title} host={host} welcome={ev.welcome} visual={ev.visual_key} accent={ev.accent}>
+    <EventShell title={ev.title} host={host} welcome={ev.welcome} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url}>
       {waitingEmail ? (
         <div className="ev-card">
           <div className="ev-icon"><Mail className="h-6 w-6" /></div>
