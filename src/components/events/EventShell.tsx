@@ -28,7 +28,7 @@ function LinkGraphic() {
 }
 
 /** Event-scoped frame: the visual, host and title stay put; only the card content changes. */
-export function EventShell(p: { title: string; host?: string | null; welcome?: string | null; visual?: string; accent?: string; cover?: string | null; brand?: string | null; mark?: string | null; facts?: ReactNode; children: ReactNode; compact?: boolean; after?: ReactNode }) {
+export function EventShell(p: { title: string; host?: string | null; welcome?: string | null; visual?: string; accent?: string; cover?: string | null; brand?: string | null; mark?: string | null; facts?: ReactNode; children: ReactNode; compact?: boolean; after?: ReactNode; jump?: ReactNode }) {
   const src = p.cover || visualSrc(p.visual || 'willemstad');
   const brand = brandTokens(p.brand);
   const mark = p.mark ? HOST_MARKS[p.mark] : null;
@@ -45,6 +45,7 @@ export function EventShell(p: { title: string; host?: string | null; welcome?: s
           <h1 className="ll-title">{p.title}</h1>
           {p.facts}
           {p.welcome && !p.compact && <p className="ll-welcome">{p.welcome}</p>}
+          {p.jump}
         </header>
       </section>
       <main className="ev-panel">{p.children}{p.after}</main>
@@ -60,6 +61,7 @@ export function EventShell(p: { title: string; host?: string | null; welcome?: s
         <h1 className="ev-title">{p.title}</h1>
         {p.facts}
         {p.welcome && !p.compact && <p className="ev-welcome">{p.welcome}</p>}
+        {p.jump}
       </header>
       <main className="ev-panel">{p.children}{p.after}</main>
       {powered}

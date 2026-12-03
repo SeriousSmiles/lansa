@@ -1112,3 +1112,7 @@
 .ev-marked .ev-next { background: var(--ll-purple); color: #fff; }
 .ev-marked .ev-next:focus-visible, .ev-marked .ev-choice:focus-visible { outline: 3px solid var(--ll-cyan); outline-offset: 2px; }
 .ev-marked .ev-progress span.is-on { background: var(--ll-yellow); }
+.ev-jump { margin-top: 18px; align-self: flex-start; min-height: 48px; padding: 0 28px; border-radius: 999px; background: #fff; color: hsl(var(--ev-navy)); font: 800 16px/1 'Urbanist', sans-serif; box-shadow: 0 8px 24px -10px rgb(0 0 0 / .5); }
+.ev-marked .ev-jump { color: var(--ll-purple); }
+.ev-jump:focus-visible { outline: 3px solid #00CFFF; outline-offset: 3px; }
+@media (min-width: 1024px) { .ev-jump { display: none; } }

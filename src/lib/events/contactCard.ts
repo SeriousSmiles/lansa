@@ -131,6 +131,9 @@ export const slugify = (s: string) => s.toLowerCase().normalize('NFD').replace(/
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const TZ_LABELS: Record<string, string> = { 'America/Curacao': 'Curaçao time', 'America/Aruba': 'Aruba time', 'America/Caracas': 'Venezuela time', 'America/New_York': 'New York time', 'Europe/Amsterdam': 'Amsterdam time', UTC: 'UTC' };
+/** Human label for the event's own time zone, so visitors abroad read the intended local time. Mirrored in eventPassEmail. */
+export const tzLabel = (tz?: string | null) => { const z = tz || 'America/Curacao'; return TZ_LABELS[z] || `${z.split('/').pop()!.replace(/_/g, ' ')} time`; };
 const hm = (iso: string, tz: string) => { const p = parts(Date.parse(iso), tz); return `${p.hour}:${p.minute}`; };
 type SchedInput = { event_date?: string | null; start_time?: string | null; time_note?: string | null; starts_at?: string | null; ends_at?: string | null; timezone?: string | null };
 /**
@@ -150,7 +153,7 @@ export function eventSchedule(ev: SchedInput): { date: string | null; time: stri
   const t = /^(\d{2}):(\d{2})/.exec(ev.start_time || '');
   const start = t ? `${t[1]}:${t[2]}` : ev.starts_at ? hm(ev.starts_at, tz) : null;
   const end = start && ev.ends_at ? hm(ev.ends_at, tz) : null;
-  const time = start ? [note, end ? `${start}–${end}` : start].filter(Boolean).join(' · ') : [note, 'time to be confirmed'].filter(Boolean).join(' · ');
+  const time = start ? [note, `${end ? `${start}–${end}` : start} ${tzLabel(tz)}`].filter(Boolean).join(' · ') : [note, 'time to be confirmed'].filter(Boolean).join(' · ');
   return { date, time };
 }
 

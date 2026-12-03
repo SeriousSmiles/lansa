@@ -8,7 +8,9 @@ export type Answers = Record<string, AnswerValue>;
 export type VisualKey = 'willemstad' | 'desk' | 'community' | 'plain';
 export type Accent = 'orange' | 'blue' | 'navy';
 export type RoleStyle = 'student_company' | 'individual_organization';
-export type Sponsor = { name: string; logo_url?: string | null; url?: string | null };
+export type Sponsor = { name: string; logo_url?: string | null; url?: string | null; approved?: boolean };
+/** Public lineup: only approved sponsors with an uploaded logo. */
+export const publicSponsors = (s?: Sponsor[] | null) => (s || []).filter((x) => x?.name && x.logo_url && x.approved === true);
 
 export type EventCampaign = {
   id: string; organization_id: string; slug: string; title: string; welcome: string | null;
@@ -188,7 +190,7 @@ const ROLE_TEXT: Record<RoleStyle, Record<GuestRole, RoleText>> = {
     company: { choice: 'I represent a company', label: 'Company representative', plural: 'Company representatives', headline: 'Your role (optional)', headlineEg: 'e.g. HR Manager' },
   },
   individual_organization: {
-    student: { choice: 'Individual', hint: 'Student, alumni or faculty', label: 'Guest', plural: 'Individuals', headline: 'What you study or do (optional)', headlineEg: 'e.g. Tourism student, alumna or lecturer' },
+    student: { choice: 'Individual', hint: 'Students, alumni and faculty', label: 'Guest', plural: 'Individuals', headline: 'What you study or do (optional)', headlineEg: 'e.g. Tourism student, alumna or lecturer' },
     company: { choice: 'Organization', hint: 'Representing a company or institution', label: 'Organization representative', plural: 'Organization representatives', headline: 'Your role (optional)', headlineEg: 'e.g. Front Office Manager' },
   },
 };

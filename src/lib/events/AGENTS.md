@@ -22,4 +22,5 @@
 - Guest roles stay stored as 'student'/'company'; event_campaigns.role_style picks the wording (roleText in eventModel) so individual/organization events never call alumni or faculty students.
 - host_mark selects a bundled, unchanged host lockup and the EventShell host-lockup theme; add new marks in EventShell HOST_MARKS and event_campaign_details_guard together.
 - Schedules: event_date is the local date; ranges come from start_time + ends_at formatted in the event timezone (eventSchedule, mirrored in _shared/eventPassEmail.ts). The organizer form derives starts_at/ends_at with eventInstants so the end time survives saves and UTC rollover never shifts the date.
-- Sponsors render only when the host saves a named, event-folder logo; program shows honest "being finalised" text on host-mark events until written.
+- Sponsors are public only when approved === true with an uploaded event-folder logo (publicSponsors); the editor requires an approval checkbox before upload. Host-mark events show "student organizers will post the program" until written.
+- Shown times always carry the event zone label (tzLabel, mirrored in eventPassEmail); pass emails use the event brand_color for header, CTA and QR, otherwise LANSA navy.

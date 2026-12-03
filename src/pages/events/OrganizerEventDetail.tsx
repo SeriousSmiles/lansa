@@ -38,6 +38,7 @@ export default function OrganizerEventDetail() {
   const [endTime, setEndTime] = useState('');
   const [sponsorBusy, setSponsorBusy] = useState(false);
   const [sponsorName, setSponsorName] = useState('');
+  const [sponsorOk, setSponsorOk] = useState(false);
   // End time is shown as local wall time from ends_at so it survives every later save.
   useEffect(() => { if (ev) { setForm(ev); setEndTime(ev.ends_at ? utcToZonedInput(ev.ends_at, ev.timezone || 'America/Curacao').slice(11, 16) : ''); } }, [ev]);
 
@@ -99,18 +100,19 @@ export default function OrganizerEventDetail() {
               <span className="text-xs font-normal text-muted-foreground">Until filled in, guests see that the program is being finalised.</span></label>
             <div className="grid gap-2"><span className="text-sm font-medium">Sponsors (only confirmed, approved logos)</span>
               {(form.sponsors || []).length > 0 && <ul className="grid gap-2">{form.sponsors!.map((sp, i) => (
-                <li key={i} className="flex items-center gap-3 rounded-xl border border-border p-2">{sp.logo_url && <img src={sp.logo_url} alt="" className="h-10 w-20 rounded bg-white object-contain" />}<span className="flex-1 text-sm">{sp.name}</span>
+                <li key={i} className="flex items-center gap-3 rounded-xl border border-border p-2">{!(sp.logo_url && sp.approved) && <span className="text-xs text-muted-foreground">Hidden: needs an approved logo</span>}{sp.logo_url && <img src={sp.logo_url} alt="" className="h-10 w-20 rounded bg-white object-contain" />}<span className="flex-1 text-sm">{sp.name}</span>
                   <Button type="button" variant="ghost" size="sm" onClick={() => set({ sponsors: form.sponsors!.filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4" /> Remove</Button></li>))}</ul>}
               <div className="flex flex-wrap items-center gap-2">
                 <Input className="w-56" maxLength={80} placeholder="Sponsor name" value={sponsorName} onChange={(e) => setSponsorName(e.target.value)} />
-                <Button type="button" variant="outline" disabled={sponsorBusy || !sponsorName.trim()} asChild={!!sponsorName.trim()}>{sponsorName.trim() ? <label className="cursor-pointer">{sponsorBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageUp className="h-4 w-4" />} Add with logo
+                <Button type="button" variant="outline" disabled={sponsorBusy || !sponsorName.trim() || !sponsorOk} asChild={!!sponsorName.trim() && sponsorOk}>{sponsorName.trim() && sponsorOk ? <label className="cursor-pointer">{sponsorBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageUp className="h-4 w-4" />} Add with logo
                   <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={async (e) => {
                     const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
                     const bad = validateProfilePhoto(file); if (bad) { toast.error(bad); return; }
-                    setSponsorBusy(true); try { const url = await uploadEventCover(id, file); set({ sponsors: [...(form.sponsors || []), { name: sponsorName.trim(), logo_url: url }] }); setSponsorName(''); toast.success('Sponsor added. Save to publish.'); } catch (x: any) { toast.error(x.message); } finally { setSponsorBusy(false); }
+                    setSponsorBusy(true); try { const url = await uploadEventCover(id, file); set({ sponsors: [...(form.sponsors || []), { name: sponsorName.trim(), logo_url: url, approved: true }] }); setSponsorName(''); setSponsorOk(false); toast.success('Sponsor added. Save to publish.'); } catch (x: any) { toast.error(x.message); } finally { setSponsorBusy(false); }
                   }} /></label> : <span>Add with logo</span>}</Button>
               </div>
-              <span className="text-xs text-muted-foreground">Nothing shows to guests until a sponsor is added and saved.</span></div>
+              <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={sponsorOk} onChange={(e) => setSponsorOk(e.target.checked)} /><span>I confirm this sponsor approved showing their logo on this event.</span></label>
+              <span className="text-xs text-muted-foreground">Guests only see sponsors with an approved logo, after you save. Until then the space stays empty.</span></div>
             <label className="grid gap-2 text-sm font-medium">Guests choose between
               <select className="h-10 rounded-md border border-input bg-background px-3" value={form.role_style || 'student_company'} onChange={(e) => set({ role_style: e.target.value as any })}>
                 <option value="student_company">Student / Company representative</option><option value="individual_organization">Individual (students, alumni, faculty) / Organization</option></select></label>

@@ -142,3 +142,5 @@ describe('guest role wording', () => {
   });
   test('empty question sets still skip the questions step', () => expect(gs2('student', 0, false)).toEqual(['start', 'account']));
 });
+import { publicSponsors } from './eventModel.ts';
+test('only approved sponsors with a logo are public', () => expect(publicSponsors([{ name: 'A' }, { name: 'B', logo_url: 'x', approved: true }, { name: 'C', logo_url: 'y' }]).map((s) => s.name)).toEqual(['B']));

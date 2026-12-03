@@ -200,7 +200,8 @@ export default function EventCampaign() {
   const onStart = step === 'start';
 
   return (
-    <EventShell title={ev.title} host={host} welcome={onStart && !waitingEmail ? ev.welcome : null} facts={<EventHeadFacts ev={ev} />} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} mark={ev.host_mark} compact={!onStart} after={onStart && !waitingEmail ? <EventProgram ev={ev} /> : null}>
+    <EventShell title={ev.title} host={host} welcome={onStart && !waitingEmail ? ev.welcome : null} facts={<EventHeadFacts ev={ev} />} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} mark={ev.host_mark} compact={!onStart} after={onStart && !waitingEmail ? <EventProgram ev={ev} /> : null}
+      jump={onStart && !waitingEmail ? <button type="button" className="ev-jump" onClick={() => { const el = document.getElementById('ev-first'); el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); el?.focus({ preventScroll: true }); }}>RSVP</button> : null}>
       {waitingEmail ? (
         <div className="ev-card">
           <div className="ev-icon"><Mail className="h-6 w-6" /></div>
@@ -228,7 +229,7 @@ export default function EventCampaign() {
               onSubmit={(e) => { e.preventDefault(); step === 'account' ? submitAccount() : next(); }}>
               {step === 'start' && (<>
                 <div className="ev-row">
-                  <label className="ev-field"><span>First name</span><input autoComplete="given-name" value={draft.first} maxLength={60} onChange={(e) => patch({ first: e.target.value })} /></label>
+                  <label className="ev-field"><span>First name</span><input id="ev-first" autoComplete="given-name" value={draft.first} maxLength={60} onChange={(e) => patch({ first: e.target.value })} /></label>
                   <label className="ev-field"><span>Last name</span><input autoComplete="family-name" value={draft.last} maxLength={60} onChange={(e) => patch({ last: e.target.value })} /></label>
                 </div>
                 <fieldset className="ev-fieldset"><legend className="ev-legend">I'm joining as</legend>
@@ -267,7 +268,7 @@ export default function EventCampaign() {
               <div className="ev-actions">
                 {idx > 0 && <button type="button" className="ev-back" onClick={() => go(idx - 1)} aria-label="Back" disabled={busy}><ArrowLeft className="h-5 w-5" /></button>}
                 <button type="submit" className="ev-next" disabled={busy}>
-                  {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : step === 'account' ? (mode === 'signup' ? 'Email my pass' : 'Sign in & email my pass') : isLast ? 'Get my pass' : step === 'start' && ev.host_mark ? 'RSVP' : 'Continue'}
+                  {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : step === 'account' ? (mode === 'signup' ? 'Email my pass' : 'Sign in & email my pass') : isLast ? 'Get my pass' : 'Continue'}
                 </button>
               </div>
             </motion.form>

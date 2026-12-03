@@ -29,7 +29,7 @@ function dueFilter(now: Date) {
 async function deliver(admin: SupabaseClient, row: Row, email: string): Promise<'sent' | 'failed'> {
   const attempts = row.email_attempts + 1;
   try {
-    const { data: ev, error } = await admin.from('event_campaigns').select('title, slug, venue, event_date, start_time, time_note, starts_at, ends_at, timezone').eq('id', row.campaign_id).maybeSingle();
+    const { data: ev, error } = await admin.from('event_campaigns').select('title, slug, venue, event_date, start_time, time_note, starts_at, ends_at, timezone, brand_color, host_mark').eq('id', row.campaign_id).maybeSingle();
     if (error || !ev) throw new Error('event not found');
     const mail = await renderPassEmail({ ev, firstName: row.first_name, passCode: row.pass_code });
     const res = await fetch('https://api.resend.com/emails', {
