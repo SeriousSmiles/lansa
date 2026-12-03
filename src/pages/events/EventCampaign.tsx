@@ -198,6 +198,8 @@ export default function EventCampaign() {
   const off = reduce ? 0 : 120 * dir;
   const isLast = idx === steps.length - 1;
   const onStart = step === 'start';
+  /** The marked host-lockup campaign names its RSVP action out loud on the first step. */
+  const marked = !!ev.host_mark;
 
   return (
     <EventShell title={ev.title} host={host} welcome={onStart && !waitingEmail ? ev.welcome : null} facts={<EventHeadFacts ev={ev} />} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} mark={ev.host_mark} compact={!onStart} after={onStart && !waitingEmail ? <EventProgram ev={ev} /> : null}
@@ -223,11 +225,12 @@ export default function EventCampaign() {
             {steps.map((s, i) => <span key={s} className={i <= idx ? 'is-on' : ''} />)}
           </div>}
           <AnimatePresence mode="wait" initial={false}>
-            <motion.form key={step} className="ev-card" noValidate
+            <motion.form key={step} className="ev-card" noValidate aria-labelledby={step === 'start' && marked ? 'ev-start-h' : undefined}
               initial={{ opacity: 0, x: off }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -off }}
               transition={reduce ? { duration: 0.01 } : { type: 'spring', stiffness: 380, damping: 36, mass: 0.8 }}
               onSubmit={(e) => { e.preventDefault(); step === 'account' ? submitAccount() : next(); }}>
               {step === 'start' && (<>
+                {marked && <h2 className="ev-step-title" id="ev-start-h">Reserve your place</h2>}
                 <div className="ev-row">
                   <label className="ev-field"><span>First name</span><input id="ev-first" autoComplete="given-name" value={draft.first} maxLength={60} onChange={(e) => patch({ first: e.target.value })} /></label>
                   <label className="ev-field"><span>Last name</span><input autoComplete="family-name" value={draft.last} maxLength={60} onChange={(e) => patch({ last: e.target.value })} /></label>
@@ -268,7 +271,7 @@ export default function EventCampaign() {
               <div className="ev-actions">
                 {idx > 0 && <button type="button" className="ev-back" onClick={() => go(idx - 1)} aria-label="Back" disabled={busy}><ArrowLeft className="h-5 w-5" /></button>}
                 <button type="submit" className="ev-next" disabled={busy}>
-                  {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : step === 'account' ? (mode === 'signup' ? 'Email my pass' : 'Sign in & email my pass') : isLast ? 'Get my pass' : 'Continue'}
+                  {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : step === 'account' ? (mode === 'signup' ? 'Email my pass' : 'Sign in & email my pass') : isLast ? 'Get my pass' : step === 'start' && marked ? 'Continue RSVP' : 'Continue'}
                 </button>
               </div>
             </motion.form>
