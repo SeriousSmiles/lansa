@@ -3,7 +3,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 import { todayIn } from './contactCard';
 import type { Answers, EventCampaign, GuestRole } from './eventModel';
 
-const COLS = 'id, organization_id, slug, title, welcome, visual_key, accent, student_questions, company_questions, is_published, listing_status, venue, event_date, start_time, time_note, starts_at, ends_at, timezone, cover_url, brand_color, registration_open';
+const COLS = 'id, organization_id, slug, title, welcome, visual_key, accent, student_questions, company_questions, is_published, listing_status, venue, event_date, start_time, time_note, starts_at, ends_at, timezone, cover_url, brand_color, registration_open, role_style, host_mark, program, sponsors';
 
 export async function fetchCampaignBySlug(slug: string): Promise<EventCampaign | null> {
   const { data, error } = await supabase.from('event_campaigns').select(COLS).eq('slug', slug).maybeSingle();
@@ -169,7 +169,7 @@ export async function fetchListedEvents(): Promise<EventCampaign[]> {
 export async function fetchMyEvents() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
-  const { data, error } = await supabase.from('event_registrations').select('id, campaign_id, event_campaigns(slug, title)').eq('user_id', user.id);
+  const { data, error } = await supabase.from('event_registrations').select('id, campaign_id, event_campaigns(slug, title, role_style)').eq('user_id', user.id);
   if (error) throw error;
   return (data as any[]) || [];
 }

@@ -6,13 +6,13 @@ import { ArrowLeft, Building2, GraduationCap, Loader2, Mail } from 'lucide-react
 import { PasswordInput } from '@/components/ui/password-input';
 import { PasswordStrengthIndicator } from '@/components/auth/PasswordStrengthIndicator';
 import { usePasswordValidation } from '@/hooks/usePasswordValidation';
-import { EventHeadFacts } from '@/components/events/EventDetails';
+import { EventHeadFacts, EventProgram } from '@/components/events/EventDetails';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { EventShell } from '@/components/events/EventShell';
 import { EventQuestionField } from '@/components/events/EventQuestionField';
 import { claimRsvpDraft, discardRsvpDraft, fetchCampaignBySlug, fetchHostName, fetchMyRegistration, registerForEvent, saveRsvpDraft, sendPassEmail } from '@/lib/events/eventService';
-import { cleanAnswers, draftKey, draftUsableBy, guestSteps, questionsFor, sanitizeDraft, validateAnswers, type EventDraft, type GuestRole } from '@/lib/events/eventModel';
+import { cleanAnswers, draftKey, orgStepText, roleText, draftUsableBy, guestSteps, questionsFor, sanitizeDraft, validateAnswers, type EventDraft, type GuestRole } from '@/lib/events/eventModel';
 
 export function useSession() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -138,7 +138,7 @@ export default function EventCampaign() {
   if (isError || !ev || !ev.is_published) return <EventUnavailable slug={slug} />;
 
   if (ev.registration_open === false && !draft.ready) return (
-    <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} compact>
+    <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} mark={ev.host_mark} compact>
       <div className="ev-card"><h2 className="ev-step-title">Registration is closed</h2>
         <p className="ev-lead">The host is not taking new RSVPs for this event right now.</p>
         <Link className="ev-next" to={`/e/${slug}/pass`}>Already registered? Open my pass</Link></div>
@@ -200,7 +200,7 @@ export default function EventCampaign() {
   const onStart = step === 'start';
 
   return (
-    <EventShell title={ev.title} host={host} welcome={onStart && !waitingEmail ? ev.welcome : null} facts={<EventHeadFacts ev={ev} />} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} compact={!onStart}>
+    <EventShell title={ev.title} host={host} welcome={onStart && !waitingEmail ? ev.welcome : null} facts={<EventHeadFacts ev={ev} />} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} mark={ev.host_mark} compact={!onStart} after={onStart && !waitingEmail ? <EventProgram ev={ev} /> : null}>
       {waitingEmail ? (
         <div className="ev-card">
           <div className="ev-icon"><Mail className="h-6 w-6" /></div>
@@ -233,19 +233,19 @@ export default function EventCampaign() {
                 </div>
                 <fieldset className="ev-fieldset"><legend className="ev-legend">I'm joining as</legend>
                   <div className="ev-choices is-pair" role="radiogroup" aria-label="I'm joining as">
-                    {([['student', "I'm a student", GraduationCap], ['company', 'I represent a company', Building2]] as const).map(([v, l, Icon]) => (
+                    {([['student', GraduationCap], ['company', Building2]] as const).map(([v, Icon]) => { const t = roleText(v, ev.role_style); return (
                       <button key={v} type="button" role="radio" aria-checked={draft.role === v} className={`ev-choice${draft.role === v ? ' is-on' : ''}`}
                         onClick={() => patch({ role: v as GuestRole, answers: draft.role === v ? draft.answers : {} })}>
-                        <Icon className="h-5 w-5" /><span>{l}</span>
+                        <Icon className="h-5 w-5" /><span className="ev-choice-text"><span>{t.choice}</span>{t.hint && <small>{t.hint}</small>}</span>
                       </button>
-                    ))}
+                    ); })}
                   </div>
                 </fieldset>
               </>)}
               {step === 'org' && (<>
-                <h2 className="ev-step-title">Which company?</h2>
-                <label className="ev-field"><span>Company or organization name (optional)</span><input autoComplete="organization" maxLength={120} value={draft.org} onChange={(e) => patch({ org: e.target.value })} /></label>
-                <p className="ev-hint">This only shows on your pass for the host. It does not create or link a company account.</p>
+                <h2 className="ev-step-title">{orgStepText(ev.role_style).title}</h2>
+                <label className="ev-field"><span>{orgStepText(ev.role_style).field}</span><input autoComplete="organization" maxLength={120} value={draft.org} onChange={(e) => patch({ org: e.target.value })} /></label>
+                <p className="ev-hint">{orgStepText(ev.role_style).hint}</p>
               </>)}
               {step === 'questions' && (<>
                 <h2 className="ev-step-title">A few quick questions</h2>
@@ -267,7 +267,7 @@ export default function EventCampaign() {
               <div className="ev-actions">
                 {idx > 0 && <button type="button" className="ev-back" onClick={() => go(idx - 1)} aria-label="Back" disabled={busy}><ArrowLeft className="h-5 w-5" /></button>}
                 <button type="submit" className="ev-next" disabled={busy}>
-                  {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : step === 'account' ? (mode === 'signup' ? 'Email my pass' : 'Sign in & email my pass') : isLast ? 'Get my pass' : 'Continue'}
+                  {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : step === 'account' ? (mode === 'signup' ? 'Email my pass' : 'Sign in & email my pass') : isLast ? 'Get my pass' : step === 'start' && ev.host_mark ? 'RSVP' : 'Continue'}
                 </button>
               </div>
             </motion.form>

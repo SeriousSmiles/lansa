@@ -16,7 +16,8 @@ import { Switch } from '@/components/ui/switch';
 import { QuestionSetEditor } from '@/components/events/QuestionSetEditor';
 import { CheckInPanel } from '@/components/events/CheckInPanel';
 import { fetchOrganizerEvent, fetchRegistrations, requeuePassEmail, updateEvent } from '@/lib/events/eventService';
-import { brandTokens, validateQuestions, type EventCampaign, type EventQuestion } from '@/lib/events/eventModel';
+import { eventInstants, eventSchedule, utcToZonedInput } from '@/lib/events/contactCard';
+import { brandTokens, roleText, validateQuestions, type EventCampaign, type EventQuestion } from '@/lib/events/eventModel';
 import { EVENT_VISUALS } from '@/lib/events/eventVisuals';
 
 const TABS = [['details', 'Details'], ['questions', 'Questions'], ['share', 'QR & link'], ['guests', 'Guests'], ['checkin', 'Arrivals'], ['report', 'Report']] as const;
@@ -34,7 +35,11 @@ export default function OrganizerEventDetail() {
   const [form, setForm] = useState<EventCampaign | null>(null);
 
   const [coverBusy, setCoverBusy] = useState(false);
-  useEffect(() => { if (ev) setForm(ev); }, [ev]);
+  const [endTime, setEndTime] = useState('');
+  const [sponsorBusy, setSponsorBusy] = useState(false);
+  const [sponsorName, setSponsorName] = useState('');
+  // End time is shown as local wall time from ends_at so it survives every later save.
+  useEffect(() => { if (ev) { setForm(ev); setEndTime(ev.ends_at ? utcToZonedInput(ev.ends_at, ev.timezone || 'America/Curacao').slice(11, 16) : ''); } }, [ev]);
 
   const save = useMutation({
     mutationFn: async (f: EventCampaign) => {
@@ -48,7 +53,9 @@ export default function OrganizerEventDetail() {
       const tz = f.timezone || 'America/Curacao';
       const start_time = f.start_time ? f.start_time.slice(0, 5) : null;
       if (start_time && !f.event_date) throw new Error('Add a date before a start time');
-      await updateEvent(id, { title: f.title.trim(), welcome: f.welcome?.trim() || null, visual_key: f.visual_key, accent: f.accent, is_published: f.is_published, listing_status: f.listing_status, student_questions: sq, company_questions: cq,
+      if (endTime && !start_time) throw new Error('Add a start time before an end time');
+      const { starts_at, ends_at } = eventInstants(f.event_date, start_time, endTime || null, tz);
+      await updateEvent(id, { starts_at, ends_at, role_style: f.role_style || 'student_company', program: f.program?.trim() || null, sponsors: (f.sponsors || []).filter((x) => x.name.trim()), title: f.title.trim(), welcome: f.welcome?.trim() || null, visual_key: f.visual_key, accent: f.accent, is_published: f.is_published, listing_status: f.listing_status, student_questions: sq, company_questions: cq,
         venue: f.venue?.trim() || null, timezone: tz, event_date: f.event_date || null, start_time, time_note: f.time_note?.trim() || null, cover_url: f.cover_url || null, brand_color: f.brand_color || null, registration_open: f.registration_open !== false });
     },
     onSuccess: () => { toast.success('Saved'); qc.invalidateQueries({ queryKey: ['organizer-event', uid, id] }); qc.invalidateQueries({ queryKey: ['organizer-events', uid] }); qc.invalidateQueries({ queryKey: ['event', ev?.slug] }); },
@@ -82,10 +89,31 @@ export default function OrganizerEventDetail() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <label className="grid gap-2 text-sm font-medium">Date<Input type="date" value={form.event_date || ''} onChange={(e) => set({ event_date: e.target.value || null })} /></label>
               <label className="grid gap-2 text-sm font-medium">Start time (leave empty until confirmed)<Input type="time" value={(form.start_time || '').slice(0, 5)} onChange={(e) => set({ start_time: e.target.value || null })} /></label>
+              <label className="grid gap-2 text-sm font-medium">End time (optional)<Input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} /></label>
               <label className="grid gap-2 text-sm font-medium sm:col-span-1">Time note<Input maxLength={40} placeholder="e.g. Evening" value={form.time_note || ''} onChange={(e) => set({ time_note: e.target.value })} /></label>
               <label className="grid gap-2 text-sm font-medium">Time zone
                 <select className="h-10 rounded-md border border-input bg-background px-3" value={form.timezone || 'America/Curacao'} onChange={(e) => set({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}</select></label>
             </div>
+            <p className="text-xs text-muted-foreground -mt-2">Guests see: {(() => { const { starts_at, ends_at } = eventInstants(form.event_date, form.start_time, endTime || null, form.timezone || 'America/Curacao'); const sch = eventSchedule({ ...form, start_time: form.start_time, starts_at, ends_at }); return sch.date ? `${sch.date} · ${sch.time}` : 'Date to be announced'; })()}</p>
+            <label className="grid gap-2 text-sm font-medium">Program (optional)<Textarea rows={4} maxLength={1500} placeholder="One item per line, e.g. 18:00 Welcome. Leave empty until it is final." value={form.program || ''} onChange={(e) => set({ program: e.target.value })} />
+              <span className="text-xs font-normal text-muted-foreground">Until filled in, guests see that the program is being finalised.</span></label>
+            <div className="grid gap-2"><span className="text-sm font-medium">Sponsors (only confirmed, approved logos)</span>
+              {(form.sponsors || []).length > 0 && <ul className="grid gap-2">{form.sponsors!.map((sp, i) => (
+                <li key={i} className="flex items-center gap-3 rounded-xl border border-border p-2">{sp.logo_url && <img src={sp.logo_url} alt="" className="h-10 w-20 rounded bg-white object-contain" />}<span className="flex-1 text-sm">{sp.name}</span>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => set({ sponsors: form.sponsors!.filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4" /> Remove</Button></li>))}</ul>}
+              <div className="flex flex-wrap items-center gap-2">
+                <Input className="w-56" maxLength={80} placeholder="Sponsor name" value={sponsorName} onChange={(e) => setSponsorName(e.target.value)} />
+                <Button type="button" variant="outline" disabled={sponsorBusy || !sponsorName.trim()} asChild={!!sponsorName.trim()}>{sponsorName.trim() ? <label className="cursor-pointer">{sponsorBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageUp className="h-4 w-4" />} Add with logo
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={async (e) => {
+                    const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
+                    const bad = validateProfilePhoto(file); if (bad) { toast.error(bad); return; }
+                    setSponsorBusy(true); try { const url = await uploadEventCover(id, file); set({ sponsors: [...(form.sponsors || []), { name: sponsorName.trim(), logo_url: url }] }); setSponsorName(''); toast.success('Sponsor added. Save to publish.'); } catch (x: any) { toast.error(x.message); } finally { setSponsorBusy(false); }
+                  }} /></label> : <span>Add with logo</span>}</Button>
+              </div>
+              <span className="text-xs text-muted-foreground">Nothing shows to guests until a sponsor is added and saved.</span></div>
+            <label className="grid gap-2 text-sm font-medium">Guests choose between
+              <select className="h-10 rounded-md border border-input bg-background px-3" value={form.role_style || 'student_company'} onChange={(e) => set({ role_style: e.target.value as any })}>
+                <option value="student_company">Student / Company representative</option><option value="individual_organization">Individual (students, alumni, faculty) / Organization</option></select></label>
             <div className="grid gap-2"><span className="text-sm font-medium">Cover photo</span>
               <div className="flex flex-wrap items-center gap-3">
                 {form.cover_url && <img src={form.cover_url} alt="Event cover" className="h-20 w-32 rounded-xl object-cover" />}
@@ -130,8 +158,8 @@ export default function OrganizerEventDetail() {
 
         {tab === 'questions' && (
           <div className="grid min-w-0 gap-8 lg:grid-cols-2">
-            <section className="min-w-0 space-y-3"><h2 className="text-lg font-bold">Students</h2><QuestionSetEditor label="Students" value={form.student_questions} onChange={(q) => set({ student_questions: q })} /></section>
-            <section className="min-w-0 space-y-3"><h2 className="text-lg font-bold">Company representatives</h2><QuestionSetEditor label="Company representatives" value={form.company_questions} onChange={(q) => set({ company_questions: q })} /></section>
+            <section className="min-w-0 space-y-3"><h2 className="text-lg font-bold">{roleText('student', form.role_style).plural}</h2><QuestionSetEditor label={roleText('student', form.role_style).plural} value={form.student_questions} onChange={(q) => set({ student_questions: q })} /></section>
+            <section className="min-w-0 space-y-3"><h2 className="text-lg font-bold">{roleText('company', form.role_style).plural}</h2><QuestionSetEditor label={roleText('company', form.role_style).plural} value={form.company_questions} onChange={(q) => set({ company_questions: q })} /></section>
             <div><Button onClick={() => save.mutate(form)} disabled={save.isPending}>{save.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Save questions</Button></div>
           </div>
         )}
@@ -144,7 +172,7 @@ export default function OrganizerEventDetail() {
                   const qs = r.guest_role === 'student' ? ev.student_questions : ev.company_questions;
                   return (<tr key={r.id} className="border-t border-border align-top">
                     <td className="p-3 font-medium">{r.first_name} {r.last_name}</td>
-                    <td className="p-3">{r.guest_role === 'student' ? 'Student' : `Company${r.organization_name ? `: ${r.organization_name}` : ''}`}</td>
+                    <td className="p-3">{roleText(r.guest_role === 'company' ? 'company' : 'student', ev.role_style).label}{r.guest_role === 'company' && r.organization_name ? `: ${r.organization_name}` : ''}</td>
                     <td className="p-3">{qs.filter((q) => (r.answers as any)?.[q.id] !== undefined).map((q) => { const v = (r.answers as any)[q.id]; return <div key={q.id}><span className="text-muted-foreground">{q.label}:</span> {Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v)}</div>; })}</td>
                     <td className="p-3"><PassEmailCell r={r as any} onDone={() => qc.invalidateQueries({ queryKey: ['organizer-event-regs', uid, id] })} /></td>
                     <td className="p-3">{r.checked_in_at ? new Date(r.checked_in_at).toLocaleTimeString() : '-'}</td>
@@ -155,8 +183,8 @@ export default function OrganizerEventDetail() {
         )}
 
         {tab === 'share' && <EventSharePanel slug={ev.slug} title={ev.title} />}
-        {tab === 'report' && <EventReportPanel campaignId={id} />}
-        {tab === 'checkin' && <CheckInPanel campaignId={id} onCheckedIn={() => qc.invalidateQueries({ queryKey: ['organizer-event-regs', uid, id] })} />}
+        {tab === 'report' && <EventReportPanel campaignId={id} roleStyle={ev.role_style} />}
+        {tab === 'checkin' && <CheckInPanel campaignId={id} roleStyle={ev.role_style} onCheckedIn={() => qc.invalidateQueries({ queryKey: ['organizer-event-regs', uid, id] })} />}
       </div>
     </DashboardLayout>
   );

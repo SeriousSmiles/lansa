@@ -1,3 +1,4 @@
+import { roleText } from '@/lib/events/eventModel';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -43,7 +44,7 @@ export default function EventCard() {
 
   if (isLoading || session === undefined) return <EventShell title="" visual="plain" compact><div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div></EventShell>;
   if (!ev || !ev.is_published) return <EventUnavailable slug={slug} />;
-  const shell = (c: React.ReactNode) => <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} compact>{c}</EventShell>;
+  const shell = (c: React.ReactNode) => <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} mark={ev.host_mark} compact>{c}</EventShell>;
   if (!user) return shell(<div className="ev-card"><h2 className="ev-step-title">Sign in first</h2><p className="ev-lead">Sign in with the email you registered with.</p><Link className="ev-next" to={`/e/${slug}`}>Continue</Link></div>);
   if (regLoading || (reg && !loaded)) return shell(<div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div>);
   if (!reg) return shell(<div className="ev-card"><h2 className="ev-step-title">RSVP first</h2><p className="ev-lead">Your connection card is made from your event registration.</p><Link className="ev-next" to={`/e/${slug}`}>RSVP</Link></div>);
@@ -77,7 +78,7 @@ export default function EventCard() {
 
   const live = !!card?.is_shared;
   const face = {
-    first: reg.first_name, last: reg.last_name, headline: f.headline.trim() || null, org: f.share_org ? reg.organization_name : null, role: reg.guest_role,
+    first: reg.first_name, last: reg.last_name, headline: f.headline.trim() || null, org: f.share_org ? reg.organization_name : null, role: reg.guest_role, roleStyle: ev.role_style,
     photo: f.share_photo ? f.photo || null : null, eventTitle: ev.title,
     phone: f.share_phone ? phone.e164 : null, email: f.share_email ? user.email : null, token: card?.is_shared ? card.share_token : null,
   };
@@ -106,8 +107,8 @@ export default function EventCard() {
         <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" tabIndex={-1} aria-label="Portrait photo" onChange={(e) => pickPhoto(e.target.files?.[0])} />
       </div>
       <p className={`ev-hint${photoErr ? ' ev-hint-err' : ''}`} role={photoErr ? 'alert' : undefined}>{photoErr || 'Optional. Without a photo your initials are shown. JPG or PNG, up to 5 MB.'}</p>
-      <label className="ev-field"><span>{reg.guest_role === 'student' ? 'What you study or do (optional)' : 'Your role (optional)'}</span>
-        <input maxLength={80} value={f.headline} onChange={(e) => set({ headline: e.target.value })} placeholder={reg.guest_role === 'student' ? 'e.g. Business student, UoC' : 'e.g. HR Manager'} /></label>
+      <label className="ev-field"><span>{roleText(reg.guest_role, ev.role_style).headline}</span>
+        <input maxLength={80} value={f.headline} onChange={(e) => set({ headline: e.target.value })} placeholder={roleText(reg.guest_role, ev.role_style).headlineEg} /></label>
       <label className="ev-field"><span>Phone (optional)</span>
         <input type="tel" inputMode="tel" autoComplete="tel" value={f.phone} onChange={(e) => set({ phone: e.target.value })} aria-describedby="ev-phone-hint" aria-invalid={!!phone.error} /></label>
       <p id="ev-phone-hint" className="ev-hint">{phone.error ? phone.error : phone.e164 ? `Saved as ${phone.e164}` : 'Curaçao numbers start with +599 9. Any international number works.'}</p>

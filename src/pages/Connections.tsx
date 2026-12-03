@@ -5,11 +5,12 @@ import { Briefcase, Download, Loader2, Mail, MessageCircle, Phone, Search, ScanL
 import { LightPage } from '@/components/events/LightPage';
 import { downloadVCard } from '@/components/events/ConnectionCard';
 import { fetchConnections, fetchMyEvents } from '@/lib/events/eventService';
+import { roleText } from '@/lib/events/eventModel';
 import { formatPhone } from '@/lib/events/contactCard';
 import { useUnifiedAuth } from '@/contexts/UnifiedAuthProvider';
 import { useAuthUid } from '@/hooks/useAuthUid';
 
-const ROLES = [['all', 'Everyone'], ['student', 'Students'], ['company', 'Company reps']] as const;
+const ROLES = [['all', 'Everyone'], ['student', 'Individuals'], ['company', 'Organization reps']] as const;
 
 /** People you connected with at events. Visible only to the two people in each connection. */
 export default function Connections() {
@@ -29,6 +30,7 @@ export default function Connections() {
     (data || []).forEach((c) => m.set(c.event_slug, c.event_title));
     return [...m.entries()];
   }, [mine, data]);
+  const styles = useMemo(() => new Map<string, string>((mine || []).filter((r: any) => r.event_campaigns).map((r: any) => [r.event_campaigns.slug, r.event_campaigns.role_style])), [mine]);
   const list = (data || []).filter((c) => (role === 'all' || c.guest_role === role) && (!event || c.event_slug === event)
     && (!q || `${c.first_name} ${c.last_name} ${c.organization_name || ''} ${c.headline || ''}`.toLowerCase().includes(q.toLowerCase())));
   const backEvent = event || events[0]?.[0];
@@ -58,7 +60,7 @@ export default function Connections() {
             {c.photo_url ? <img className="cx-avatar" src={c.photo_url} alt="" /> : <span className="cx-avatar" aria-hidden="true">{c.first_name[0]}{c.last_name[0]}</span>}
             <div className="min-w-0 flex-1">
               <p className="cx-item-name">{c.first_name} {c.last_name}</p>
-              <p className="cx-item-sub">{c.guest_role === 'student' ? 'Student' : 'Company rep'}{c.organization_name ? ` · ${c.organization_name}` : ''}{c.headline ? ` · ${c.headline}` : ''}</p>
+              <p className="cx-item-sub">{roleText(c.guest_role === 'company' ? 'company' : 'student', styles.get(c.event_slug)).label}{c.organization_name ? ` · ${c.organization_name}` : ''}{c.headline ? ` · ${c.headline}` : ''}</p>
               <p className="cx-item-meta">Met at {c.event_title} · {new Date(c.created_at).toLocaleDateString()}</p>
               <div className="cx-item-actions">
                 {c.phone && <a className="cx-chip-l" href={`tel:${c.phone}`} aria-label={`Call ${c.first_name}`}><Phone className="h-4 w-4" /> {formatPhone(c.phone)}</a>}

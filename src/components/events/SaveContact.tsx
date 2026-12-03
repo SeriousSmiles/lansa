@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Download, Loader2, ScanLine } from 'lucide-react';
-import { fetchSharedCard, saveConnection } from '@/lib/events/eventService';
+import { fetchCampaignBySlug, fetchSharedCard, saveConnection } from '@/lib/events/eventService';
 import { ConnectionCard, downloadVCard } from './ConnectionCard';
 
 /** Shows a scanned/shared card and asks before saving the connection. */
@@ -11,6 +11,8 @@ export function SaveContact({ token, method, onDone }: { token: string; method: 
   const qc = useQueryClient();
   const uid = useAuthUid();
   const { data, isLoading, isError, error } = useQuery({ queryKey: ['shared-card', uid, token], enabled: !!uid, queryFn: () => fetchSharedCard(token), retry: false });
+  const { data: cardEv } = useQuery({ queryKey: ['event', data?.event_slug], queryFn: () => fetchCampaignBySlug(data!.event_slug!), enabled: !!data?.event_slug });
+  const style = cardEv?.role_style;
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -34,7 +36,7 @@ export function SaveContact({ token, method, onDone }: { token: string; method: 
   const done = result || (data.connected ? 'already' : null);
 
   return (<>
-    <ConnectionCard face={{ first: data.first_name!, last: data.last_name!, headline: data.headline, org: data.organization_name, role: data.guest_role!, photo: data.photo_url, eventTitle: data.event_title!, phone: data.phone, email: data.email, token }} />
+    <ConnectionCard face={{ first: data.first_name!, last: data.last_name!, headline: data.headline, org: data.organization_name, role: data.guest_role!, roleStyle: style, photo: data.photo_url, eventTitle: data.event_title!, phone: data.phone, email: data.email, token }} />
     <div className="ev-card">
       {done ? <p className="ev-ok" role="status"><CheckCircle2 className="h-4 w-4" /> {result === 'created' ? `Connected with ${data.first_name}.` : `You're already connected with ${data.first_name}.`}</p>
         : <><h2 className="ev-step-title">Save {data.first_name} as a connection?</h2><p className="ev-lead">You'll both see each other in Connections, with what {data.first_name} chose to share.</p></>}

@@ -82,3 +82,16 @@ describe('event schedule', () => {
   test('no date means nothing announced', () => expect(eventSchedule({}).date).toBeNull());
   test('today in Curaçao', () => expect(todayIn('America/Curacao', Date.parse('2027-01-16T02:00:00Z'))).toBe('2027-01-15'));
 });
+
+import { eventInstants } from './contactCard.ts';
+describe("Let's Link schedule", () => {
+  const ev = { event_date: '2028-01-15', start_time: '18:00:00', time_note: null, starts_at: '2028-01-15T22:00:00Z', ends_at: '2028-01-16T01:00:00Z', timezone: 'America/Curacao' };
+  test('local date and full range despite the UTC rollover', () => expect(eventSchedule(ev)).toEqual({ date: 'Saturday 15 January 2028', time: '18:00–21:00' }));
+  test('date falls back to the local date of starts_at, not its UTC date', () => expect(eventSchedule({ ...ev, event_date: null, start_time: null, starts_at: '2028-01-16T01:30:00Z', ends_at: null }).date).toBe('Saturday 15 January 2028'));
+  test('organizer times become the right instants', () => expect(eventInstants('2028-01-15', '18:00', '21:00', 'America/Curacao')).toEqual({ starts_at: '2028-01-15T22:00:00.000Z', ends_at: '2028-01-16T01:00:00.000Z' }));
+  test('an end before the start is the next local day', () => expect(eventInstants('2028-01-15', '22:00', '01:00', 'America/Curacao').ends_at).toBe('2028-01-16T05:00:00.000Z'));
+  test('no start time means no instants and no invented hour', () => {
+    expect(eventInstants('2028-01-15', null, '21:00', 'America/Curacao')).toEqual({ starts_at: null, ends_at: null });
+    expect(eventSchedule({ event_date: '2028-01-15', timezone: 'America/Curacao' }).time).toBe('time to be confirmed');
+  });
+});

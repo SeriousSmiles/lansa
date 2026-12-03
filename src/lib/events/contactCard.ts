@@ -131,16 +131,40 @@ export const slugify = (s: string) => s.toLowerCase().normalize('NFD').replace(/
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-/** Local calendar date + optional time (America/Curacao by default). Mirrored in send-event-pass. */
-export function eventSchedule(ev: { event_date?: string | null; start_time?: string | null; time_note?: string | null }): { date: string | null; time: string | null } {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ev.event_date || '');
+const hm = (iso: string, tz: string) => { const p = parts(Date.parse(iso), tz); return `${p.hour}:${p.minute}`; };
+type SchedInput = { event_date?: string | null; start_time?: string | null; time_note?: string | null; starts_at?: string | null; ends_at?: string | null; timezone?: string | null };
+/**
+ * Local calendar date + local time range in the event time zone (America/Curacao by default).
+ * The date is the local event_date (never the UTC date of starts_at, which can roll over); the end comes from ends_at in the zone.
+ * Mirrored in supabase/functions/_shared/eventPassEmail.ts.
+ */
+export function eventSchedule(ev: SchedInput): { date: string | null; time: string | null } {
+  const tz = ev.timezone || 'America/Curacao';
+  let ymd = ev.event_date || '';
+  if (!ymd && ev.starts_at) ymd = utcToZonedInput(ev.starts_at, tz).slice(0, 10);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
   if (!m) return { date: null, time: null };
   const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
   const date = `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
   const note = (ev.time_note || '').trim();
   const t = /^(\d{2}):(\d{2})/.exec(ev.start_time || '');
-  const time = t ? [note, `${t[1]}:${t[2]}`].filter(Boolean).join(' · ') : [note, 'time to be confirmed'].filter(Boolean).join(' · ');
+  const start = t ? `${t[1]}:${t[2]}` : ev.starts_at ? hm(ev.starts_at, tz) : null;
+  const end = start && ev.ends_at ? hm(ev.ends_at, tz) : null;
+  const time = start ? [note, end ? `${start}–${end}` : start].filter(Boolean).join(' · ') : [note, 'time to be confirmed'].filter(Boolean).join(' · ');
   return { date, time };
+}
+
+/** Local date + "HH:mm" start/end → UTC instants; an end at or before the start is the next local day. */
+export function eventInstants(date: string | null | undefined, start: string | null | undefined, end: string | null | undefined, tz: string): { starts_at: string | null; ends_at: string | null } {
+  if (!date || !start) return { starts_at: null, ends_at: null };
+  const s = zonedToUtc(`${date}T${start.slice(0, 5)}`, tz);
+  if (!s || !end) return { starts_at: s, ends_at: null };
+  let e = zonedToUtc(`${date}T${end.slice(0, 5)}`, tz);
+  if (e && Date.parse(e) <= Date.parse(s)) {
+    const n = new Date(Date.parse(`${date}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+    e = zonedToUtc(`${n}T${end.slice(0, 5)}`, tz);
+  }
+  return { starts_at: s, ends_at: e };
 }
 
 /** Today's calendar date in a time zone, "YYYY-MM-DD". */

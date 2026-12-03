@@ -943,12 +943,16 @@ export type Database = {
           created_by: string | null
           ends_at: string | null
           event_date: string | null
+          host_mark: string | null
           id: string
           is_published: boolean
           listing_status: string
           organization_id: string
+          program: string | null
           registration_open: boolean
+          role_style: string
           slug: string
+          sponsors: NonNullable<Json>
           start_time: string | null
           starts_at: string | null
           student_questions: NonNullable<Json>
@@ -970,12 +974,16 @@ export type Database = {
           created_by?: string | null
           ends_at?: string | null
           event_date?: string | null
+          host_mark?: string | null
           id?: string
           is_published?: boolean
           listing_status?: string
           organization_id: string
+          program?: string | null
           registration_open?: boolean
+          role_style?: string
           slug: string
+          sponsors?: NonNullable<Json>
           start_time?: string | null
           starts_at?: string | null
           student_questions?: NonNullable<Json>
@@ -996,12 +1004,16 @@ export type Database = {
           created_by?: string | null
           ends_at?: string | null
           event_date?: string | null
+          host_mark?: string | null
           id?: string
           is_published?: boolean
           listing_status?: string
           organization_id?: string
+          program?: string | null
           registration_open?: boolean
+          role_style?: string
           slug?: string
+          sponsors?: NonNullable<Json>
           start_time?: string | null
           starts_at?: string | null
           student_questions?: NonNullable<Json>

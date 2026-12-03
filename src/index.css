@@ -1064,3 +1064,51 @@
   .cx-event-card { grid-template-columns: 1fr; }
   .cx-event-img { aspect-ratio: 16 / 9; }
 }
+
+/* ── Event: host-lockup theme (e.g. Let's Link, UoC × Konektá). Palette supplied by the hosts. ── */
+.ev-marked { --ll-purple: #28166B; --ll-blue: #007DC5; --ll-cyan: #00CFFF; --ll-yellow: #FFD600; --ll-black: #000000; --ll-white: #FFFFFF; --ll-deep: #170C42; background: #fff; color: var(--ll-purple); }
+.ll-stage { position: relative; display: flex; flex-direction: column; color: #fff; background: radial-gradient(120% 80% at 80% 10%, #3a2490 0%, var(--ll-purple) 45%, var(--ll-deep) 100%); padding-bottom: 64px; overflow: hidden; }
+.ll-stage.is-compact { padding-bottom: 54px; }
+.ll-plate { background: #fff; display: flex; justify-content: center; align-items: center; padding: calc(env(safe-area-inset-top) + 14px) 20px 14px; box-shadow: 0 1px 0 rgb(40 22 107 / .08); }
+.ll-plate img { height: 64px; width: auto; display: block; }
+.ll-graphic { display: block; width: 100%; height: 150px; margin-top: 4px; }
+.ll-stage.is-compact .ll-graphic { height: 72px; }
+.ll-link { stroke: var(--ll-cyan); stroke-opacity: .45; stroke-width: 1.2; stroke-dasharray: 3 5; }
+.ll-node { transform-box: fill-box; transform-origin: center; animation: ll-glow 3.2s ease-in-out infinite; }
+@keyframes ll-glow { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .ll-node { animation: none; } }
+.ll-head { position: relative; padding: 4px 22px 0; }
+.ll-eyebrow { font: 800 12px/1.2 'Urbanist', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--ll-cyan); margin-bottom: 10px; }
+.ll-title { font: 900 clamp(56px, 17vw, 120px)/.9 'Urbanist', sans-serif; letter-spacing: -0.045em; color: #fff; text-wrap: balance; }
+.ll-stage.is-compact .ll-title { font-size: clamp(40px, 11vw, 72px); }
+.ev-marked .ev-head-facts { margin-top: 14px; font-size: 14px; color: #fff; }
+.ev-marked .ev-head-facts::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ll-yellow); margin-right: 8px; vertical-align: 1px; }
+.ll-welcome { margin-top: 12px; max-width: 44ch; font-size: 15px; line-height: 1.55; color: rgb(255 255 255 / .88); }
+.ev-marked .ev-panel { margin-top: -40px; }
+.ev-marked .ev-card { border: 1px solid rgb(40 22 107 / .1); box-shadow: 0 18px 40px -22px rgb(40 22 107 / .45); }
+.ev-marked .ev-choice svg { color: var(--ll-blue); }
+.ev-marked .ev-choice.is-on { border-color: var(--ll-purple); background: rgb(40 22 107 / .05); }
+.ev-marked .ev-field input:focus, .ev-marked .ev-field textarea:focus { border-color: var(--ll-blue); box-shadow: 0 0 0 4px rgb(0 125 197 / .18); }
+.ev-marked .ev-powered { color: rgb(40 22 107 / .55); }
+.ev-choice-text { display: grid; gap: 2px; }
+.ev-choice-text small { font: 500 13px/1.3 'Public Sans', sans-serif; color: hsl(var(--ev-navy) / .65); }
+.ev-section-title { font: 800 18px/1.2 'Urbanist', sans-serif; letter-spacing: -0.01em; margin-bottom: 6px; }
+.ev-program-text { display: grid; gap: 6px; font-size: 15px; line-height: 1.5; }
+.ev-sponsors ul { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 6px; }
+.ev-sponsors img { height: 40px; width: auto; max-width: 140px; object-fit: contain; }
+.ev-sponsors span { font-weight: 700; }
+@media (min-width: 1024px) {
+  .ev-marked { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .ev-marked .ll-stage { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 0; height: 100dvh; padding-bottom: 64px; }
+  .ll-plate { justify-content: flex-start; padding: 22px 56px; }
+  .ll-plate img { height: 84px; }
+  .ll-graphic, .ll-stage.is-compact .ll-graphic { flex: 1; height: auto; min-height: 160px; }
+  .ll-head { padding: 0 56px; }
+  .ll-title, .ll-stage.is-compact .ll-title { font-size: clamp(80px, 8vw, 136px); }
+  .ll-welcome { font-size: 17px; }
+  .ev-marked .ev-panel { grid-column: 2; grid-row: 1; margin-top: 0; align-self: center; max-width: 500px; padding: 56px 24px 40px; }
+  .ev-marked .ev-powered { grid-column: 2; grid-row: 2; }
+}
+.ev-marked .ev-next { background: var(--ll-purple); color: #fff; }
+.ev-marked .ev-next:focus-visible, .ev-marked .ev-choice:focus-visible { outline: 3px solid var(--ll-cyan); outline-offset: 2px; }
+.ev-marked .ev-progress span.is-on { background: var(--ll-yellow); }

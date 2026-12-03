@@ -1,3 +1,4 @@
+import { roleText } from '@/lib/events/eventModel';
 import { useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 import { Camera, CameraOff, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
@@ -10,7 +11,7 @@ import { classifyScan } from '@/lib/events/contactCard';
 type Result = Awaited<ReturnType<typeof checkIn>> | { status: 'error'; message: string };
 const CONTACT_MSG = 'This is a contact card, not an admission pass. Ask for the pass QR on the event hub.';
 
-export function CheckInPanel({ campaignId, onCheckedIn }: { campaignId: string; onCheckedIn?: () => void }) {
+export function CheckInPanel({ campaignId, onCheckedIn, roleStyle }: { campaignId: string; onCheckedIn?: () => void; roleStyle?: string | null }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
@@ -78,7 +79,7 @@ export function CheckInPanel({ campaignId, onCheckedIn }: { campaignId: string; 
             {result.status === 'checked_in' || result.status === 'already' ? (
               <div className="flex gap-3"><CheckCircle2 className="h-5 w-5 shrink-0" />
                 <div><p className="font-semibold">{result.status === 'checked_in' ? 'Checked in' : 'Already checked in'}: {result.first_name} {result.last_name}</p>
-                  <p className="text-sm text-muted-foreground">{result.guest_role === 'student' ? 'Student' : result.organization_name || 'Company representative'}{result.status === 'already' && result.checked_in_at ? ` · since ${new Date(result.checked_in_at).toLocaleTimeString()}` : ''}</p></div></div>
+                  <p className="text-sm text-muted-foreground">{result.guest_role === 'company' && result.organization_name ? result.organization_name : roleText(result.guest_role === 'company' ? 'company' : 'student', roleStyle).label}{result.status === 'already' && result.checked_in_at ? ` · since ${new Date(result.checked_in_at).toLocaleTimeString()}` : ''}</p></div></div>
             ) : (
               <div className="flex gap-3"><AlertCircle className="h-5 w-5 shrink-0" /><p>{result.status === 'error' ? result.message : 'No pass with this code for this event.'}</p></div>
             )}

@@ -128,3 +128,17 @@ describe('portrait origin', () => {
     expect(isOwnPortraitUrl(`${base}/storage/v1/object/public/user-uploads/profile-images/u1/../u2/p.jpg`, 'u1', base)).toBe(false);
   });
 });
+
+import { roleText, guestSteps as gs2 } from './eventModel.ts';
+describe('guest role wording', () => {
+  test('individual/organization events never call guests students', () => {
+    expect(roleText('student', 'individual_organization').label).toBe('Guest');
+    expect(roleText('student', 'individual_organization').hint).toContain('alumni');
+    expect(roleText('company', 'individual_organization').label).toBe('Organization representative');
+  });
+  test('other events keep student/company wording', () => {
+    expect(roleText('student', null).choice).toBe("I'm a student");
+    expect(roleText('company', 'student_company').label).toBe('Company representative');
+  });
+  test('empty question sets still skip the questions step', () => expect(gs2('student', 0, false)).toEqual(['start', 'account']));
+});

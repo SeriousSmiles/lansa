@@ -7,11 +7,14 @@ export type AnswerValue = string | string[] | boolean;
 export type Answers = Record<string, AnswerValue>;
 export type VisualKey = 'willemstad' | 'desk' | 'community' | 'plain';
 export type Accent = 'orange' | 'blue' | 'navy';
+export type RoleStyle = 'student_company' | 'individual_organization';
+export type Sponsor = { name: string; logo_url?: string | null; url?: string | null };
 
 export type EventCampaign = {
   id: string; organization_id: string; slug: string; title: string; welcome: string | null;
   visual_key: VisualKey; accent: Accent; student_questions: EventQuestion[]; company_questions: EventQuestion[];
   is_published: boolean; venue?: string | null; event_date?: string | null; start_time?: string | null; time_note?: string | null; starts_at?: string | null; ends_at?: string | null; timezone?: string; cover_url?: string | null; brand_color?: string | null; registration_open?: boolean; listing_status: 'unlisted' | 'listed';
+  role_style?: RoleStyle; host_mark?: string | null; program?: string | null; sponsors?: Sponsor[];
 };
 
 export const QUESTION_TYPES: { value: QuestionType; label: string }[] = [
@@ -173,3 +176,24 @@ export function connectedAfterCheckIn(c: { created_at: string }, a: string | nul
   const t = Date.parse(c.created_at);
   return !!a && !!b && Date.parse(a) <= t && Date.parse(b) <= t && (!endsAt || t <= Date.parse(endsAt));
 }
+
+type RoleText = { choice: string; hint?: string; label: string; plural: string; headline: string; headlineEg: string };
+/**
+ * Guest-facing wording for the two stored roles ('student' | 'company'). Events invited beyond students
+ * (alumni, faculty) use individual/organization so nobody is labelled a student they are not.
+ */
+const ROLE_TEXT: Record<RoleStyle, Record<GuestRole, RoleText>> = {
+  student_company: {
+    student: { choice: "I'm a student", label: 'Student', plural: 'Students', headline: 'What you study or do (optional)', headlineEg: 'e.g. Business student, UoC' },
+    company: { choice: 'I represent a company', label: 'Company representative', plural: 'Company representatives', headline: 'Your role (optional)', headlineEg: 'e.g. HR Manager' },
+  },
+  individual_organization: {
+    student: { choice: 'Individual', hint: 'Student, alumni or faculty', label: 'Guest', plural: 'Individuals', headline: 'What you study or do (optional)', headlineEg: 'e.g. Tourism student, alumna or lecturer' },
+    company: { choice: 'Organization', hint: 'Representing a company or institution', label: 'Organization representative', plural: 'Organization representatives', headline: 'Your role (optional)', headlineEg: 'e.g. Front Office Manager' },
+  },
+};
+export const roleText = (role: GuestRole, style?: string | null): RoleText =>
+  ROLE_TEXT[style === 'individual_organization' ? 'individual_organization' : 'student_company'][role === 'company' ? 'company' : 'student'];
+export const orgStepText = (style?: string | null) => style === 'individual_organization'
+  ? { title: 'Which organization?', field: 'Organization name (optional)', hint: 'This only shows on your pass for the host. It does not create or link an organization account.' }
+  : { title: 'Which company?', field: 'Company or organization name (optional)', hint: 'This only shows on your pass for the host. It does not create or link a company account.' };

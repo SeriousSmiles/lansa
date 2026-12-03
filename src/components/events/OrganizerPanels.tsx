@@ -1,3 +1,4 @@
+import { roleText } from '@/lib/events/eventModel';
 import { useAuthUid } from '@/hooks/useAuthUid';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -39,7 +40,7 @@ const Stat = ({ label, value, hint }: { label: string; value: string; hint?: str
 );
 
 /** Host-only totals from event_report; nothing estimated. */
-export function EventReportPanel({ campaignId }: { campaignId: string }) {
+export function EventReportPanel({ campaignId, roleStyle }: { campaignId: string; roleStyle?: string | null }) {
   const uid = useAuthUid();
   const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['event-report', uid, campaignId], queryFn: () => fetchEventReport(campaignId), enabled: !!uid });
   if (isLoading) return <Loader2 className="h-6 w-6 animate-spin" />;
@@ -60,7 +61,7 @@ export function EventReportPanel({ campaignId }: { campaignId: string }) {
       </div>
       <div className="overflow-x-auto rounded-2xl border border-border">
         <table className="w-full text-sm"><thead className="bg-muted/50 text-left"><tr><th className="p-3">Joining as</th><th className="p-3">RSVPs</th><th className="p-3">Checked in</th><th className="p-3">Attendance</th></tr></thead>
-          <tbody>{([['Students', data.student_rsvps, data.student_checkins], ['Company representatives', data.company_rsvps, data.company_checkins]] as const).map(([l, r, c]) => {
+          <tbody>{([[roleText('student', roleStyle).plural, data.student_rsvps, data.student_checkins], [roleText('company', roleStyle).plural, data.company_rsvps, data.company_checkins]] as const).map(([l, r, c]) => {
             const p = attendanceRate(r, c);
             return <tr key={l} className="border-t border-border"><td className="p-3 font-medium">{l}</td><td className="p-3 tabular-nums">{r}</td><td className="p-3 tabular-nums">{c}</td><td className="p-3 tabular-nums">{p === null ? '-' : `${p}%`}</td></tr>;
           })}</tbody></table>

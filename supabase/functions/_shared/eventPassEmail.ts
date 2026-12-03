@@ -6,21 +6,32 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-export type PassEvent = { title?: string | null; slug: string; venue?: string | null; event_date?: string | null; start_time?: string | null; time_note?: string | null };
+export type PassEvent = { title?: string | null; slug: string; venue?: string | null; event_date?: string | null; start_time?: string | null; time_note?: string | null; starts_at?: string | null; ends_at?: string | null; timezone?: string | null };
 
+const hm = (iso: string, tz: string) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date(iso)).map((x) => [x.type, x.value])) as Record<string, string>;
+  return { ymd: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}` };
+};
+
+/** Local date (event_date, never the UTC date) and local start–end range in the event time zone. */
 export function schedule(ev: PassEvent) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ev.event_date || '');
+  const tz = ev.timezone || 'America/Curacao';
+  const ymd = ev.event_date || (ev.starts_at ? hm(ev.starts_at, tz).ymd : '');
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
   if (!m) return { date: null as string | null, time: null as string | null };
   const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
   const note = (ev.time_note || '').trim();
   const t = /^(\d{2}):(\d{2})/.exec(ev.start_time || '');
+  const start = t ? `${t[1]}:${t[2]}` : ev.starts_at ? hm(ev.starts_at, tz).hm : null;
+  const end = start && ev.ends_at ? hm(ev.ends_at, tz).hm : null;
   return { date: `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`,
-    time: t ? [note, `${t[1]}:${t[2]}`].filter(Boolean).join(' · ') : [note, 'time to be confirmed'].filter(Boolean).join(' · ') };
+    time: start ? [note, end ? `${start}–${end}` : start].filter(Boolean).join(' · ') : [note, 'time to be confirmed'].filter(Boolean).join(' · ') };
 }
 
 /** Builds the pass email. The QR has a 4-module quiet zone and is rendered locally. */
 export async function renderPassEmail(opts: { ev: PassEvent; firstName: string; passCode: string; test?: boolean }) {
-  const title = (opts.ev.title || '').trim() || 'Konektá';
+  const title = (opts.ev.title || '').trim() || 'your event';
   const passUrl = `${SITE}/e/${encodeURIComponent(opts.ev.slug)}/pass`;
   const png = await QRCode.toBuffer(opts.passCode, { type: 'png', width: 480, margin: 4, errorCorrectionLevel: 'M', color: { dark: '#191f71', light: '#ffffff' } });
   let bin = ''; const bytes = new Uint8Array(png); for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import QRCode from 'qrcode';
 import { CheckCircle2, ChevronRight, Loader2, Mail, RotateCw, ScanLine, Sparkles, Users } from 'lucide-react';
+import { roleText } from '@/lib/events/eventModel';
 import { EventDetails } from '@/components/events/EventDetails';
 import { EventShell } from '@/components/events/EventShell';
 import { EventUnavailable, useSession } from './EventCampaign';
@@ -35,7 +36,7 @@ export default function EventPass() {
   if (isLoading || session === undefined) return <EventShell title="" visual="plain" compact><div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div></EventShell>;
   if (!ev || !ev.is_published) return <EventUnavailable slug={slug} />;
 
-  const shell = (child: React.ReactNode) => <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} compact>{child}</EventShell>;
+  const shell = (child: React.ReactNode) => <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} mark={ev.host_mark} compact>{child}</EventShell>;
   if (!user) return shell(<PassSignIn slug={slug} />);
   if (regLoading) return shell(<div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div>);
   if (!reg) return shell(<div className="ev-card"><h2 className="ev-step-title">No pass yet</h2><p className="ev-lead">This account isn't registered for {ev.title} yet.</p><Link className="ev-next" to={`/e/${slug}`}>Register</Link></div>);
@@ -51,7 +52,7 @@ export default function EventPass() {
         <div className="ev-pass-top">
           <span className="ev-pass-tag">{reg.checked_in_at ? 'Checked in' : 'Admission pass'}</span>
           <strong className="ev-pass-name">{reg.first_name} {reg.last_name}</strong>
-          <span className="ev-pass-role">{reg.guest_role === 'student' ? 'Student' : reg.organization_name || 'Company representative'}</span>
+          <span className="ev-pass-role">{reg.guest_role === 'company' && reg.organization_name ? reg.organization_name : roleText(reg.guest_role, ev.role_style).label}</span>
         </div>
         <div className="ev-pass-qr">{qr ? <img src={qr} alt={`QR code for pass ${reg.pass_code}`} /> : <Loader2 className="h-6 w-6 animate-spin" />}</div>
         <p className="ev-pass-code" aria-label="Pass code">{reg.pass_code}</p>

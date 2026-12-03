@@ -22,3 +22,26 @@ export function EventHeadFacts({ ev }: { ev: EventCampaign }) {
   if (!parts.length) return null;
   return <p className="ev-head-facts">{parts.join(" · ")}</p>;
 }
+
+/** Program (host-written) and approved sponsors. Sponsors stay hidden until the host adds a confirmed mark. */
+export function EventProgram({ ev }: { ev: EventCampaign }) {
+  const program = (ev.program || '').trim();
+  const sponsors = (ev.sponsors || []).filter((s) => s?.name);
+  if (!program && !ev.host_mark && !sponsors.length) return null;
+  return (
+    <>
+      <section className="ev-card ev-program" aria-labelledby="ev-program-h">
+        <h2 id="ev-program-h" className="ev-section-title">Program</h2>
+        {program
+          ? <div className="ev-program-text">{program.split(/\n+/).map((l, i) => <p key={i}>{l}</p>)}</div>
+          : <p className="ev-hint">The full program is being finalised. It will appear here, and your pass stays valid.</p>}
+      </section>
+      {sponsors.length > 0 && (
+        <section className="ev-card ev-sponsors" aria-labelledby="ev-sponsors-h">
+          <h2 id="ev-sponsors-h" className="ev-section-title">With support from</h2>
+          <ul>{sponsors.map((s) => <li key={s.name}>{s.logo_url ? <img src={s.logo_url} alt={s.name} /> : <span>{s.name}</span>}</li>)}</ul>
+        </section>
+      )}
+    </>
+  );
+}
