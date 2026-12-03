@@ -50,6 +50,12 @@ export default function AuthCallback() {
             new URLSearchParams(window.location.search).get('next') ||
             sessionStorage.getItem('lansa.oauth.next');
           sessionStorage.removeItem('lansa.oauth.next');
+          // Event confirmations return straight to their own event (internal, validated slug only).
+          if (nextPath && /^\/e\/[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?(\/pass)?$/.test(nextPath)) {
+            navigate(nextPath, { replace: true });
+            setIsProcessing(false);
+            return;
+          }
           const destination = getPostAuthDestination({
             requestedPath: nextPath,
             userType,

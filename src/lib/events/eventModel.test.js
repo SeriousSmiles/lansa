@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { validateQuestions, validateAnswers, cleanAnswers, guestSteps, sanitizeDraft, normalizePassCode } from './eventModel.ts';
+import { validateQuestions, validateAnswers, cleanAnswers, guestSteps, sanitizeDraft, normalizePassCode, resolveEventReturn, draftUsableBy, isSafeSlug } from './eventModel.ts';
 
 const qs = [
   { id: 'q1', label: 'What do you study?', type: 'short_text', required: true },
@@ -29,9 +29,9 @@ describe('event questions', () => {
 
 describe('guest steps', () => {
   test('student skips organization; empty set skips questions; signed-in skips account', () => {
-    expect(guestSteps('student', 0, false)).toEqual(['name', 'role', 'account']);
-    expect(guestSteps('company', 2, false)).toEqual(['name', 'role', 'org', 'questions', 'account']);
-    expect(guestSteps('company', 0, true)).toEqual(['name', 'role', 'org']);
+    expect(guestSteps('student', 0, false)).toEqual(['start', 'account']);
+    expect(guestSteps('company', 2, false)).toEqual(['start', 'org', 'questions', 'account']);
+    expect(guestSteps('company', 0, true)).toEqual(['start', 'org']);
   });
   test('draft never carries a password and must match the event', () => {
     const d = sanitizeDraft({ slug: 'konekta', first: 'Ana', password: 'secret', role: 'admin' }, 'konekta');
@@ -41,5 +41,34 @@ describe('guest steps', () => {
   });
   test('pass codes normalise for manual entry', () => {
     expect(normalizePassCode(' ab3d-efgh 2345 ')).toBe('AB3DEFGH2345');
+  });
+});
+
+describe('event return resolver', () => {
+  const intent = { slug: 'konekta', draft: 'x' };
+  test('resumes a confirmed user with their own intent from the root or generic callback', () => {
+    expect(resolveEventReturn({ pathname: '/', confirmed: true, intent })).toBe('/e/konekta');
+    expect(resolveEventReturn({ pathname: '/auth/callback', confirmed: true, intent })).toBe('/e/konekta');
+    expect(resolveEventReturn({ pathname: '/onboarding', confirmed: true, intent })).toBe('/e/konekta');
+  });
+  test('leaves everyone else on standard routing', () => {
+    expect(resolveEventReturn({ pathname: '/', confirmed: true, intent: null })).toBeNull();
+    expect(resolveEventReturn({ pathname: '/', confirmed: false, intent })).toBeNull();
+    expect(resolveEventReturn({ pathname: '/jobs', confirmed: true, intent })).toBeNull();
+  });
+  test('only accepts safe internal slugs', () => {
+    for (const slug of ['//evil.com', 'https://x', '../admin', 'KONEKTA', 'a/b', '', '-x']) {
+      expect(resolveEventReturn({ pathname: '/', confirmed: true, intent: { slug } })).toBeNull();
+    }
+    expect(isSafeSlug('konekta-2027')).toBe(true);
+  });
+});
+
+describe('shared-device draft ownership', () => {
+  test('never hands one guest draft to a different account', () => {
+    expect(draftUsableBy({ owner: 'a@x.com' }, 'b@x.com')).toBe(false);
+    expect(draftUsableBy({ owner: 'a@x.com' }, 'A@x.com')).toBe(true);
+    expect(draftUsableBy({}, 'b@x.com')).toBe(false);
+    expect(draftUsableBy({}, null)).toBe(true);
   });
 });

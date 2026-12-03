@@ -1142,6 +1142,7 @@ export type Database = {
           email_attempts: number
           email_claimed_at: string | null
           email_last_error: string | null
+          email_next_attempt_at: string | null
           email_sent_at: string | null
           email_status: string
           first_name: string
@@ -1163,6 +1164,7 @@ export type Database = {
           email_attempts?: number
           email_claimed_at?: string | null
           email_last_error?: string | null
+          email_next_attempt_at?: string | null
           email_sent_at?: string | null
           email_status?: string
           first_name: string
@@ -1183,6 +1185,7 @@ export type Database = {
           email_attempts?: number
           email_claimed_at?: string | null
           email_last_error?: string | null
+          email_next_attempt_at?: string | null
           email_sent_at?: string | null
           email_status?: string
           first_name?: string
@@ -1197,6 +1200,42 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "event_registrations_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "event_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_rsvp_drafts: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          payload: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          payload: NonNullable<Json>
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_rsvp_drafts_campaign_id_fkey"
             columns: ["campaign_id"]
             isOneToOne: false
             referencedRelation: "event_campaigns"
@@ -3631,6 +3670,7 @@ export type Database = {
         Args: { _organization_id: string; _roles?: string[]; _user_id: string }
         Returns: boolean
       }
+      claim_event_rsvp_draft: { Args: { p_draft: string }; Returns: Json }
       create_organization_with_owner: {
         Args: {
           p_description?: string
@@ -3643,11 +3683,21 @@ export type Database = {
         }
         Returns: Json
       }
+      discard_event_rsvp_draft: {
+        Args: { p_draft: string }
+        Returns: undefined
+      }
       event_check_in: {
         Args: { p_campaign_id: string; p_code: string }
         Returns: Json
       }
+      event_pass_retry_schedule: { Args: { p_on: boolean }; Returns: undefined }
+      event_pass_wake: { Args: Record<PropertyKey, never>; Returns: undefined }
       event_report: { Args: { p_campaign_id: string }; Returns: Json }
+      event_requeue_pass_email: {
+        Args: { p_registration: string }
+        Returns: Json
+      }
       event_validate_questions: { Args: { q: Json }; Returns: undefined }
       generate_cert_verification_code: {
         Args: Record<PropertyKey, never>
@@ -3760,6 +3810,10 @@ export type Database = {
       save_event_connection: {
         Args: { p_method: string; p_token: string }
         Returns: Json
+      }
+      save_event_rsvp_draft: {
+        Args: { p_email: string; p_payload: Json; p_slug: string }
+        Returns: string
       }
       start_certification_exam: {
         Args: { p_sector: Database["public"]["Enums"]["exam_sector"] }

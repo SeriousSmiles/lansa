@@ -17,11 +17,11 @@ export async function fetchHostName(slug: string): Promise<string | null> {
   return (data as string) ?? null;
 }
 
-export type MyRegistration = { id: string; pass_code: string; first_name: string; last_name: string; guest_role: GuestRole; organization_name: string | null; checked_in_at: string | null; email_status: string; email_last_error: string | null };
+export type MyRegistration = { id: string; pass_code: string; first_name: string; last_name: string; guest_role: GuestRole; organization_name: string | null; checked_in_at: string | null; email_status: string; email_last_error: string | null; email_claimed_at?: string | null; email_next_attempt_at?: string | null };
 
 export async function fetchMyRegistration(campaignId: string, userId: string): Promise<MyRegistration | null> {
   const { data, error } = await supabase.from('event_registrations')
-    .select('id, pass_code, first_name, last_name, guest_role, organization_name, checked_in_at, email_status, email_last_error')
+    .select('id, pass_code, first_name, last_name, guest_role, organization_name, checked_in_at, email_status, email_last_error, email_claimed_at, email_next_attempt_at')
     .eq('campaign_id', campaignId).eq('user_id', userId).maybeSingle();
   if (error) throw error;
   return data as MyRegistration | null;
@@ -77,9 +77,26 @@ export async function updateEvent(id: string, patch: Partial<EventCampaign>) {
   if (error) throw new Error(error.message);
 }
 
+/** Short private server-side draft for cross-device resume; only the confirmed same-email account can claim it. */
+export async function saveRsvpDraft(slug: string, email: string, d: { first: string; last: string; role: GuestRole | null; org: string; answers: Answers }) {
+  const { data, error } = await supabase.rpc('save_event_rsvp_draft' as any, { p_slug: slug, p_email: email, p_payload: d });
+  if (error) throw new Error(error.message);
+  return data as unknown as string;
+}
+export async function claimRsvpDraft(id: string) {
+  const { data, error } = await supabase.rpc('claim_event_rsvp_draft' as any, { p_draft: id });
+  if (error) return null;
+  return (data as any) ?? null;
+}
+export async function discardRsvpDraft(id: string) { await supabase.rpc('discard_event_rsvp_draft' as any, { p_draft: id }); }
+export async function requeuePassEmail(registrationId: string) {
+  const { error } = await supabase.rpc('event_requeue_pass_email' as any, { p_registration: registrationId });
+  if (error) throw new Error(error.message);
+}
+
 export async function fetchRegistrations(campaignId: string) {
   const { data, error } = await supabase.from('event_registrations')
-    .select('id, first_name, last_name, guest_role, organization_name, answers, checked_in_at, email_status, created_at')
+    .select('id, first_name, last_name, guest_role, organization_name, answers, checked_in_at, email_status, email_attempts, email_next_attempt_at, created_at')
     .eq('campaign_id', campaignId).order('created_at', { ascending: false });
   if (error) throw error;
   return data || [];

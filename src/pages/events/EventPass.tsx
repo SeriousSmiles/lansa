@@ -7,6 +7,8 @@ import { EventDetails } from '@/components/events/EventDetails';
 import { EventShell } from '@/components/events/EventShell';
 import { EventUnavailable, useSession } from './EventCampaign';
 import { fetchCampaignBySlug, fetchHostName, fetchMyCard, fetchMyRegistration, sendPassEmail } from '@/lib/events/eventService';
+import { PasswordInput } from '@/components/ui/password-input';
+import { supabase } from '@/integrations/supabase/client';
 
 /** Isolated event hub: admission pass, then the connection card, scanner and connections. Never redirects to the dashboard. */
 export default function EventPass() {
@@ -27,18 +29,20 @@ export default function EventPass() {
   useEffect(() => {
     if (!reg) return;
     // Generated in the browser; the code never goes to a third-party QR service.
-    QRCode.toDataURL(reg.pass_code, { width: 480, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#191f71', light: '#ffffff' } }).then(setQr);
+    QRCode.toDataURL(reg.pass_code, { width: 480, margin: 4, errorCorrectionLevel: 'M', color: { dark: '#191f71', light: '#ffffff' } }).then(setQr);
   }, [reg?.pass_code]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isLoading || session === undefined) return <EventShell title="" visual="plain" compact><div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div></EventShell>;
   if (!ev || !ev.is_published) return <EventUnavailable slug={slug} />;
 
   const shell = (child: React.ReactNode) => <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} compact>{child}</EventShell>;
-  if (!user) return shell(<div className="ev-card"><h2 className="ev-step-title">Open your pass</h2><p className="ev-lead">Sign in with the email you registered with to see your pass.</p><Link className="ev-next" to={`/e/${slug}`}>Continue</Link></div>);
+  if (!user) return shell(<PassSignIn slug={slug} />);
   if (regLoading) return shell(<div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div>);
   if (!reg) return shell(<div className="ev-card"><h2 className="ev-step-title">No pass yet</h2><p className="ev-lead">This account isn't registered for {ev.title} yet.</p><Link className="ev-next" to={`/e/${slug}`}>Register</Link></div>);
 
   const retry = async () => { setRetrying(true); await sendPassEmail(reg.id); setRetrying(false); qc.invalidateQueries({ queryKey: regKey }); };
+  const stale = reg.email_status === 'sending' && reg.email_claimed_at && Date.now() - new Date(reg.email_claimed_at).getTime() > 120_000;
+  const finalFail = reg.email_status === 'failed' && !reg.email_next_attempt_at;
   const status = reg.email_status;
 
   return shell(
@@ -56,8 +60,9 @@ export default function EventPass() {
       <div className="ev-mail" role="status">
         <Mail className="h-4 w-4 shrink-0" />
         {status === 'sent' && <span>We emailed this pass to {user.email}.</span>}
-        {(status === 'pending' || status === 'sending') && <span>Sending your pass to {user.email}…</span>}
-        {status === 'failed' && <><span>We couldn't email your pass yet. It is safe here.</span><button type="button" className="ev-link" onClick={retry} disabled={retrying}>{retrying ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCw className="h-4 w-4" />} Try again</button></>}
+        {(status === 'pending' || (status === 'sending' && !stale)) && <span>Sending your pass to {user.email}…</span>}
+        {stale && <><span>Your pass email is taking longer than usual.</span><button type="button" className="ev-link" onClick={retry} disabled={retrying}>{retrying ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCw className="h-4 w-4" />} Send it now</button></>}
+        {status === 'failed' && <><span>{finalFail ? "We couldn't deliver the email after several tries. Your pass here works at the door, or try again." : "We couldn't email your pass yet. We'll keep trying automatically, and it is safe here."}</span><button type="button" className="ev-link" onClick={retry} disabled={retrying}>{retrying ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCw className="h-4 w-4" />} Try again</button></>}
       </div>
       <Link to={`/e/${slug}/card`} className="ev-cta">
         <span className="ev-cta-icon"><Sparkles className="h-5 w-5" /></span>
@@ -72,10 +77,37 @@ export default function EventPass() {
       <article className="ev-card ev-event-card">
         <p className="ev-host-dark">{host ? `Hosted by ${host}` : 'Event'}</p>
         <h2 className="ev-step-title">{ev.title}</h2>
-        {ev.welcome && <p className="ev-lead">{ev.welcome}</p>}
         <EventDetails ev={ev} />
         <p className="ev-hint">Show the admission QR above at the door. Your contact card is separate and cannot be used to enter.</p>
       </article>
     </>
+  );
+}
+
+/** Returning pass-holder: sign in inline and come straight back to this pass (no re-entering the RSVP). */
+function PassSignIn({ slug }: { slug: string }) {
+  const [email, setEmail] = useState('');
+  const [pw, setPw] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr(null);
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setErr('Enter the email you registered with.');
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: pw });
+    setBusy(false); setPw('');
+    if (error) setErr(/confirm/i.test(error.message) ? 'Please confirm your email first. Check your inbox for the link.' : 'That email and password do not match.');
+  };
+  return (
+    <form className="ev-card" onSubmit={submit} noValidate>
+      <h2 className="ev-step-title">Open your pass</h2>
+      <p className="ev-lead">Sign in with the email you registered with. You will come right back here.</p>
+      <label className="ev-field"><span>Email</span><input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+      <label className="ev-field"><span>Password</span><PasswordInput className="ev-pw" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} /></label>
+      <Link className="ev-link" to="/forgot-password">Forgot your password?</Link>
+      {err && <p className="ev-error" role="alert">{err}</p>}
+      <div className="ev-actions"><button type="submit" className="ev-next" disabled={busy}>{busy ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Open my pass'}</button></div>
+      <p className="ev-hint">Not registered yet? <Link className="ev-link" to={`/e/${slug}`}>RSVP here</Link></p>
+    </form>
   );
 }

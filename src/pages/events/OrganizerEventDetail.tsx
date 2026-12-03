@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { QuestionSetEditor } from '@/components/events/QuestionSetEditor';
 import { CheckInPanel } from '@/components/events/CheckInPanel';
-import { fetchOrganizerEvent, fetchRegistrations, updateEvent } from '@/lib/events/eventService';
+import { fetchOrganizerEvent, fetchRegistrations, requeuePassEmail, updateEvent } from '@/lib/events/eventService';
 import { validateQuestions, type EventCampaign, type EventQuestion } from '@/lib/events/eventModel';
 import { EVENT_VISUALS } from '@/lib/events/eventVisuals';
 
@@ -132,7 +132,7 @@ export default function OrganizerEventDetail() {
                     <td className="p-3 font-medium">{r.first_name} {r.last_name}</td>
                     <td className="p-3">{r.guest_role === 'student' ? 'Student' : `Company${r.organization_name ? `: ${r.organization_name}` : ''}`}</td>
                     <td className="p-3">{qs.filter((q) => (r.answers as any)?.[q.id] !== undefined).map((q) => { const v = (r.answers as any)[q.id]; return <div key={q.id}><span className="text-muted-foreground">{q.label}:</span> {Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v)}</div>; })}</td>
-                    <td className="p-3 capitalize">{r.email_status}</td>
+                    <td className="p-3"><PassEmailCell r={r as any} onDone={() => qc.invalidateQueries({ queryKey: ['organizer-event-regs', id] })} /></td>
                     <td className="p-3">{r.checked_in_at ? new Date(r.checked_in_at).toLocaleTimeString() : '-'}</td>
                   </tr>);
                 })}</tbody></table>
@@ -145,5 +145,23 @@ export default function OrganizerEventDetail() {
         {tab === 'checkin' && <CheckInPanel campaignId={id} onCheckedIn={() => qc.invalidateQueries({ queryKey: ['organizer-event-regs', id] })} />}
       </div>
     </DashboardLayout>
+  );
+}
+
+/** Delivery status with a re-send for failures; it still only goes to the guest's own confirmed email. */
+function PassEmailCell({ r, onDone }: { r: { id: string; email_status: string; email_attempts?: number; email_next_attempt_at?: string | null }; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const label = r.email_status === 'sent' ? 'Sent' : r.email_status === 'failed' ? (r.email_next_attempt_at ? `Retrying (try ${r.email_attempts || 1} failed)` : 'Not delivered') : 'Sending';
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span className={r.email_status === 'failed' ? 'font-medium text-destructive' : ''}>{label}</span>
+      {r.email_status === 'failed' && (
+        <button type="button" className="text-xs font-semibold text-primary underline disabled:opacity-50" disabled={busy}
+          onClick={async () => { setBusy(true); try { await requeuePassEmail(r.id); toast.success('Pass email queued again'); } catch (e: any) { toast.error(e.message || 'Could not queue the email'); } setBusy(false); onDone(); }}>
+          {busy ? 'Queuing…' : 'Send again'}
+        </button>
+      )}
+      {r.email_status === 'failed' && !r.email_next_attempt_at && <span className="text-xs text-muted-foreground">Or check them in by name and pass code at the door.</span>}
+    </div>
   );
 }

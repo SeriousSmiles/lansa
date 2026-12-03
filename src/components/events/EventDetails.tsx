@@ -14,3 +14,11 @@ export function EventDetails({ ev }: { ev: EventCampaign }) {
     </ul>
   );
 }
+
+/** One compact line of structured details for the photo header (light on dark). */
+export function EventHeadFacts({ ev }: { ev: EventCampaign }) {
+  const { date, time } = eventSchedule(ev);
+  const parts = [date, time, ev.venue].filter(Boolean) as string[];
+  if (!parts.length) return null;
+  return <p className="ev-head-facts">{parts.join(" · ")}</p>;
+}

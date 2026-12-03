@@ -76,7 +76,7 @@ export function newQuestionId(existing: EventQuestion[]) {
 }
 
 /** Guest draft: everything except credentials. Never holds a password. */
-export type EventDraft = { slug: string; first: string; last: string; role: GuestRole | null; org: string; answers: Answers; step: string; ready?: boolean };
+export type EventDraft = { slug: string; first: string; last: string; role: GuestRole | null; org: string; answers: Answers; step: string; ready?: boolean; owner?: string };
 export const draftKey = (slug: string) => `lansa.event.${slug}`;
 export function sanitizeDraft(d: any, slug: string): EventDraft | null {
   if (!d || typeof d !== 'object' || d.slug !== slug) return null;
@@ -84,13 +84,14 @@ export function sanitizeDraft(d: any, slug: string): EventDraft | null {
     slug, first: String(d.first || '').slice(0, 60), last: String(d.last || '').slice(0, 60),
     role: d.role === 'student' || d.role === 'company' ? d.role : null,
     org: String(d.org || '').slice(0, 120), answers: d.answers && typeof d.answers === 'object' ? d.answers : {},
-    step: typeof d.step === 'string' ? d.step : 'name', ready: !!d.ready,
+    step: typeof d.step === 'string' ? d.step : 'start', ready: !!d.ready,
+    owner: typeof d.owner === 'string' ? d.owner.slice(0, 254).toLowerCase() : undefined,
   };
 }
 
 /** Steps a guest walks through; the questions step is skipped when the set is empty. */
 export function guestSteps(role: GuestRole | null, questionCount: number, signedIn: boolean): string[] {
-  const s = ['name', 'role'];
+  const s = ['start'];
   if (role === 'company') s.push('org');
   if (questionCount > 0) s.push('questions');
   if (!signedIn) s.push('account');
@@ -98,3 +99,28 @@ export function guestSteps(role: GuestRole | null, questionCount: number, signed
 }
 
 export const normalizePassCode = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
+export const isSafeSlug = (v: unknown): v is string => typeof v === 'string' && SLUG_RE.test(v);
+
+/** Auth-entry paths where a pending event intent should take over from generic onboarding. */
+const RESUME_PATHS = new Set(['/', '/auth', '/auth/callback', '/login', '/signup', '/onboarding', '/dashboard', '/employer-dashboard']);
+
+/**
+ * Internal-only return path for a confirmed user with a pending event intent (from their own auth metadata).
+ * Returns null for everyone else so standard routing is untouched.
+ */
+export function resolveEventReturn(o: { pathname: string; confirmed: boolean; intent: unknown }): string | null {
+  if (!o.confirmed || !o.intent || typeof o.intent !== 'object') return null;
+  const slug = (o.intent as any).slug;
+  if (!isSafeSlug(slug)) return null;
+  if (!RESUME_PATHS.has(o.pathname.replace(/\/+$/, '') || '/')) return null;
+  return `/e/${slug}`;
+}
+
+/** A locally saved draft belongs to whoever typed it; never hand it to a different signed-in account. */
+export function draftUsableBy(d: { owner?: string } | null, email: string | null | undefined): boolean {
+  if (!d) return false;
+  if (!d.owner) return !email; // anonymous draft: only usable while signed out
+  return !!email && d.owner === email.toLowerCase();
+}

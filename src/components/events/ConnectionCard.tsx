@@ -35,7 +35,7 @@ export function ConnectionCard({ face, flippable = true }: { face: CardFace; fli
   const vcText = vc ? buildVCard(vc) : '';
   useEffect(() => {
     if (!vcText) { setQr(null); return; }
-    QRCode.toDataURL(vcText, { width: 520, margin: 1, errorCorrectionLevel: 'L', color: { dark: '#191f71', light: '#ffffff' } }).then(setQr);
+    QRCode.toDataURL(vcText, { width: 520, margin: 4, errorCorrectionLevel: 'L', color: { dark: '#191f71', light: '#ffffff' } }).then(setQr);
   }, [vcText]);
   const sub = face.headline || (face.role === 'student' ? 'Student' : face.org || 'Company representative');
 

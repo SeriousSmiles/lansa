@@ -13,8 +13,8 @@ export function EventSharePanel({ slug, title }: { slug: string; title: string }
   const [png, setPng] = useState<string | null>(null);
   const [svg, setSvg] = useState<string | null>(null);
   useEffect(() => {
-    QRCode.toDataURL(url, { width: 1200, margin: 2, errorCorrectionLevel: 'Q', color: { dark: '#191f71', light: '#ffffff' } }).then(setPng);
-    QRCode.toString(url, { type: 'svg', margin: 2, errorCorrectionLevel: 'Q', color: { dark: '#191f71', light: '#ffffff' } }).then(setSvg);
+    QRCode.toDataURL(url, { width: 1200, margin: 4, errorCorrectionLevel: 'Q', color: { dark: '#191f71', light: '#ffffff' } }).then(setPng);
+    QRCode.toString(url, { type: 'svg', margin: 4, errorCorrectionLevel: 'Q', color: { dark: '#191f71', light: '#ffffff' } }).then(setSvg);
   }, [url]);
   const dl = (href: string, name: string) => { const a = document.createElement('a'); a.href = href; a.download = name; a.click(); };
   return (
