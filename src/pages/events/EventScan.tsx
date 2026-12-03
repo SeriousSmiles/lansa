@@ -29,7 +29,7 @@ export default function EventScan() {
   };
 
   return (
-    <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} compact>
+    <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} compact>
       <Link to={`/e/${slug}/pass`} className="ev-backlink"><ArrowLeft className="h-4 w-4" /> My event</Link>
       {!session?.user ? <div className="ev-card"><p className="ev-lead">Sign in to save connections.</p><Link className="ev-next" to={`/e/${slug}`}>Continue</Link></div>
         : token ? <SaveContact token={token} method="scan" onDone={() => setToken(null)} />

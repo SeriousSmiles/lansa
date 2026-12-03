@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Camera, Loader2, ScanLine, Trash2 } from 'lucide-react';
+import { ArrowLeft, Camera, CheckCircle2, Loader2, ScanLine, Ticket, Trash2 } from 'lucide-react';
 import { EventShell } from '@/components/events/EventShell';
 import { ConnectionCard } from '@/components/events/ConnectionCard';
 import { EventUnavailable, useSession } from './EventCampaign';
+import { isOwnPortraitUrl } from '@/lib/events/contactCard';
 import { fetchCampaignBySlug, fetchHostName, fetchMyCard, fetchMyRegistration, saveMyCard } from '@/lib/events/eventService';
 import { CURACAO_PREFIX, formatPhone, normalizePhone } from '@/lib/events/contactCard';
 import { useProfileImage } from '@/hooks/profile/useProfileImage';
@@ -13,13 +14,15 @@ import { validateProfilePhoto } from '@/components/onboarding/carousel/onboardin
 /** Attendee's own event-scoped connection card: edit, preview with flip, save and share. */
 export default function EventCard() {
   const { slug = '' } = useParams();
+  const [sp] = useSearchParams();
+  const welcome = sp.get('welcome') === '1';
   const session = useSession();
   const user = session?.user;
   const qc = useQueryClient();
   const { data: ev, isLoading } = useQuery({ queryKey: ['event', slug], queryFn: () => fetchCampaignBySlug(slug) });
   const { data: host } = useQuery({ queryKey: ['event-host', slug], queryFn: () => fetchHostName(slug), enabled: !!ev?.is_published });
   const { data: reg, isLoading: regLoading } = useQuery({ queryKey: ['event-reg', ev?.id, user?.id], queryFn: () => fetchMyRegistration(ev!.id, user!.id), enabled: !!ev && !!user });
-  const { data: card, isLoading: cardLoading } = useQuery({ queryKey: ['event-card', reg?.id], queryFn: () => fetchMyCard(reg!.id), enabled: !!reg });
+  const { data: card, isLoading: cardLoading } = useQuery({ queryKey: ['event-card', user?.id, reg?.id], queryFn: () => fetchMyCard(reg!.id), enabled: !!reg });
 
   const [f, setF] = useState({ headline: '', phone: CURACAO_PREFIX + ' ', photo: '' as string, share_phone: true, share_email: true, share_org: true, share_photo: true });
   const [loaded, setLoaded] = useState(false);
@@ -34,13 +37,13 @@ export default function EventCard() {
 
   useEffect(() => {
     if (loaded || cardLoading || !reg) return;
-    if (card) setF({ headline: card.headline || '', phone: card.phone ? formatPhone(card.phone) : CURACAO_PREFIX + ' ', photo: card.photo_url || '', share_phone: card.share_phone, share_email: card.share_email, share_org: card.share_org, share_photo: card.share_photo });
+    if (card) setF({ headline: card.headline || '', phone: card.phone ? formatPhone(card.phone) : CURACAO_PREFIX + ' ', photo: card.photo_url && isOwnPortraitUrl(card.photo_url, user?.id) ? card.photo_url : '', share_phone: card.share_phone, share_email: card.share_email, share_org: card.share_org, share_photo: card.share_photo });
     setLoaded(true);
   }, [card, cardLoading, reg, loaded]);
 
   if (isLoading || session === undefined) return <EventShell title="" visual="plain" compact><div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div></EventShell>;
   if (!ev || !ev.is_published) return <EventUnavailable slug={slug} />;
-  const shell = (c: React.ReactNode) => <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} compact>{c}</EventShell>;
+  const shell = (c: React.ReactNode) => <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} compact>{c}</EventShell>;
   if (!user) return shell(<div className="ev-card"><h2 className="ev-step-title">Sign in first</h2><p className="ev-lead">Sign in with the email you registered with.</p><Link className="ev-next" to={`/e/${slug}`}>Continue</Link></div>);
   if (regLoading || (reg && !loaded)) return shell(<div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div>);
   if (!reg) return shell(<div className="ev-card"><h2 className="ev-step-title">RSVP first</h2><p className="ev-lead">Your connection card is made from your event registration.</p><Link className="ev-next" to={`/e/${slug}`}>RSVP</Link></div>);
@@ -51,7 +54,7 @@ export default function EventCard() {
     if (!file || photoBusy) return;
     const invalid = validateProfilePhoto(file); if (invalid) { setPhotoErr(invalid); return; }
     setPhotoBusy(true); setPhotoErr(null);
-    try { const url = await uploadProfileImage(file); if (url) set({ photo: url }); }
+    try { const url = await uploadProfileImage(file); if (url && isOwnPortraitUrl(url, user?.id)) set({ photo: url }); else if (url) setPhotoErr('That photo could not be used. Try another one.'); }
     catch { setPhotoErr('The photo did not upload. Try again, or keep your initials.'); }
     finally { setPhotoBusy(false); if (photoInput.current) photoInput.current.value = ''; }
   };
@@ -61,14 +64,14 @@ export default function EventCard() {
     setSaving(true);
     try {
       await saveMyCard(ev.id, { headline: f.headline.trim(), phone: phone.e164, photo_url: f.photo || null, share_phone: f.share_phone, share_email: f.share_email, share_org: f.share_org, share_photo: f.share_photo, is_shared: true });
-      await qc.invalidateQueries({ queryKey: ['event-card', reg.id] });
+      await qc.invalidateQueries({ queryKey: ['event-card', user?.id, reg.id] });
       setSaved('Card saved. Flip it to show your contact QR.');
     } catch (e: any) { setErr(e.message || 'Could not save your card.'); }
     finally { setSaving(false); }
   };
   const stopSharing = async () => {
     setSaving(true);
-    try { await saveMyCard(ev.id, { headline: f.headline.trim(), phone: phone.e164, photo_url: f.photo || null, share_phone: f.share_phone, share_email: f.share_email, share_org: f.share_org, share_photo: f.share_photo, is_shared: false }); await qc.invalidateQueries({ queryKey: ['event-card', reg.id] }); setSaved('Your card is private. Nobody new can save it.'); }
+    try { await saveMyCard(ev.id, { headline: f.headline.trim(), phone: phone.e164, photo_url: f.photo || null, share_phone: f.share_phone, share_email: f.share_email, share_org: f.share_org, share_photo: f.share_photo, is_shared: false }); await qc.invalidateQueries({ queryKey: ['event-card', user?.id, reg.id] }); setSaved('Your card is private. Nobody new can save it.'); }
     catch (e: any) { setErr(e.message); } finally { setSaving(false); }
   };
 
@@ -80,7 +83,17 @@ export default function EventCard() {
   };
 
   return shell(<>
-    <Link to={`/e/${slug}/pass`} className="ev-backlink"><ArrowLeft className="h-4 w-4" /> My event</Link>
+    {welcome ? (
+      <section className="ev-card ev-welcome-card" aria-labelledby="ev-welcome-h">
+        <p className="ev-ok"><CheckCircle2 className="h-4 w-4" /> RSVP confirmed</p>
+        <h2 id="ev-welcome-h" className="ev-step-title">You're on the list</h2>
+        <p className="ev-lead">Your admission pass is ready and on its way to your email. Next, make a card so people you meet can save your contact. You can skip this.</p>
+        <div className="ev-actions">
+          <Link to={`/e/${slug}/pass`} className="ev-next"><Ticket className="h-5 w-5" /> View my admission pass</Link>
+        </div>
+        <Link to={`/e/${slug}/pass`} className="ev-link">Do this later</Link>
+      </section>
+    ) : <Link to={`/e/${slug}/pass`} className="ev-backlink"><ArrowLeft className="h-4 w-4" /> My event</Link>}
     <ConnectionCard face={face} />
     {live && <Link to={`/e/${slug}/scan`} className="ev-next"><ScanLine className="h-5 w-5" /> Scan someone's card</Link>}
     <form className="ev-card" noValidate onSubmit={(e) => { e.preventDefault(); save(); }}>

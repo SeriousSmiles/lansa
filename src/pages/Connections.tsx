@@ -7,6 +7,7 @@ import { downloadVCard } from '@/components/events/ConnectionCard';
 import { fetchConnections, fetchMyEvents } from '@/lib/events/eventService';
 import { formatPhone } from '@/lib/events/contactCard';
 import { useUnifiedAuth } from '@/contexts/UnifiedAuthProvider';
+import { useAuthUid } from '@/hooks/useAuthUid';
 
 const ROLES = [['all', 'Everyone'], ['student', 'Students'], ['company', 'Company reps']] as const;
 
@@ -17,8 +18,9 @@ export default function Connections() {
   const role = (ROLES.some(([k]) => k === sp.get('role')) ? sp.get('role') : 'all') as string;
   const event = sp.get('event') || '';
   const { userType, hasCompletedOnboarding } = useUnifiedAuth();
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['connections'], queryFn: fetchConnections });
-  const { data: mine } = useQuery({ queryKey: ['my-events'], queryFn: fetchMyEvents });
+  const uid = useAuthUid();
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['connections', uid], queryFn: fetchConnections, enabled: !!uid });
+  const { data: mine } = useQuery({ queryKey: ['my-events', uid], queryFn: fetchMyEvents, enabled: !!uid });
   const setParam = (k: string, v: string) => setSp((p) => { if (v && v !== 'all') p.set(k, v); else p.delete(k); return p; }, { replace: true });
 
   const events = useMemo(() => {

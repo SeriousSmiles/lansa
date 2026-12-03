@@ -936,6 +936,7 @@ export type Database = {
       event_campaigns: {
         Row: {
           accent: string
+          brand_color: string | null
           company_questions: NonNullable<Json>
           cover_url: string | null
           created_at: string
@@ -962,6 +963,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           accent?: string
+          brand_color?: string | null
           company_questions?: NonNullable<Json>
           cover_url?: string | null
           created_at?: string
@@ -987,6 +989,7 @@ export type Database = {
         }
         Update: {
           accent?: string
+          brand_color?: string | null
           company_questions?: NonNullable<Json>
           cover_url?: string | null
           created_at?: string
@@ -3691,8 +3694,14 @@ export type Database = {
         Args: { p_campaign_id: string; p_code: string }
         Returns: Json
       }
+      event_connection_metrics: {
+        Args: { p_campaign_id: string }
+        Returns: Json
+      }
+      event_core_question_label: { Args: { p_label: string }; Returns: boolean }
       event_pass_retry_schedule: { Args: { p_on: boolean }; Returns: undefined }
       event_pass_wake: { Args: Record<PropertyKey, never>; Returns: undefined }
+      event_reject_core_questions: { Args: { q: Json }; Returns: undefined }
       event_report: { Args: { p_campaign_id: string }; Returns: Json }
       event_requeue_pass_email: {
         Args: { p_registration: string }

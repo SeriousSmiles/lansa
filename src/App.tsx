@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ScrollToTop } from "@/components/common/ScrollToTop";
 import { EventIntentResolver } from "@/components/events/EventIntentResolver";
+import { PrivateQueryReset } from "@/components/events/PrivateQueryReset";
 import { AppShell } from "@/components/mobile/app/AppShell";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
@@ -104,6 +105,7 @@ const App: React.FC = () => {
             <BrowserRouter>
             <ScrollToTop />
             <EventIntentResolver />
+            <PrivateQueryReset />
             <AppShell>
               <Routes>
                 {/* Public routes */}

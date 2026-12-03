@@ -1,3 +1,4 @@
+import { useAuthUid } from '@/hooks/useAuthUid';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, ChevronRight, Loader2, MapPin } from 'lucide-react';
@@ -9,7 +10,8 @@ import { visualSrc } from '@/lib/events/eventVisuals';
 /** Published and listed events that have not ended. Unlisted events stay link-only. */
 export default function EventsDiscover() {
   const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['listed-events'], queryFn: fetchListedEvents });
-  const { data: mine } = useQuery({ queryKey: ['my-events'], queryFn: fetchMyEvents });
+  const uid = useAuthUid();
+  const { data: mine } = useQuery({ queryKey: ['my-events', uid], queryFn: fetchMyEvents, enabled: !!uid });
   const registered = new Set((mine || []).map((r: any) => r.campaign_id));
   return (
     <LightPage title="Events" eyebrow="Meet people" back={{ to: '/dashboard', label: 'Home' }} actions={<Link to="/connections" className="cx-btn cx-btn-soft">Connections</Link>}>

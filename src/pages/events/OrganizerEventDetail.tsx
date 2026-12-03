@@ -1,3 +1,4 @@
+import { useAuthUid } from '@/hooks/useAuthUid';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,7 +16,7 @@ import { Switch } from '@/components/ui/switch';
 import { QuestionSetEditor } from '@/components/events/QuestionSetEditor';
 import { CheckInPanel } from '@/components/events/CheckInPanel';
 import { fetchOrganizerEvent, fetchRegistrations, requeuePassEmail, updateEvent } from '@/lib/events/eventService';
-import { validateQuestions, type EventCampaign, type EventQuestion } from '@/lib/events/eventModel';
+import { brandTokens, validateQuestions, type EventCampaign, type EventQuestion } from '@/lib/events/eventModel';
 import { EVENT_VISUALS } from '@/lib/events/eventVisuals';
 
 const TABS = [['details', 'Details'], ['questions', 'Questions'], ['share', 'QR & link'], ['guests', 'Guests'], ['checkin', 'Arrivals'], ['report', 'Report']] as const;
@@ -23,12 +24,13 @@ const TIMEZONES = ['America/Curacao', 'America/Aruba', 'America/Caracas', 'Ameri
 const tidy = (qs: EventQuestion[]) => qs.map((q) => ({ ...q, label: q.label.trim(), options: q.options?.map((o) => o.trim()).filter(Boolean) }));
 
 export default function OrganizerEventDetail() {
+  const uid = useAuthUid();
   const { id = '' } = useParams();
   const [sp, setSp] = useSearchParams();
   const tab = TABS.some(([k]) => k === sp.get('tab')) ? sp.get('tab')! : 'details';
   const qc = useQueryClient();
-  const { data: ev, isLoading } = useQuery({ queryKey: ['organizer-event', id], queryFn: () => fetchOrganizerEvent(id) });
-  const { data: regs } = useQuery({ queryKey: ['organizer-event-regs', id], queryFn: () => fetchRegistrations(id), enabled: !!ev });
+  const { data: ev, isLoading } = useQuery({ queryKey: ['organizer-event', uid, id], queryFn: () => fetchOrganizerEvent(id), enabled: !!uid });
+  const { data: regs } = useQuery({ queryKey: ['organizer-event-regs', uid, id], queryFn: () => fetchRegistrations(id), enabled: !!ev });
   const [form, setForm] = useState<EventCampaign | null>(null);
 
   const [coverBusy, setCoverBusy] = useState(false);
@@ -37,16 +39,19 @@ export default function OrganizerEventDetail() {
   const save = useMutation({
     mutationFn: async (f: EventCampaign) => {
       const sq = tidy(f.student_questions), cq = tidy(f.company_questions);
-      const err = validateQuestions(sq) || validateQuestions(cq);
+      // Core-field checks apply to new or changed sets only, so existing question records stay valid.
+      const changed = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);
+      const err = validateQuestions(sq, { core: changed(sq, tidy(ev!.student_questions)) }) || validateQuestions(cq, { core: changed(cq, tidy(ev!.company_questions)) });
+      if (f.brand_color && !/^#[0-9a-f]{6}$/i.test(f.brand_color)) throw new Error('Brand color must look like #E8562F');
       if (err) throw new Error(err);
       if (!f.title.trim()) throw new Error('Add a title');
       const tz = f.timezone || 'America/Curacao';
       const start_time = f.start_time ? f.start_time.slice(0, 5) : null;
       if (start_time && !f.event_date) throw new Error('Add a date before a start time');
       await updateEvent(id, { title: f.title.trim(), welcome: f.welcome?.trim() || null, visual_key: f.visual_key, accent: f.accent, is_published: f.is_published, listing_status: f.listing_status, student_questions: sq, company_questions: cq,
-        venue: f.venue?.trim() || null, timezone: tz, event_date: f.event_date || null, start_time, time_note: f.time_note?.trim() || null, cover_url: f.cover_url || null, registration_open: f.registration_open !== false });
+        venue: f.venue?.trim() || null, timezone: tz, event_date: f.event_date || null, start_time, time_note: f.time_note?.trim() || null, cover_url: f.cover_url || null, brand_color: f.brand_color || null, registration_open: f.registration_open !== false });
     },
-    onSuccess: () => { toast.success('Saved'); qc.invalidateQueries({ queryKey: ['organizer-event', id] }); qc.invalidateQueries({ queryKey: ['organizer-events'] }); qc.invalidateQueries({ queryKey: ['event', ev?.slug] }); },
+    onSuccess: () => { toast.success('Saved'); qc.invalidateQueries({ queryKey: ['organizer-event', uid, id] }); qc.invalidateQueries({ queryKey: ['organizer-events', uid] }); qc.invalidateQueries({ queryKey: ['event', ev?.slug] }); },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -102,7 +107,16 @@ export default function OrganizerEventDetail() {
             </fieldset>
             <label className="grid gap-2 text-sm font-medium">Accent
               <select className="h-10 rounded-md border border-input bg-background px-3" value={form.accent} onChange={(e) => set({ accent: e.target.value as any })}>
-                <option value="orange">Orange</option><option value="blue">Blue</option><option value="navy">Navy</option></select></label>
+                <option value="orange">Orange</option><option value="blue">Blue</option><option value="navy">Navy</option></select>
+              <span className="text-xs font-normal text-muted-foreground">Used when no brand color is set.</span></label>
+            <div className="grid gap-2 text-sm font-medium"><span>Brand color (optional)</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <input type="color" aria-label="Pick brand color" className="h-10 w-14 cursor-pointer rounded-md border border-input bg-background p-1" value={form.brand_color || '#e8562f'} onChange={(e) => set({ brand_color: e.target.value })} />
+                <Input aria-label="Brand color hex" className="w-32" maxLength={7} placeholder="#E8562F" value={form.brand_color || ''} onChange={(e) => set({ brand_color: e.target.value.trim() || null })} />
+                {form.brand_color && <span className="rounded-full px-4 py-2 text-sm font-semibold" style={(() => { const t = brandTokens(form.brand_color); return t ? { background: `hsl(${t.accent})`, color: `hsl(${t.onAccent})` } : {}; })()}>Preview text</span>}
+                {form.brand_color && <Button type="button" variant="ghost" size="sm" onClick={() => set({ brand_color: null })}>Use preset</Button>}
+              </div>
+              <span className="text-xs font-normal text-muted-foreground">Applied to the guest pages and connection cards. Text on it switches to white or navy automatically so it stays readable.</span></div>
             <label className="flex items-center justify-between gap-4 rounded-2xl border border-border p-4"><span><span className="block font-medium">Registration page is live</span><span className="block text-sm text-muted-foreground">When off, the printed link shows an honest "not open" page.</span></span>
               <Switch checked={form.is_published} onCheckedChange={(v) => set({ is_published: v })} /></label>
             <label className="flex items-center justify-between gap-4 rounded-2xl border border-border p-4"><span><span className="block font-medium">Registration open</span><span className="block text-sm text-muted-foreground">When closed, the page stays up and registered guests keep their passes.</span></span>
@@ -132,7 +146,7 @@ export default function OrganizerEventDetail() {
                     <td className="p-3 font-medium">{r.first_name} {r.last_name}</td>
                     <td className="p-3">{r.guest_role === 'student' ? 'Student' : `Company${r.organization_name ? `: ${r.organization_name}` : ''}`}</td>
                     <td className="p-3">{qs.filter((q) => (r.answers as any)?.[q.id] !== undefined).map((q) => { const v = (r.answers as any)[q.id]; return <div key={q.id}><span className="text-muted-foreground">{q.label}:</span> {Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v)}</div>; })}</td>
-                    <td className="p-3"><PassEmailCell r={r as any} onDone={() => qc.invalidateQueries({ queryKey: ['organizer-event-regs', id] })} /></td>
+                    <td className="p-3"><PassEmailCell r={r as any} onDone={() => qc.invalidateQueries({ queryKey: ['organizer-event-regs', uid, id] })} /></td>
                     <td className="p-3">{r.checked_in_at ? new Date(r.checked_in_at).toLocaleTimeString() : '-'}</td>
                   </tr>);
                 })}</tbody></table>
@@ -142,7 +156,7 @@ export default function OrganizerEventDetail() {
 
         {tab === 'share' && <EventSharePanel slug={ev.slug} title={ev.title} />}
         {tab === 'report' && <EventReportPanel campaignId={id} />}
-        {tab === 'checkin' && <CheckInPanel campaignId={id} onCheckedIn={() => qc.invalidateQueries({ queryKey: ['organizer-event-regs', id] })} />}
+        {tab === 'checkin' && <CheckInPanel campaignId={id} onCheckedIn={() => qc.invalidateQueries({ queryKey: ['organizer-event-regs', uid, id] })} />}
       </div>
     </DashboardLayout>
   );

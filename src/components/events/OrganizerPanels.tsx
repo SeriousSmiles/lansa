@@ -1,3 +1,4 @@
+import { useAuthUid } from '@/hooks/useAuthUid';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import QRCode from 'qrcode';
@@ -39,7 +40,8 @@ const Stat = ({ label, value, hint }: { label: string; value: string; hint?: str
 
 /** Host-only totals from event_report; nothing estimated. */
 export function EventReportPanel({ campaignId }: { campaignId: string }) {
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['event-report', campaignId], queryFn: () => fetchEventReport(campaignId) });
+  const uid = useAuthUid();
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['event-report', uid, campaignId], queryFn: () => fetchEventReport(campaignId), enabled: !!uid });
   if (isLoading) return <Loader2 className="h-6 w-6 animate-spin" />;
   if (isError || !data) return <div role="alert"><p className="text-destructive">The report didn't load.</p><Button variant="outline" onClick={() => refetch()}>Try again</Button></div>;
   const pct = attendanceRate(data.rsvps, data.checkins);
@@ -50,7 +52,11 @@ export function EventReportPanel({ campaignId }: { campaignId: string }) {
         <Stat label="RSVPs" value={String(data.rsvps)} hint="Distinct people registered" />
         <Stat label="Checked in" value={String(data.checkins)} hint="Distinct people admitted" />
         <Stat label="Attendance" value={pct === null ? '-' : `${pct}%`} hint={pct === null ? 'Shown once someone registers' : 'Checked in ÷ RSVPs'} />
-        <Stat label="Connections" value={String(data.connections)} hint="Distinct pairs saved in LANSA" />
+        <Stat label="Connections" value={String(data.connections)} hint="All distinct pairs saved for this event" />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Stat label="Connections after check-in" value={String(data.connections_after_checkin ?? 0)} hint={data.connections ? `${data.connections_after_checkin ?? 0} of ${data.connections} made on event day` : 'None yet'} />
+        <Stat label="Saved before or outside the event" value={String(Math.max(0, data.connections - (data.connections_after_checkin ?? 0)))} hint="Pairs made before both checked in, or after the end time" />
       </div>
       <div className="overflow-x-auto rounded-2xl border border-border">
         <table className="w-full text-sm"><thead className="bg-muted/50 text-left"><tr><th className="p-3">Joining as</th><th className="p-3">RSVPs</th><th className="p-3">Checked in</th><th className="p-3">Attendance</th></tr></thead>
@@ -60,6 +66,7 @@ export function EventReportPanel({ campaignId }: { campaignId: string }) {
           })}</tbody></table>
       </div>
       <p className="text-xs text-muted-foreground">A connection is counted once per pair of registered guests of this event, when one of them saves the other's shared card inside LANSA (scan or card link). Phonebook-only saves, camera views and RSVPs are not counted. {data.cards_shared} guests have shared a card.</p>
+      <p className="text-xs text-muted-foreground"><strong>Connections after check-in</strong> counts a pair once, only if both people had already been checked in at the door when they connected{data.ends_at ? `, and only until the event's end time (${new Date(data.ends_at).toLocaleString()})` : '. Set an end time to stop counting after the event'}. It shows event-day networking separately from saves made before the event.</p>
     </div>
   );
 }

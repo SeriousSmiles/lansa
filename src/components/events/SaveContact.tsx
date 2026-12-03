@@ -1,18 +1,21 @@
+import { useAuthUid } from '@/hooks/useAuthUid';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Download, Loader2 } from 'lucide-react';
+import { CheckCircle2, Download, Loader2, ScanLine } from 'lucide-react';
 import { fetchSharedCard, saveConnection } from '@/lib/events/eventService';
 import { ConnectionCard, downloadVCard } from './ConnectionCard';
 
 /** Shows a scanned/shared card and asks before saving the connection. */
 export function SaveContact({ token, method, onDone }: { token: string; method: 'scan' | 'link'; onDone?: () => void }) {
   const qc = useQueryClient();
-  const { data, isLoading, isError, error } = useQuery({ queryKey: ['shared-card', token], queryFn: () => fetchSharedCard(token), retry: false });
+  const uid = useAuthUid();
+  const { data, isLoading, isError, error } = useQuery({ queryKey: ['shared-card', uid, token], enabled: !!uid, queryFn: () => fetchSharedCard(token), retry: false });
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
+  if (!uid) return <div className="ev-card"><p className="ev-lead">Sign in to save this contact.</p></div>;
   if (isLoading) return <div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   if (isError) return <div className="ev-card"><p className="ev-error" role="alert">{(error as Error).message.includes('sign in') ? 'Sign in to save this contact.' : 'This card could not be loaded. Check your connection and try again.'}</p></div>;
   if (!data || data.status === 'not_found') return <div className="ev-card"><h2 className="ev-step-title">Card not found</h2><p className="ev-lead">This card is not shared anymore, or the code is not a LANSA contact card.</p>{onDone && <button className="ev-link" onClick={onDone}>Scan another</button>}</div>;
@@ -23,7 +26,7 @@ export function SaveContact({ token, method, onDone }: { token: string; method: 
     setBusy(true); setErr(null);
     try {
       const r = await saveConnection(token, method);
-      if (r.status === 'created' || r.status === 'already') { setResult(r.status); qc.invalidateQueries({ queryKey: ['connections'] }); qc.invalidateQueries({ queryKey: ['shared-card', token] }); }
+      if (r.status === 'created' || r.status === 'already') { setResult(r.status); qc.invalidateQueries({ queryKey: ['connections', uid] }); qc.invalidateQueries({ queryKey: ['shared-card', uid, token] }); }
       else setErr('This connection could not be saved.');
     } catch (e: any) { setErr(e.message || 'Could not save.'); } finally { setBusy(false); }
   };
@@ -36,10 +39,13 @@ export function SaveContact({ token, method, onDone }: { token: string; method: 
       {done ? <p className="ev-ok" role="status"><CheckCircle2 className="h-4 w-4" /> {result === 'created' ? `Connected with ${data.first_name}.` : `You're already connected with ${data.first_name}.`}</p>
         : <><h2 className="ev-step-title">Save {data.first_name} as a connection?</h2><p className="ev-lead">You'll both see each other in Connections, with what {data.first_name} chose to share.</p></>}
       {err && <p className="ev-error" role="alert">{err}</p>}
-      <div className="ev-actions">{done ? <Link className="ev-next" to={`/connections?event=${data.event_slug}`}>Open my connections</Link>
+      <div className="ev-actions">{done ? (onDone
+          ? <button type="button" className="ev-next" onClick={onDone}><ScanLine className="h-5 w-5" /> Scan the next card</button>
+          : <Link className="ev-next" to={`/e/${data.event_slug}/scan`}><ScanLine className="h-5 w-5" /> Scan the next card</Link>)
         : <button type="button" className="ev-next" onClick={save} disabled={busy}>{busy ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Save connection'}</button>}</div>
       <button type="button" className="ev-link" onClick={() => downloadVCard(vc)}><Download className="h-4 w-4" /> Also add to my phone contacts (.vcf)</button>
-      {onDone && <button type="button" className="ev-link" onClick={onDone}>Scan another card</button>}
+      {done ? <Link className="ev-link" to={`/connections?event=${data.event_slug}`}>See my saved connections later</Link>
+        : onDone && <button type="button" className="ev-link" onClick={onDone}>Scan another card</button>}
     </div>
   </>);
 }

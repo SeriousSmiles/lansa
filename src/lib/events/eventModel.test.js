@@ -72,3 +72,59 @@ describe('shared-device draft ownership', () => {
     expect(draftUsableBy({}, null)).toBe(true);
   });
 });
+
+import { isCoreQuestionLabel, brandTokens, showHostLine, connectedAfterCheckIn } from './eventModel.ts';
+import { isOwnPortraitUrl } from './contactCard.ts';
+
+describe('core RSVP fields are never asked twice', () => {
+  const q = (id, label) => ({ id, label, type: 'short_text' });
+  test('blocks name, email, password, role and company repeats by canonical label', () => {
+    for (const l of ['First name', 'E-mail address', 'Password', 'Are you a student?', 'Company name', 'Organisation']) {
+      expect(validateQuestions([q('a', l)], { core: true })).toMatch(/already asked/);
+    }
+    expect(isCoreQuestionLabel('What do you study?')).toBe(false);
+  });
+  test('blocks the same label twice but leaves existing sets alone when unchanged', () => {
+    expect(validateQuestions([q('a', 'Dietary needs'), q('b', 'dietary needs!')], { core: true })).toMatch(/twice/);
+    expect(validateQuestions([q('a', 'Email')])).toBeNull();
+  });
+});
+
+describe('event brand color', () => {
+  test('picks a readable foreground', () => {
+    expect(brandTokens('#FFE066').onAccent).toBe('233 61% 27%');
+    expect(brandTokens('#191f71').onAccent).toBe('0 0% 100%');
+    expect(brandTokens('orange')).toBeNull();
+  });
+  test('hides the host line when it repeats the title', () => {
+    expect(showHostLine('Konekta', 'Konektá')).toBe(false);
+    expect(showHostLine('UoC Students', 'Konektá')).toBe(true);
+  });
+});
+
+describe('connections after check-in', () => {
+  const pairs = [
+    { key: 'A|B', created_at: '2027-01-15T23:00:00Z', a: '2027-01-15T22:00:00Z', b: '2027-01-15T22:30:00Z' },
+    { key: 'A|B', created_at: '2027-01-15T23:10:00Z', a: '2027-01-15T22:00:00Z', b: '2027-01-15T22:30:00Z' }, // repeat / reverse scan
+    { key: 'A|C', created_at: '2027-01-15T23:00:00Z', a: '2027-01-15T22:00:00Z', b: null },
+    { key: 'B|D', created_at: '2027-01-10T12:00:00Z', a: '2027-01-15T22:30:00Z', b: '2027-01-15T22:40:00Z' }, // saved before the event
+    { key: 'A|D', created_at: '2027-01-16T03:00:00Z', a: '2027-01-15T22:00:00Z', b: '2027-01-15T22:40:00Z' }, // after end
+  ];
+  test('counts each pair once and only when both were checked in before the end', () => {
+    const ends = '2027-01-16T02:00:00Z';
+    const unique = new Map(); pairs.forEach((p) => { if (!unique.has(p.key)) unique.set(p.key, p); });
+    const after = [...unique.values()].filter((p) => connectedAfterCheckIn(p, p.a, p.b, ends));
+    expect(unique.size).toBe(4);
+    expect(after.map((p) => p.key)).toEqual(['A|B']);
+  });
+});
+
+describe('portrait origin', () => {
+  const base = 'https://hrmklkcdxkeyttboosgr.supabase.co';
+  test('accepts only own uploads from project storage', () => {
+    expect(isOwnPortraitUrl(`${base}/storage/v1/object/public/user-uploads/profile-images/u1/p.jpg`, 'u1', base)).toBe(true);
+    expect(isOwnPortraitUrl(`${base}/storage/v1/object/public/user-uploads/profile-images/u2/p.jpg`, 'u1', base)).toBe(false);
+    expect(isOwnPortraitUrl(`https://evil.test/storage/v1/object/public/user-uploads/profile-images/u1/p.jpg`, 'u1', base)).toBe(false);
+    expect(isOwnPortraitUrl(`${base}/storage/v1/object/public/user-uploads/profile-images/u1/../u2/p.jpg`, 'u1', base)).toBe(false);
+  });
+});

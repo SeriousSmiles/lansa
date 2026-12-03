@@ -1,3 +1,4 @@
+import { useAuthUid } from '@/hooks/useAuthUid';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -9,8 +10,9 @@ import { createEvent, fetchOrganizerEvents, fetchOrganizerOrgs } from '@/lib/eve
 import { SLUG_RE, slugify } from '@/lib/events/contactCard';
 
 export default function OrganizerEvents() {
-  const { data, isLoading, isError } = useQuery({ queryKey: ['organizer-events'], queryFn: fetchOrganizerEvents });
-  const { data: orgs } = useQuery({ queryKey: ['organizer-orgs'], queryFn: fetchOrganizerOrgs });
+  const uid = useAuthUid();
+  const { data, isLoading, isError } = useQuery({ queryKey: ['organizer-events', uid], queryFn: fetchOrganizerEvents, enabled: !!uid });
+  const { data: orgs } = useQuery({ queryKey: ['organizer-orgs', uid], queryFn: fetchOrganizerOrgs, enabled: !!uid });
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -27,7 +29,7 @@ export default function OrganizerEvents() {
     if (!SLUG_RE.test(slug)) return setErr('The link needs 3 to 40 lowercase letters, numbers or dashes.');
     if (!org) return setErr('Choose the hosting company.');
     setBusy(true);
-    try { const r = await createEvent({ organization_id: org, slug, title: title.trim() }); qc.invalidateQueries({ queryKey: ['organizer-events'] }); navigate(`/organizer/events/${r.id}`); }
+    try { const r = await createEvent({ organization_id: org, slug, title: title.trim() }); qc.invalidateQueries({ queryKey: ['organizer-events', uid] }); navigate(`/organizer/events/${r.id}`); }
     catch (x: any) { setErr(x.message); setBusy(false); }
   };
   return (

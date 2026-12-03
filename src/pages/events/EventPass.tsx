@@ -23,7 +23,7 @@ export default function EventPass() {
     queryKey: regKey, queryFn: () => fetchMyRegistration(ev!.id, user!.id), enabled: !!ev && !!user,
     refetchInterval: (q) => (['pending', 'sending'].includes((q.state.data as any)?.email_status) ? 3000 : false),
   });
-  const { data: card } = useQuery({ queryKey: ['event-card', reg?.id], queryFn: () => fetchMyCard(reg!.id), enabled: !!reg });
+  const { data: card } = useQuery({ queryKey: ['event-card', user?.id, reg?.id], queryFn: () => fetchMyCard(reg!.id), enabled: !!reg });
   const [qr, setQr] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
   useEffect(() => {
@@ -35,7 +35,7 @@ export default function EventPass() {
   if (isLoading || session === undefined) return <EventShell title="" visual="plain" compact><div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div></EventShell>;
   if (!ev || !ev.is_published) return <EventUnavailable slug={slug} />;
 
-  const shell = (child: React.ReactNode) => <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} compact>{child}</EventShell>;
+  const shell = (child: React.ReactNode) => <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} compact>{child}</EventShell>;
   if (!user) return shell(<PassSignIn slug={slug} />);
   if (regLoading) return shell(<div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div>);
   if (!reg) return shell(<div className="ev-card"><h2 className="ev-step-title">No pass yet</h2><p className="ev-lead">This account isn't registered for {ev.title} yet.</p><Link className="ev-next" to={`/e/${slug}`}>Register</Link></div>);

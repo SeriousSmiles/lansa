@@ -11,7 +11,7 @@ export type Accent = 'orange' | 'blue' | 'navy';
 export type EventCampaign = {
   id: string; organization_id: string; slug: string; title: string; welcome: string | null;
   visual_key: VisualKey; accent: Accent; student_questions: EventQuestion[]; company_questions: EventQuestion[];
-  is_published: boolean; venue?: string | null; event_date?: string | null; start_time?: string | null; time_note?: string | null; starts_at?: string | null; ends_at?: string | null; timezone?: string; cover_url?: string | null; registration_open?: boolean; listing_status: 'unlisted' | 'listed';
+  is_published: boolean; venue?: string | null; event_date?: string | null; start_time?: string | null; time_note?: string | null; starts_at?: string | null; ends_at?: string | null; timezone?: string; cover_url?: string | null; brand_color?: string | null; registration_open?: boolean; listing_status: 'unlisted' | 'listed';
 };
 
 export const QUESTION_TYPES: { value: QuestionType; label: string }[] = [
@@ -24,8 +24,26 @@ export const QUESTION_TYPES: { value: QuestionType; label: string }[] = [
 export const MAX_QUESTIONS = 12;
 export const TEXT_LIMIT: Record<string, number> = { short_text: 200, long_text: 1000 };
 
-export function validateQuestions(qs: EventQuestion[]): string | null {
+/** Labels the RSVP always collects itself; mirrors event_core_question_label in the database. */
+const CORE_LABELS = new Set(['name','firstname','lastname','fullname','yourname','yourfirstname','yourlastname','surname','givenname',
+  'email','emailaddress','youremail','youremailaddress','mail','password','yourpassword','confirmpassword',
+  'role','yourrole','student','areyouastudent','imastudent','company','studentorcompany','areyouastudentorcompany','joiningas','howareyoujoining',
+  'companyname','yourcompany','yourcompanyname','whichcompany','organization','organisation','organizationname','organisationname','yourorganization','yourorganisation','irepresentacompany','representativecompany']);
+export const canonicalLabel = (l: string) => (l || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+export const isCoreQuestionLabel = (l: string) => CORE_LABELS.has(canonicalLabel(l));
+
+/** core: also reject repeats of built-in RSVP fields and duplicate labels (checked for new/changed sets only). */
+export function validateQuestions(qs: EventQuestion[], opts: { core?: boolean } = {}): string | null {
   if (!Array.isArray(qs)) return 'Questions must be a list';
+  if (opts.core) {
+    const labels = new Set<string>();
+    for (const q of qs) {
+      if (isCoreQuestionLabel(q.label)) return `"${q.label.trim()}" is already asked in every RSVP`;
+      const k = canonicalLabel(q.label);
+      if (labels.has(k)) return `"${q.label.trim()}" is asked twice`;
+      labels.add(k);
+    }
+  }
   if (qs.length > MAX_QUESTIONS) return `At most ${MAX_QUESTIONS} questions per set`;
   const seen = new Set<string>();
   for (const q of qs) {
@@ -100,6 +118,9 @@ export function guestSteps(role: GuestRole | null, questionCount: number, signed
 
 export const normalizePassCode = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
+/** Query roots holding one person's private event data; keys carry the user id and are dropped on account change. */
+export const PRIVATE_EVENT_QUERY_ROOTS = ['connections', 'my-events', 'shared-card', 'event-reg', 'event-card', 'organizer-events', 'organizer-orgs', 'organizer-event', 'organizer-event-regs', 'event-report'];
+
 export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 export const isSafeSlug = (v: unknown): v is string => typeof v === 'string' && SLUG_RE.test(v);
 
@@ -123,4 +144,32 @@ export function draftUsableBy(d: { owner?: string } | null, email: string | null
   if (!d) return false;
   if (!d.owner) return !email; // anonymous draft: only usable while signed out
   return !!email && d.owner === email.toLowerCase();
+}
+
+/** Event brand color (#RRGGBB) → HSL triplet for --ev-accent plus a readable foreground (WCAG contrast). */
+export function brandTokens(hex?: string | null): { accent: string; onAccent: string } | null {
+  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return null;
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  let h = 0; const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = Math.round(((h * 60) + 360) % 360);
+  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const navyL = 0.0262; // #191f71
+  const vsWhite = 1.05 / (L + 0.05), vsNavy = (Math.max(L, navyL) + 0.05) / (Math.min(L, navyL) + 0.05);
+  return { accent: `${h} ${Math.round(sat * 100)}% ${Math.round(l * 100)}%`, onAccent: vsWhite >= vsNavy ? '0 0% 100%' : '233 61% 27%' };
+}
+
+/** Hide "X presents" when the host name is the event title (accents and case ignored). */
+export function showHostLine(host?: string | null, title?: string | null) {
+  if (!host) return false;
+  const n = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return n(host) !== n(title || '');
+}
+
+/** Mirrors event_connection_metrics: a pair counts after check-in only if both were in before it was made and before a set end. */
+export function connectedAfterCheckIn(c: { created_at: string }, a: string | null, b: string | null, endsAt?: string | null) {
+  const t = Date.parse(c.created_at);
+  return !!a && !!b && Date.parse(a) <= t && Date.parse(b) <= t && (!endsAt || t <= Date.parse(endsAt));
 }

@@ -147,3 +147,13 @@ export function eventSchedule(ev: { event_date?: string | null; start_time?: str
 export function todayIn(tz: string, now = Date.now()): string {
   return utcToZonedInput(new Date(now).toISOString(), tz).slice(0, 10);
 }
+
+/** Portraits are accepted only from this project's storage, in the owner's own profile-images folder. */
+export function isOwnPortraitUrl(url: string, userId?: string | null, base: string = (import.meta as any).env?.VITE_SUPABASE_URL || 'https://hrmklkcdxkeyttboosgr.supabase.co') {
+  if (!url || !userId) return false;
+  let u: URL; try { u = new URL(url); } catch { return false; }
+  let b: URL; try { b = new URL(base); } catch { return false; }
+  if (u.protocol !== 'https:' || u.origin !== b.origin || u.username || u.password) return false;
+  const path = decodeURIComponent(u.pathname);
+  return path.startsWith(`/storage/v1/object/public/user-uploads/profile-images/${userId}/`) && !path.includes('..');
+}

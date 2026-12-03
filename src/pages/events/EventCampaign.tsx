@@ -101,13 +101,14 @@ export default function EventCampaign() {
     })();
   }, [session, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const done = (regId?: string) => {
+  const done = (regId?: string, created = false) => {
     localStorage.removeItem(draftKey(slug));
     const id = user?.user_metadata?.event_intent?.draft;
     if (typeof id === 'string') discardRsvpDraft(id).catch(() => {});
     clearIntent();
     if (regId) sendPassEmail(regId).catch(() => {}); // fast path; the server outbox also delivers it
-    navigate(`/e/${slug}/pass`, { replace: true });
+    // First RSVP: welcome on the card page (pass one tap away). Returning holders go straight to their pass.
+    navigate(created ? `/e/${slug}/card?welcome=1` : `/e/${slug}/pass`, { replace: true });
   };
 
   const finish = async (d: EventDraft) => {
@@ -119,7 +120,7 @@ export default function EventCampaign() {
       if (existing) return done();
       const qs = questionsFor(ev, d.role);
       const res = await registerForEvent({ slug, role: d.role, first: d.first.trim(), last: d.last.trim(), org: d.org.trim(), answers: cleanAnswers(qs, d.answers) });
-      done(res.registration_id);
+      done(res.registration_id, !!res.created);
     } catch (e: any) {
       setError(e.message?.includes('confirmed') ? 'Please confirm your email first, then come back to this page.' : e.message || 'Could not save your registration.');
       finishing.current = false; setBusy(false);
@@ -137,7 +138,7 @@ export default function EventCampaign() {
   if (isError || !ev || !ev.is_published) return <EventUnavailable slug={slug} />;
 
   if (ev.registration_open === false && !draft.ready) return (
-    <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} compact>
+    <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} compact>
       <div className="ev-card"><h2 className="ev-step-title">Registration is closed</h2>
         <p className="ev-lead">The host is not taking new RSVPs for this event right now.</p>
         <Link className="ev-next" to={`/e/${slug}/pass`}>Already registered? Open my pass</Link></div>
@@ -199,7 +200,7 @@ export default function EventCampaign() {
   const onStart = step === 'start';
 
   return (
-    <EventShell title={ev.title} host={host} welcome={onStart && !waitingEmail ? ev.welcome : null} facts={<EventHeadFacts ev={ev} />} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} compact={!onStart}>
+    <EventShell title={ev.title} host={host} welcome={onStart && !waitingEmail ? ev.welcome : null} facts={<EventHeadFacts ev={ev} />} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} compact={!onStart}>
       {waitingEmail ? (
         <div className="ev-card">
           <div className="ev-icon"><Mail className="h-6 w-6" /></div>

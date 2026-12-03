@@ -3,7 +3,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 import { todayIn } from './contactCard';
 import type { Answers, EventCampaign, GuestRole } from './eventModel';
 
-const COLS = 'id, organization_id, slug, title, welcome, visual_key, accent, student_questions, company_questions, is_published, listing_status, venue, event_date, start_time, time_note, starts_at, ends_at, timezone, cover_url, registration_open';
+const COLS = 'id, organization_id, slug, title, welcome, visual_key, accent, student_questions, company_questions, is_published, listing_status, venue, event_date, start_time, time_note, starts_at, ends_at, timezone, cover_url, brand_color, registration_open';
 
 export async function fetchCampaignBySlug(slug: string): Promise<EventCampaign | null> {
   const { data, error } = await supabase.from('event_campaigns').select(COLS).eq('slug', slug).maybeSingle();
@@ -148,7 +148,7 @@ export async function fetchConnections(): Promise<Connection[]> {
   return (data as any) || [];
 }
 
-export type EventReport = { rsvps: number; checkins: number; student_rsvps: number; company_rsvps: number; student_checkins: number; company_checkins: number; cards_shared: number; connections: number };
+export type EventReport = { rsvps: number; checkins: number; student_rsvps: number; company_rsvps: number; student_checkins: number; company_checkins: number; cards_shared: number; connections: number; connections_after_checkin?: number; ends_at?: string | null };
 export async function fetchEventReport(campaignId: string): Promise<EventReport> {
   const { data, error } = await supabase.rpc('event_report' as any, { p_campaign_id: campaignId });
   if (error) throw new Error(error.message);

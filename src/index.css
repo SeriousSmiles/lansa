@@ -880,6 +880,9 @@
 .ev-root { --ev-navy: 233 61% 27%; --ev-accent: 14 90% 60%; --ev-line: 222 45% 88%; position: relative; min-height: 100dvh; display: flex; flex-direction: column; background: hsl(216 60% 97%); color: hsl(var(--ev-navy)); font-family: 'Public Sans', sans-serif; }
 .ev-accent-blue { --ev-accent: 215 85% 55%; }
 .ev-accent-navy { --ev-accent: 233 61% 27%; }
+.ev-root.has-brand .ev-host { color: #fff; opacity: .85; filter: none; }
+.ev-root.has-brand .ev-cta, .ev-root.has-brand .ev-cta * { color: hsl(var(--ev-on-accent, 0 0% 100%)); }
+.ev-root.has-brand .ev-progress span.is-on { background: hsl(var(--ev-accent)); }
 .ev-visual { position: absolute; inset: 0 0 auto 0; height: min(52dvh, 440px); overflow: hidden; background: hsl(var(--ev-navy)); }
 .ev-visual img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
 .ev-visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, hsl(var(--ev-navy) / .35) 0%, hsl(var(--ev-navy) / .55) 55%, hsl(var(--ev-navy) / .96) 100%); }
