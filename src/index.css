@@ -1238,3 +1238,50 @@
 .sk-drawer-item { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 92px; padding: 12px 6px; border-radius: 20px; background: hsl(var(--muted) / .6); font-size: 12.5px; font-weight: 700; text-align: center; color: hsl(var(--foreground)); }
 .sk-drawer-item > span { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: hsl(var(--card)); color: hsl(var(--primary)); }
 @media (prefers-reduced-motion: reduce) { .sk-home-bar, .sk-home-bar-title, .sk-home-hello, .sk-ring-fill, .sk-stat { transition: none; } }
+
+/* Warm tropical supporting palette (mango, coral pink, lagoon teal) */
+:root {
+  --lansa-mango: 35 100% 55%;      /* #FF9F1C */
+  --lansa-mango-ink: 30 85% 30%;
+  --lansa-coral: 352 84% 67%;      /* #F2667A */
+  --lansa-coral-ink: 350 60% 36%;
+  --lansa-lagoon: 176 71% 42%;     /* #1FB5AC */
+  --lansa-lagoon-ink: 178 75% 22%;
+}
+.lansa-icon { --li-tint: currentColor; flex-shrink: 0; }
+
+/* Tinted stat tiles and explore cards */
+.sk-stat.is-mango { background: hsl(var(--lansa-mango) / .12); box-shadow: inset 0 0 0 1px hsl(var(--lansa-mango) / .25); }
+.sk-stat.is-mango .sk-stat-icon { background: hsl(var(--lansa-mango) / .22); color: hsl(var(--lansa-mango-ink)); --li-accent: hsl(var(--lansa-coral)); }
+.sk-stat.is-coral { background: hsl(var(--lansa-coral) / .11); box-shadow: inset 0 0 0 1px hsl(var(--lansa-coral) / .25); }
+.sk-stat.is-coral .sk-stat-icon { background: hsl(var(--lansa-coral) / .2); color: hsl(var(--lansa-coral-ink)); --li-accent: hsl(var(--lansa-mango)); }
+.sk-stat.is-lagoon { background: hsl(var(--lansa-lagoon) / .11); box-shadow: inset 0 0 0 1px hsl(var(--lansa-lagoon) / .25); }
+.sk-stat.is-lagoon .sk-stat-icon { background: hsl(var(--lansa-lagoon) / .2); color: hsl(var(--lansa-lagoon-ink)); --li-accent: hsl(var(--lansa-mango)); }
+.sk-rail-card.is-mango { background: linear-gradient(160deg, hsl(var(--lansa-mango) / .22), hsl(var(--card)) 75%); }
+.sk-rail-card.is-lagoon { background: linear-gradient(160deg, hsl(var(--lansa-lagoon) / .2), hsl(var(--card)) 75%); }
+.sk-rail-card.is-coral { background: linear-gradient(160deg, hsl(var(--lansa-coral) / .2), hsl(var(--card)) 75%); }
+.sk-rail-card.is-sky { background: linear-gradient(160deg, hsl(215 85% 55% / .16), hsl(var(--card)) 75%); }
+.sk-hero { background: radial-gradient(90% 80% at 100% 0%, hsl(var(--lansa-coral) / .5), transparent 60%), radial-gradient(70% 70% at 0% 100%, hsl(var(--lansa-lagoon) / .35), transparent 60%), hsl(var(--primary)); }
+.sk-journey .is-done .sk-journey-dot { background: hsl(var(--lansa-lagoon)); color: hsl(0 0% 100%); }
+.sk-drawer-item:nth-child(4n+1) > span { color: hsl(var(--lansa-mango-ink)); background: hsl(var(--lansa-mango) / .16); }
+.sk-drawer-item:nth-child(4n+2) > span { color: hsl(var(--lansa-lagoon-ink)); background: hsl(var(--lansa-lagoon) / .15); }
+.sk-drawer-item:nth-child(4n+3) > span { color: hsl(var(--lansa-coral-ink)); background: hsl(var(--lansa-coral) / .15); }
+.sk-drawer-item:nth-child(4n) > span { color: hsl(var(--primary)); background: hsl(215 85% 55% / .12); }
+.sk-nav-tab[aria-current="page"] { color: hsl(var(--primary)); }
+.sk-nav-tab[aria-current="page"] .sk-nav-icon { background: hsl(var(--lansa-mango) / .2); }
+.sk-nav-tab:not([aria-current="page"]) .lansa-icon { --li-accent: currentColor; }
+
+/* One consistent screen header: safe area, 56px bar, 16px gutter, same title size everywhere */
+.employer-theme .ee-header, .seeker-theme .ee-header, .sk-home-bar {
+  min-height: calc(56px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 8px 0 16px;
+  gap: 4px;
+}
+.employer-theme .ee-header.has-back, .seeker-theme .ee-header.has-back { padding-left: 6px; }
+.employer-theme .ee-header h1, .seeker-theme .ee-header h1 { font-size: 22px; line-height: 1.15; }
+.ee-header + .ee-body, .sk-home-bar + .ee-body { padding-top: 8px; }
+.sk-home-hello { margin-top: 0; }
+.sk-home-hello h1 { font-size: 28px; }
+@media (min-width: 768px) {
+  .employer-theme .ee-header h1, .seeker-theme .ee-header h1 { font-size: 26px; }
+}

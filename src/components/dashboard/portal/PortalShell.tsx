@@ -50,7 +50,7 @@ export function PortalShell({ userName, role, goal, openAIPlan }: PortalShellPro
   };
 
   if (compact) {
-    return <SeekerMobileHome userId={user?.id} firstName={userName.split(" ")[0] || "there"} score={completion.loading ? null : completion.score} certified={certified} loading={loading} next={next} />;
+    return <SeekerMobileHome userId={user?.id} firstName={userName.split(" ")[0] || "there"} score={completion.loading ? null : completion.score} certified={certified} loading={loading} profileStep={profileNeedsWork ? { label: nextStep?.label, route: nextStep?.cta_route } : null} />;
   }
 
   return (

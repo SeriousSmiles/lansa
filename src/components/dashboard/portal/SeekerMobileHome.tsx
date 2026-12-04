@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Bookmark, BookOpen, Briefcase, Building2, CalendarDays, Check, ChevronRight, CreditCard, FileText, LayoutGrid, MessageCircle, PenLine, Send, ShieldCheck, UserRound, Users, Video } from "lucide-react";
+import { PenLine } from "lucide-react";
+import { LansaIcon, type LansaIconName } from "@/components/common/LansaIcon";
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { EmployerRow } from "@/components/mobile/employer/employerUi";
 import { Illustration, type IllustrationName } from "@/components/common/Illustration";
@@ -8,7 +9,7 @@ import { ActivityStream } from "./activity/ActivityStream";
 import { careerFeedService, type CareerPost } from "@/services/careerFeedService";
 import { categoryLabel, initials } from "@/components/feed/careerFeedModel";
 import { useSeekerHomeStats } from "@/hooks/useSeekerHomeStats";
-import { buildJourney, isCollapsed } from "./seekerHomeModel";
+import { buildJourney, greetingFor, isCollapsed, nextStepFor } from "./seekerHomeModel";
 
 interface Props {
   userId?: string;
@@ -16,13 +17,13 @@ interface Props {
   score: number | null;
   certified: boolean | null;
   loading: boolean;
-  next: { title: string; description: string; action: string; route: string };
+  profileStep?: { label?: string; route?: string } | null;
 }
 
 const fmt = (n: number | null | undefined) => (n === null || n === undefined ? "–" : String(n));
 
 /** Phone home for seekers: measurable progress, visual shortcuts, and a drawer for everything else. */
-export function SeekerMobileHome({ userId, firstName, score, certified, loading, next }: Props) {
+export function SeekerMobileHome({ userId, firstName, score, certified, loading, profileStep }: Props) {
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -47,20 +48,22 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
   const s = stats ?? { applications: null, saved: null, connections: null, eventsAttended: null };
   const journey = buildJourney({ score, certified, stats: s });
   const nextMilestone = journey.steps.find((st) => !st.done);
+  const next = nextStepFor({ score, certified, stats: s, profileStep });
+  const hello = greetingFor(score, journey.done);
   const ring = 2 * Math.PI * 26;
 
-  const tiles: { label: string; value: number | null; icon: typeof Send; route: string; tone: string }[] = [
-    { label: "Applications", value: s.applications, icon: Send, route: "/jobs?tab=saved", tone: "is-navy" },
-    { label: "Saved jobs", value: s.saved, icon: Bookmark, route: "/jobs?tab=saved", tone: "is-blue" },
-    { label: "Connections", value: s.connections, icon: Users, route: "/connections", tone: "is-orange" },
-    { label: "Events attended", value: s.eventsAttended, icon: CalendarDays, route: "/events", tone: "is-soft" },
+  const tiles: { label: string; value: number | null; icon: LansaIconName; route: string; tone: string }[] = [
+    { label: "Applications", value: s.applications, icon: "apply", route: "/jobs?tab=saved", tone: "is-navy" },
+    { label: "Saved jobs", value: s.saved, icon: "saved", route: "/jobs?tab=saved", tone: "is-mango" },
+    { label: "Connections", value: s.connections, icon: "connections", route: "/connections", tone: "is-coral" },
+    { label: "Events attended", value: s.eventsAttended, icon: "events", route: "/events", tone: "is-lagoon" },
   ];
 
-  const explore: { title: string; body: string; art: IllustrationName; route: string }[] = [
-    { title: "Explore jobs", body: "Swipe through open roles", art: "jobs", route: "/jobs" },
-    { title: "Events near you", body: "Meet companies in person", art: "welcome", route: "/events" },
-    { title: "Get certified", body: "Free for a limited time", art: "learning", route: "/certification" },
-    { title: "Share an update", body: "Show what you're working on", art: "feed", route: "/feed?compose=1" },
+  const explore: { title: string; body: string; art: IllustrationName; route: string; tone: string }[] = [
+    { title: "Explore jobs", body: "Swipe through open roles", art: "jobs", route: "/jobs", tone: "is-mango" },
+    { title: "Events near you", body: "Meet companies in person", art: "welcome", route: "/events", tone: "is-lagoon" },
+    { title: "Get certified", body: "Free for a limited time", art: "learning", route: "/certification", tone: "is-coral" },
+    { title: "Share an update", body: "Show what you're working on", art: "feed", route: "/feed?compose=1", tone: "is-sky" },
   ];
 
   const go = (route: string) => { setMoreOpen(false); navigate(route); };
@@ -69,13 +72,13 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
     <div className="seeker-theme ee-screen sk-page">
       <header className={`sk-home-bar${collapsed ? " is-collapsed" : ""}`}>
         <span className="sk-home-bar-title" aria-hidden={!collapsed}>Hi, {firstName}</span>
-        <button className="ee-icon-btn" aria-label="Notifications" onClick={() => navigate("/notifications")}><Bell size={21} /></button>
-        <button className="ee-icon-btn" aria-label="Everything in LANSA" onClick={() => setMoreOpen(true)}><LayoutGrid size={21} /></button>
+        <button className="ee-icon-btn" aria-label="Notifications" onClick={() => navigate("/notifications")}><LansaIcon name="bell" size={23} /></button>
+        <button className="ee-icon-btn" aria-label="Everything in LANSA" onClick={() => setMoreOpen(true)}><LansaIcon name="grid" size={23} /></button>
       </header>
 
       <div className="ee-body sk-home">
         <div className={`sk-home-hello${collapsed ? " is-hidden" : ""}`}>
-          <p>Welcome back</p>
+          <p>{hello}</p>
           <h1>Hi, {firstName}</h1>
         </div>
 
@@ -94,7 +97,7 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
             </div>
           </div>
           {!loading && <p className="sk-hero-body">{next.description}</p>}
-          {!loading && <button className="sk-next-btn" onClick={() => navigate(next.route)}>{next.action}<ChevronRight size={16} /></button>}
+          {!loading && <button className="sk-next-btn" onClick={() => navigate(next.route)}>{next.action}<LansaIcon name="chevron" size={16} /></button>}
         </section>
 
         <section aria-label="Your numbers">
@@ -102,7 +105,7 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
           <div className="sk-stats">
             {tiles.map((t) => (
               <button key={t.label} className={`sk-stat ${t.tone}`} onClick={() => navigate(t.route)}>
-                <span className="sk-stat-icon"><t.icon size={18} /></span>
+                <span className="sk-stat-icon"><LansaIcon name={t.icon} size={20} /></span>
                 <span className="sk-stat-value">{statsLoading ? <span className="ee-skeleton sk-stat-skel" /> : fmt(t.value)}</span>
                 <span className="sk-stat-label">{t.label}</span>
               </button>
@@ -120,9 +123,9 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
             {journey.steps.map((st) => (
               <li key={st.id}>
                 <button className={st.done ? "is-done" : st === nextMilestone ? "is-next" : ""} onClick={() => navigate(st.route)}>
-                  <span className="sk-journey-dot">{st.done ? <Check size={14} strokeWidth={3} /> : null}</span>
+                  <span className="sk-journey-dot">{st.done ? <LansaIcon name="check" size={14} strokeWidth={3} /> : null}</span>
                   <span className="flex-1 text-left">{st.label}</span>
-                  {!st.done && <ChevronRight size={16} />}
+                  {!st.done && <LansaIcon name="chevron" size={16} />}
                 </button>
               </li>
             ))}
@@ -133,7 +136,7 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
           <h2 className="ee-section-label">Explore</h2>
           <div className="sk-rail">
             {explore.map((c) => (
-              <button key={c.title} className="sk-rail-card" onClick={() => navigate(c.route)}>
+              <button key={c.title} className={`sk-rail-card ${c.tone}`} onClick={() => navigate(c.route)}>
                 <Illustration name={c.art} size={96} className="sk-rail-art" />
                 <span className="sk-rail-title">{c.title}</span>
                 <span className="sk-rail-body">{c.body}</span>
@@ -152,7 +155,7 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
               <button key={p.id} className="ee-row" onClick={() => navigate(`/feed/${p.id}`)}>
                 <span className="sk-avatar !w-9 !h-9 !rounded-xl !text-sm" aria-hidden>{initials(p.author_name)}</span>
                 <span className="ee-row-text"><span className="ee-row-label">{p.title || p.body.slice(0, 70)}</span><span className="ee-row-detail">{p.author_name || "LANSA member"} · {categoryLabel(p.category)}</span></span>
-                <span className="ee-row-trail"><ChevronRight size={18} /></span>
+                <span className="ee-row-trail"><LansaIcon name="chevron" size={18} /></span>
               </button>
             ))}
           </div>
@@ -163,7 +166,7 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
           <div className="ee-group p-3"><ActivityStream limit={3} /></div>
         </section>
 
-        <button className="sk-more-btn" onClick={() => setMoreOpen(true)}><LayoutGrid size={18} />Everything in LANSA</button>
+        <button className="sk-more-btn" onClick={() => setMoreOpen(true)}><LansaIcon name="grid" size={19} />Everything in LANSA</button>
       </div>
 
       <Drawer open={moreOpen} onOpenChange={setMoreOpen} shouldScaleBackground={false}>
@@ -172,21 +175,21 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
           <DrawerDescription className="sr-only">All seeker tools and pages</DrawerDescription>
           <div className="sk-drawer-grid">
             {[
-              { icon: Briefcase, label: "Jobs", route: "/jobs" },
-              { icon: Bookmark, label: "Saved & applied", route: "/jobs?tab=saved" },
-              { icon: Building2, label: "Companies", route: "/discovery" },
-              { icon: UserRound, label: "My profile", route: "/profile" },
-              { icon: FileText, label: "Resume", route: "/profile/resume-editor" },
-              { icon: CreditCard, label: "Digital card", route: "/card" },
-              { icon: CalendarDays, label: "Events", route: "/events" },
-              { icon: Users, label: "Connections", route: "/connections" },
-              { icon: MessageCircle, label: "Inbox", route: "/chat" },
-              { icon: ShieldCheck, label: "Certification", route: "/certification" },
-              { icon: BookOpen, label: "Resources", route: "/resources" },
-              { icon: Video, label: "Videos", route: "/content" },
+              { icon: "jobs" as LansaIconName, label: "Jobs", route: "/jobs" },
+              { icon: "saved" as LansaIconName, label: "Saved & applied", route: "/jobs?tab=saved" },
+              { icon: "company" as LansaIconName, label: "Companies", route: "/discovery" },
+              { icon: "profile" as LansaIconName, label: "My profile", route: "/profile" },
+              { icon: "resume" as LansaIconName, label: "Resume", route: "/profile/resume-editor" },
+              { icon: "card" as LansaIconName, label: "Digital card", route: "/card" },
+              { icon: "events" as LansaIconName, label: "Events", route: "/events" },
+              { icon: "connections" as LansaIconName, label: "Connections", route: "/connections" },
+              { icon: "inbox" as LansaIconName, label: "Inbox", route: "/chat" },
+              { icon: "certified" as LansaIconName, label: "Certification", route: "/certification" },
+              { icon: "learn" as LansaIconName, label: "Resources", route: "/resources" },
+              { icon: "video" as LansaIconName, label: "Videos", route: "/content" },
             ].map((i) => (
               <button key={i.label} className="sk-drawer-item" onClick={() => go(i.route)}>
-                <span><i.icon size={20} /></span>{i.label}
+                <span><LansaIcon name={i.icon} size={22} /></span>{i.label}
               </button>
             ))}
           </div>

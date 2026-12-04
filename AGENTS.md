@@ -56,3 +56,9 @@
 - Event-to-app actions use UnifiedAuth completion and role-home routing, never RSVP roles; card editing stays behind an explicit control so showing a contact card stays focused.
 - Scope pass-page spacing and account-control styles through EventShell's className hook so invitation, scanner and contact-card layouts remain unchanged.
 - Seeker phone Home (SeekerMobileHome) shows only real counts via useSeekerHomeStats (unknown reads render "–", never 0) and journey milestones from seekerHomeModel (tested); secondary destinations live in its "Everything in LANSA" drawer, not extra tabs.
+
+# Icons, palette and headers
+- Seeker/employer phone icons come from components/common/LansaIcon (duotone line + accent dot, colored by --li-tint/--li-accent); add new glyphs there instead of mixing in raw icon packs on branded surfaces.
+- Supporting colors are tokens --lansa-mango/-coral/-lagoon (with -ink variants) in index.css; use them as tints and accents so screens stay light without new hard-coded hues.
+- Phone screen headers share one rule (safe area + 56px bar, 16px gutter, 22px title) in index.css for .ee-header and .sk-home-bar; never add per-screen header padding.
+- The seeker "next step" is chosen only by nextStepFor in seekerHomeModel (tested), so new and returning members always see one journey-ordered action.

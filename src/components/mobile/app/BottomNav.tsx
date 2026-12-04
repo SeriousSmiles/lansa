@@ -1,14 +1,14 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Newspaper, Briefcase, MessageCircle, UserRound } from 'lucide-react';
+import { LansaIcon, type LansaIconName } from '@/components/common/LansaIcon';
 import { useUnreadChatCount } from '@/hooks/useUnreadChatCount';
 import { seekerTabFor, type SeekerTab } from './seekerNavModel';
 
-const TABS: { id: SeekerTab; label: string; icon: typeof Home; to: string }[] = [
-  { id: 'home', label: 'Home', icon: Home, to: '/dashboard' },
-  { id: 'feed', label: 'Feed', icon: Newspaper, to: '/feed' },
-  { id: 'jobs', label: 'Jobs', icon: Briefcase, to: '/jobs' },
-  { id: 'inbox', label: 'Inbox', icon: MessageCircle, to: '/chat' },
-  { id: 'profile', label: 'Profile', icon: UserRound, to: '/profile' },
+const TABS: { id: SeekerTab; label: string; icon: LansaIconName; to: string }[] = [
+  { id: 'home', label: 'Home', icon: 'home', to: '/dashboard' },
+  { id: 'feed', label: 'Feed', icon: 'feed', to: '/feed' },
+  { id: 'jobs', label: 'Jobs', icon: 'jobs', to: '/jobs' },
+  { id: 'inbox', label: 'Inbox', icon: 'inbox', to: '/chat' },
+  { id: 'profile', label: 'Profile', icon: 'profile', to: '/profile' },
 ];
 
 /** Fixed five-tab seeker navigation. Hidden only inside an open conversation, which has its own back control. */
@@ -19,12 +19,12 @@ export function BottomNav() {
   const active = seekerTabFor(pathname);
   return (
     <nav className="seeker-theme sk-nav" aria-label="Main navigation">
-      {TABS.map(({ id, label, icon: Icon, to }) => {
+      {TABS.map(({ id, label, icon, to }) => {
         const isActive = id === active;
         return (
           <Link key={id} to={to} className="sk-nav-tab" aria-current={isActive ? 'page' : undefined} aria-label={id === 'inbox' && unread ? `Inbox, ${unread} unread` : label}>
             <span className="sk-nav-icon">
-              <Icon size={22} strokeWidth={isActive ? 2.4 : 1.9} />
+              <LansaIcon name={icon} size={24} strokeWidth={isActive ? 2.2 : 1.8} />
               {id === 'inbox' && unread > 0 && <span className="sk-nav-badge" aria-hidden>{unread > 9 ? '9+' : unread}</span>}
             </span>
             <span>{label}</span>

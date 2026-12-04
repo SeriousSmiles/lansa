@@ -1,0 +1,49 @@
+import type { SVGProps } from "react";
+
+/**
+ * LANSA's own reusable icon set: rounded 2px line, a soft duotone fill (--li-tint)
+ * and one small signature accent (--li-accent). Colors come from CSS tokens.
+ */
+export type LansaIconName =
+  | "home" | "feed" | "jobs" | "inbox" | "profile" | "bell" | "grid" | "back"
+  | "apply" | "saved" | "connections" | "events" | "certified" | "resume"
+  | "card" | "company" | "learn" | "video" | "search" | "check" | "chevron" | "edit";
+
+const T = { fill: "var(--li-tint, currentColor)", fillOpacity: 0.16, stroke: "none" } as const;
+const A = { fill: "var(--li-accent, hsl(var(--lansa-mango)))", stroke: "none" } as const;
+
+const ICONS: Record<LansaIconName, JSX.Element> = {
+  home: <><path {...T} d="M5 10.5 12 5l7 5.5V19a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" /><path d="M3.5 11.5 12 4.5l8.5 7M6 10v9a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1v-9" /><circle {...A} cx="12" cy="10.5" r="1.4" /></>,
+  feed: <><rect {...T} x="4" y="4" width="16" height="16" rx="4" /><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M8 14h8M8 17h5" /><rect {...A} x="8" y="7.5" width="8" height="3.5" rx="1.2" /></>,
+  jobs: <><rect {...T} x="3.5" y="7.5" width="17" height="12" rx="3" /><rect x="3.5" y="7.5" width="17" height="12" rx="3" /><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17" /><rect {...A} x="10.5" y="11.6" width="3" height="3" rx="1" /></>,
+  inbox: <><path {...T} d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A1.5 1.5 0 0 1 4 15.5z" /><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A1.5 1.5 0 0 1 4 15.5z" /><circle {...A} cx="9" cy="10.5" r="1.2" /><circle {...A} cx="12" cy="10.5" r="1.2" /><circle {...A} cx="15" cy="10.5" r="1.2" /></>,
+  profile: <><circle {...T} cx="12" cy="12" r="8.5" /><circle cx="12" cy="9.5" r="3.2" /><path d="M6.2 18.2c1.3-2.2 3.3-3.3 5.8-3.3s4.5 1.1 5.8 3.3" /><circle cx="12" cy="12" r="8.5" /><circle {...A} cx="18.2" cy="5.8" r="1.6" /></>,
+  bell: <><path {...T} d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0" /><circle {...A} cx="17.5" cy="6" r="2" /></>,
+  grid: <><rect {...T} x="4" y="4" width="7" height="7" rx="2.2" /><rect x="4" y="4" width="7" height="7" rx="2.2" /><rect x="13" y="4" width="7" height="7" rx="2.2" /><rect x="4" y="13" width="7" height="7" rx="2.2" /><rect {...A} x="13" y="13" width="7" height="7" rx="3.5" /></>,
+  back: <><path d="M14.5 5.5 8 12l6.5 6.5" /><circle {...A} cx="18" cy="12" r="1.4" /></>,
+  apply: <><path {...T} d="m4 11 15.5-6.5L14 20l-3-6z" /><path d="m4 11 15.5-6.5L14 20l-3-6zM11 14l8.5-9.5" /><circle {...A} cx="5.5" cy="18.5" r="1.5" /></>,
+  saved: <><path {...T} d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4-6.5 4V5a1 1 0 0 1 1-1z" /><path d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4-6.5 4V5a1 1 0 0 1 1-1z" /><circle {...A} cx="12" cy="9.5" r="1.6" /></>,
+  connections: <><circle {...T} cx="8.5" cy="9" r="3.5" /><circle cx="8.5" cy="9" r="3.5" /><circle cx="16.5" cy="10" r="2.7" /><path d="M3 19c.7-3 2.9-4.6 5.5-4.6S13.3 16 14 19M14.5 15c2.6-.6 5 .8 6 3.5" /><circle {...A} cx="12.6" cy="5" r="1.4" /></>,
+  events: <><rect {...T} x="4" y="5.5" width="16" height="14.5" rx="3" /><rect x="4" y="5.5" width="16" height="14.5" rx="3" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /><path {...A} d="m12 12.3.9 1.9 2 .2-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.2z" /></>,
+  certified: <><circle {...T} cx="12" cy="9.5" r="6" /><circle cx="12" cy="9.5" r="6" /><path d="m9.5 9.5 1.8 1.8 3.3-3.4M8.5 14.5 7 21l5-2.5 5 2.5-1.5-6.5" /><circle {...A} cx="17.5" cy="4.5" r="1.4" /></>,
+  resume: <><path {...T} d="M6 3.5h8.5L19 8v12.5H6z" /><path d="M6 3.5h8.5L19 8v12.5H6zM14.5 3.5V8H19M9 13h7M9 16.5h5" /><circle {...A} cx="10" cy="9" r="1.6" /></>,
+  card: <><rect {...T} x="3" y="6" width="18" height="12" rx="3" /><rect x="3" y="6" width="18" height="12" rx="3" /><path d="M12.5 10.5h5M12.5 13.5h3.5" /><circle {...A} cx="8" cy="12" r="2.2" /></>,
+  company: <><path {...T} d="M4.5 20V7.5L12 4l7.5 3.5V20z" /><path d="M4.5 20V7.5L12 4l7.5 3.5V20M3 20h18M9 10h1.5M13.5 10H15M9 13.5h1.5M13.5 13.5H15" /><rect {...A} x="10.5" y="16.5" width="3" height="3.5" rx="1" /></>,
+  learn: <><path {...T} d="M12 6.5c-2-1.6-4.7-2-8-1.5v13c3.3-.5 6 0 8 1.5 2-1.5 4.7-2 8-1.5V5c-3.3-.5-6-.1-8 1.5z" /><path d="M12 6.5c-2-1.6-4.7-2-8-1.5v13c3.3-.5 6 0 8 1.5 2-1.5 4.7-2 8-1.5V5c-3.3-.5-6-.1-8 1.5zM12 6.5v13" /><circle {...A} cx="16" cy="9.5" r="1.4" /></>,
+  video: <><rect {...T} x="3.5" y="6" width="17" height="12" rx="3" /><rect x="3.5" y="6" width="17" height="12" rx="3" /><path {...A} d="M10.5 9.3v5.4l4.5-2.7z" /></>,
+  search: <><circle {...T} cx="10.5" cy="10.5" r="6" /><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /><circle {...A} cx="8.5" cy="8.5" r="1.3" /></>,
+  check: <path d="m5.5 12.5 4 4 9-9" />,
+  chevron: <path d="m9.5 6 6 6-6 6" />,
+  edit: <><path {...T} d="m15.5 5 3.5 3.5L9 18.5 4.5 19.5 5.5 15z" /><path d="m15.5 5 3.5 3.5L9 18.5 4.5 19.5 5.5 15zM13.5 7l3.5 3.5" /><circle {...A} cx="19" cy="19" r="1.4" /></>,
+};
+
+export interface LansaIconProps extends Omit<SVGProps<SVGSVGElement>, "name"> { name: LansaIconName; size?: number; strokeWidth?: number }
+
+export function LansaIcon({ name, size = 22, strokeWidth = 2, className, ...rest }: LansaIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={strokeWidth}
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" className={`lansa-icon ${className ?? ""}`} {...rest}>
+      {ICONS[name]}
+    </svg>
+  );
+}

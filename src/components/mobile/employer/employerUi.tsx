@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { ArrowLeft, ChevronRight, type LucideIcon } from "lucide-react";
+import { ChevronRight, type LucideIcon } from "lucide-react";
+import { LansaIcon } from "@/components/common/LansaIcon";
 import { Illustration, type IllustrationName } from "@/components/common/Illustration";
 
 /** Shared employer-environment primitives (styles live in index.css under .ee-*). */
@@ -8,7 +9,7 @@ export function EmployerHeader({ title, onBack, backLabel = "Back", actions }: {
     <header className={`ee-header ${onBack ? "has-back" : ""}`}>
       {onBack && (
         <button type="button" className="ee-icon-btn" aria-label={backLabel} onClick={onBack}>
-          <ArrowLeft size={22} />
+          <LansaIcon name="back" size={24} />
         </button>
       )}
       <h1>{title}</h1>

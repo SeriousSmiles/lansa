@@ -29,6 +29,9 @@ export default {
 			'fraunces': ['Fraunces', 'ui-serif', 'Georgia', 'serif'],
 		},
 			colors: {
+				mango: 'hsl(var(--lansa-mango))',
+				coral: 'hsl(var(--lansa-coral))',
+				lagoon: 'hsl(var(--lansa-lagoon))',
 				'dashboard-ink': 'hsl(var(--dashboard-ink))',
 				'home-mist': { DEFAULT: 'hsl(var(--home-mist))', deep: 'hsl(var(--home-mist-deep))' },
 				'dashboard-on-ink': 'hsl(var(--dashboard-on-ink))',
