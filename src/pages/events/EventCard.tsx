@@ -2,7 +2,8 @@ import { roleText } from '@/lib/events/eventModel';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Camera, CheckCircle2, Loader2, ScanLine, Ticket, Trash2 } from 'lucide-react';
+import { ArrowLeft, Camera, CheckCircle2, Loader2, Pencil, Ticket, Trash2, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { EventShell } from '@/components/events/EventShell';
 import { ConnectionCard } from '@/components/events/ConnectionCard';
 import { EventUnavailable, useSession } from './EventCampaign';
@@ -32,6 +33,8 @@ export default function EventCard() {
   const [saved, setSaved] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoErr, setPhotoErr] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const editButton = useRef<HTMLButtonElement>(null);
   const photoInput = useRef<HTMLInputElement>(null);
   // Same owner-bound upload path as profile photos; it does not change the main profile picture.
   const { uploadProfileImage } = useProfileImage({ userId: user?.id, updateProfileData: async () => {} });
@@ -67,6 +70,8 @@ export default function EventCard() {
       await saveMyCard(ev.id, { headline: f.headline.trim(), phone: phone.e164, photo_url: f.photo || null, share_phone: f.share_phone, share_email: f.share_email, share_org: f.share_org, share_photo: f.share_photo, is_shared: true });
       await qc.invalidateQueries({ queryKey: ['event-card', user?.id, reg.id] });
       setSaved('Card saved. Flip it to show your contact QR.');
+      setEditing(false);
+      requestAnimationFrame(() => editButton.current?.focus());
     } catch (e: any) { setErr(e.message || 'Could not save your card.'); }
     finally { setSaving(false); }
   };
@@ -76,7 +81,6 @@ export default function EventCard() {
     catch (e: any) { setErr(e.message); } finally { setSaving(false); }
   };
 
-  const live = !!card?.is_shared;
   const face = {
     first: reg.first_name, last: reg.last_name, headline: f.headline.trim() || null, org: f.share_org ? reg.organization_name : null, role: reg.guest_role, roleStyle: ev.role_style,
     photo: f.share_photo ? f.photo || null : null, eventTitle: ev.title,
@@ -94,10 +98,16 @@ export default function EventCard() {
         </div>
         <Link to={`/e/${slug}/pass`} className="ev-link">Do this later</Link>
       </section>
-    ) : <Link to={`/e/${slug}/pass`} className="ev-backlink"><ArrowLeft className="h-4 w-4" /> My event</Link>}
+    ) : null}
+    <div className="flex items-center justify-between gap-3">
+      <Link to={`/e/${slug}/pass`} className="ev-backlink min-h-11"><ArrowLeft className="h-4 w-4" /> Back to my pass</Link>
+      <Button ref={editButton} type="button" variant="ghost" className="ev-backlink min-h-11" aria-expanded={editing} aria-controls="event-card-editor" onClick={() => setEditing(!editing)} disabled={saving || photoBusy}>
+        {editing ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />} {editing ? 'Close editor' : card ? 'Edit card' : 'Personalize card'}
+      </Button>
+    </div>
     <ConnectionCard face={face} />
-    {live && <Link to={`/e/${slug}/scan`} className="ev-next"><ScanLine className="h-5 w-5" /> Scan someone's card</Link>}
-    <form className="ev-card" noValidate onSubmit={(e) => { e.preventDefault(); save(); }}>
+    {saved && !editing && <p className="ev-ok" role="status">{saved}</p>}
+    {editing && <form id="event-card-editor" className="ev-card" noValidate onSubmit={(e) => { e.preventDefault(); save(); }}>
       <h2 className="ev-step-title">{card ? 'Edit your card' : 'Make your connection card'}</h2>
       <div className="ev-readonly"><span>{reg.first_name} {reg.last_name}</span><span>{user.email}</span></div>
       <div className="ev-photo-row">
@@ -123,6 +133,6 @@ export default function EventCard() {
       {saved && <p className="ev-ok" role="status">{saved}</p>}
       <div className="ev-actions"><button type="submit" className="ev-next" disabled={saving}>{saving ? <Loader2 className="h-5 w-5 animate-spin" /> : card?.is_shared ? 'Save changes' : 'Save & share my card'}</button></div>
       {card?.is_shared && <button type="button" className="ev-link" onClick={stopSharing} disabled={saving}>Stop sharing my card</button>}
-    </form>
+    </form>}
   </>);
 }

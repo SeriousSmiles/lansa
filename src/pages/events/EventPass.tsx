@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import QRCode from 'qrcode';
-import { CheckCircle2, ChevronRight, Loader2, Mail, RotateCw, ScanLine, Sparkles, Users } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Loader2, LogOut, Mail, RotateCw, ScanLine, Sparkles, Users } from 'lucide-react';
+import { useUnifiedAuth } from '@/contexts/UnifiedAuthProvider';
+import { eventAppAction } from '@/lib/events/eventAppAction';
+import { Button } from '@/components/ui/button';
 import { roleText } from '@/lib/events/eventModel';
 import { EventDetails } from '@/components/events/EventDetails';
 import { EventShell } from '@/components/events/EventShell';
@@ -17,6 +20,10 @@ export default function EventPass() {
   const session = useSession();
   const qc = useQueryClient();
   const user = session?.user;
+  const auth = useUnifiedAuth();
+  const appAction = eventAppAction(auth);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
   const { data: ev, isLoading } = useQuery({ queryKey: ['event', slug], queryFn: () => fetchCampaignBySlug(slug) });
   const { data: host } = useQuery({ queryKey: ['event-host', slug], queryFn: () => fetchHostName(slug), enabled: !!ev?.is_published });
   const regKey = ['event-reg', ev?.id, user?.id];
@@ -45,9 +52,24 @@ export default function EventPass() {
   const stale = reg.email_status === 'sending' && reg.email_claimed_at && Date.now() - new Date(reg.email_claimed_at).getTime() > 120_000;
   const finalFail = reg.email_status === 'failed' && !reg.email_next_attempt_at;
   const status = reg.email_status;
+  const signOut = async () => {
+    setSigningOut(true); setSignOutError(null);
+    try {
+      const { error } = await auth.signOut();
+      if (error) setSignOutError('Could not sign out. Please try again.');
+    } catch { setSignOutError('Could not sign out. Please try again.'); }
+    finally { setSigningOut(false); }
+  };
 
   return shell(
     <>
+      <nav className="flex flex-wrap items-center justify-between gap-2" aria-label="LANSA account">
+        {!auth.loading && auth.user?.id === user.id && <Link to={appAction.to} className="ev-backlink min-h-11">{appAction.label}<ChevronRight className="h-4 w-4 shrink-0" /></Link>}
+        <Button type="button" variant="ghost" className="ev-backlink min-h-11" onClick={signOut} disabled={signingOut}>
+          {signingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />} Sign out
+        </Button>
+      </nav>
+      {signOutError && <p className="ev-error" role="alert">{signOutError}</p>}
       <section className="ev-pass" aria-label="Your pass">
         <div className="ev-pass-top">
           <span className="ev-pass-tag">{reg.checked_in_at ? 'Checked in' : 'Admission pass'}</span>

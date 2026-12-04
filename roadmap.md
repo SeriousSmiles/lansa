@@ -1,5 +1,11 @@
 # Dashboard alignment
 
+## Event pass and connection card
+- [x] Add sign-out and a completion-aware LANSA entry without bottom navigation.
+- [x] Keep the connection card focused with back navigation and button-revealed editing.
+- [x] Verify isolated mobile/desktop navigation, role destinations, card editing/save/retry, sign-out/retry; 48 event tests and preview build pass.
+- [ ] Verify these controls in a live signed-in account. Blocker: external Supabase does not provide a sandbox session; no credentials requested or production data changed.
+
 ## Resume editor reality check
 - [x] Replace disconnected/free-form controls with guided content and design edits using one document state.
 - [x] Keep A4 and US Letter dimensions fixed, paginate overflow, and use the same pages for preview and PDF export.
