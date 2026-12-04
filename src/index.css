@@ -994,6 +994,9 @@
 .cx-card-inner { position: relative; aspect-ratio: 3 / 4; max-height: 74dvh; width: 100%; margin: 0 auto; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
 .cx-card.is-back .cx-card-inner { transform: rotateY(180deg); }
 .cx-face { position: absolute; inset: 0; border-radius: 30px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 30px 60px -24px hsl(var(--ev-navy) / .55); }
+/* Explicitly hide the inactive face: iOS can composite its positioned children
+   through the back despite backface-visibility on their parent. */
+.cx-face[aria-hidden="true"] { visibility: hidden; pointer-events: none; }
 .cx-front { background: hsl(var(--ev-navy)); color: #fff; }
 .cx-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cx-initials { display: grid; place-items: center; font: 900 clamp(72px, 26vw, 140px)/1 'Urbanist', sans-serif; letter-spacing: -.04em; background: radial-gradient(circle at 70% 20%, hsl(var(--ev-accent) / .55), transparent 55%), linear-gradient(160deg, hsl(215 85% 50%), hsl(var(--ev-navy))); color: hsl(0 0% 100% / .92); }
