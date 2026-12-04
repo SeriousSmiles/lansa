@@ -1,199 +1,83 @@
-/**
- * Notifications Page
- * Full page view of all notifications
- */
-
-import { Illustration } from "@/components/common/Illustration";
-import { useEffect, useState } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useAuth, useUserState } from '@/contexts/UnifiedAuthProvider';
 import { PortalPageShell } from '@/components/dashboard/portal/PortalPageShell';
-import { Card, CardContent } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { EmployerHeader } from '@/components/mobile/employer/employerUi';
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Badge } from '@/components/ui/badge';
-import { notificationService, type Notification } from '@/services/notificationService';
-import { productUpdatesService, type ProductUpdate } from '@/services/productUpdatesService';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Illustration } from '@/components/common/Illustration';
+import { LansaIcon } from '@/components/common/LansaIcon';
+import { notificationService } from '@/services/notificationService';
+import { productUpdatesService } from '@/services/productUpdatesService';
 import { NotificationItem } from '@/components/notifications/NotificationItem';
 import { ProductUpdateItem } from '@/components/notifications/ProductUpdateItem';
+import { groupNotifications } from '@/components/notifications/notificationViewModel';
 import { useNotifications } from '@/contexts/NotificationContext';
-import { CheckCheck, Inbox, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function Notifications() {
   const { user } = useAuth();
-  const { unreadCount, unseenUpdatesCount, refreshCounts } = useNotifications();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [updates, setUpdates] = useState<ProductUpdate[]>([]);
-  const [isLoadingNotifs, setIsLoadingNotifs] = useState(true);
-  const [isLoadingUpdates, setIsLoadingUpdates] = useState(true);
-
-  useEffect(() => {
-    loadNotifications();
-    loadUpdates();
-  }, []);
-
-  const loadNotifications = async () => {
+  const { userType } = useUserState();
+  const navigate = useNavigate();
+  const [tab, setTab] = useState('activity');
+  const [marking, setMarking] = useState(false);
+  const { unreadCount, unseenUpdatesCount, refreshCounts, markAllAsRead } = useNotifications();
+  const history = useInfiniteQuery({
+    queryKey: ['notification-history', user?.id, 'activity'],
+    queryFn: ({ pageParam }) => notificationService.getAllNotifications(50, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) => last.length === 50 ? pages.length * 50 : undefined,
+    enabled: !!user?.id,
+    staleTime: 30_000,
+  });
+  const updates = useQuery({
+    queryKey: ['notification-history', user?.id, 'updates'],
+    queryFn: () => productUpdatesService.getRecentUpdates(20),
+    enabled: !!user?.id && tab === 'updates',
+    staleTime: 60_000,
+  });
+  const groups = groupNotifications(history.data?.pages.flat() || [], tab === 'unread');
+  const loading = tab === 'updates' ? updates.isLoading : history.isLoading;
+  const failed = tab === 'updates' ? updates.isError : history.isError;
+  const count = tab === 'updates' ? unseenUpdatesCount : unreadCount;
+  const markAll = async () => {
+    setMarking(true);
     try {
-      setIsLoadingNotifs(true);
-      const data = await notificationService.getAllNotifications(50);
-      setNotifications(data);
-    } catch (error) {
-      console.error('Error loading notifications:', error);
-      toast.error('Failed to load notifications');
-    } finally {
-      setIsLoadingNotifs(false);
-    }
+      if (tab === 'updates') {
+        await productUpdatesService.markAllUpdatesAsSeen();
+        await refreshCounts();
+      } else {
+        await markAllAsRead();
+        await history.refetch();
+      }
+    } catch { toast.error('Could not update your activity. Please try again.'); }
+    finally { setMarking(false); }
   };
+  const actions = <Button variant="ghost" size="icon" className="min-h-11 min-w-11" disabled={!count || marking} onClick={markAll} aria-label={tab === 'updates' ? 'Mark all updates as seen' : 'Mark all notifications as read'} title={tab === 'updates' ? 'Mark all updates as seen' : 'Mark all notifications as read'}><LansaIcon name="check" size={23} /></Button>;
+  const content = <div className="nt-screen w-full min-w-0">
+    <div className="lg:hidden"><EmployerHeader title="Notifications" onBack={() => navigate(userType === 'employer' ? '/employer-dashboard?tab=home' : '/dashboard')} backLabel="Back to Home" actions={actions} /></div>
+    <header className="nt-desktop-head hidden lg:flex"><h1>Notifications</h1>{actions}</header>
+    <div className="nt-filters">
+      <Tabs value={tab} onValueChange={setTab} className="w-full">
+        <TabsList className="nt-tabs">
+          <TabsTrigger value="activity">Activity</TabsTrigger>
+          <TabsTrigger value="unread">Unread{unreadCount > 0 && <span className="nt-count">{unreadCount}</span>}</TabsTrigger>
+          <TabsTrigger value="updates">Updates{unseenUpdatesCount > 0 && <span className="nt-count">{unseenUpdatesCount}</span>}</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </div>
+    <div className="nt-content" role="tabpanel" aria-label={tab === 'updates' ? 'LANSA updates' : tab === 'unread' ? 'Unread activity' : 'All activity'}>
+      {loading ? <div role="status" aria-label="Loading notifications" className="nt-loading">{[0,1,2,3].map(i=><div key={i} className="flex gap-3 py-5"><span className="ee-skeleton h-11 w-11 shrink-0 rounded-lg" /><span className="flex-1 space-y-2"><span className="ee-skeleton block h-4 w-3/4" /><span className="ee-skeleton block h-3 w-full" /></span></div>)}</div>
+      : failed ? <div role="alert" className="nt-empty"><LansaIcon name="refresh" size={36} /><h2>Activity couldn’t load</h2><Button variant="outline" onClick={() => tab === 'updates' ? updates.refetch() : history.refetch()}>Try again</Button></div>
+      : tab === 'updates' ? updates.data?.length ? <div className="nt-update-list">{updates.data.map(update=><ProductUpdateItem key={update.id} update={update} />)}</div> : <Empty title="No updates yet" />
+      : groups.length ? groups.map(group=><section key={group.label} className="nt-group" aria-label={group.label}><h2>{group.label}</h2>{group.items.map(notification=><NotificationItem key={notification.id} notification={notification} onChanged={() => { void history.refetch(); }} />)}</section>) : <Empty title={tab === 'unread' ? 'You’re all caught up' : 'All quiet for now'} />}
+      {tab !== 'updates' && history.hasNextPage && <div className="nt-more"><Button variant="outline" disabled={history.isFetchingNextPage} onClick={() => history.fetchNextPage()}>{history.isFetchingNextPage ? 'Loading…' : 'Load older activity'}</Button></div>}
+    </div>
+  </div>;
+  return <PortalPageShell fullBleed className={userType === 'employer' ? 'employer-theme' : 'seeker-theme'}>{content}</PortalPageShell>;
+}
 
-  const loadUpdates = async () => {
-    try {
-      setIsLoadingUpdates(true);
-      const data = await productUpdatesService.getRecentUpdates(20);
-      setUpdates(data);
-    } catch (error) {
-      console.error('Error loading updates:', error);
-      toast.error('Failed to load updates');
-    } finally {
-      setIsLoadingUpdates(false);
-    }
-  };
-
-  const handleMarkAllRead = async () => {
-    try {
-      await notificationService.markAllAsRead();
-      await loadNotifications();
-      await refreshCounts();
-      toast.success('All notifications marked as read');
-    } catch (error) {
-      console.error('Error marking all as read:', error);
-      toast.error('Failed to mark all as read');
-    }
-  };
-
-  const handleMarkAllSeen = async () => {
-    try {
-      await productUpdatesService.markAllUpdatesAsSeen();
-      await refreshCounts();
-      toast.success('All updates marked as seen');
-    } catch (error) {
-      console.error('Error marking updates as seen:', error);
-      toast.error('Failed to mark updates as seen');
-    }
-  };
-
-  const tabs = (
-    <Tabs defaultValue="inbox" className="w-full">
-              <TabsList className="w-full grid grid-cols-2">
-                <TabsTrigger value="inbox" className="relative">
-                  <Inbox className="h-4 w-4 mr-2" />
-                  Inbox
-                  {unreadCount > 0 && (
-                    <Badge variant="default" className="ml-2">
-                      {unreadCount}
-                    </Badge>
-                  )}
-                </TabsTrigger>
-                <TabsTrigger value="updates" className="relative">
-                  <Sparkles className="h-4 w-4 mr-2" />
-                  What's New
-                  {unseenUpdatesCount > 0 && (
-                    <Badge variant="default" className="ml-2">
-                      {unseenUpdatesCount}
-                    </Badge>
-                  )}
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="inbox" className="mt-6">
-                <div className="space-y-4">
-                  {unreadCount > 0 && (
-                    <div className="flex justify-end">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleMarkAllRead}
-                      >
-                        <CheckCheck className="h-4 w-4 mr-2" />
-                        Mark all as read
-                      </Button>
-                    </div>
-                  )}
-                  
-                  {isLoadingNotifs ? (
-                    <div className="text-center py-12 text-muted-foreground">
-                      Loading notifications...
-                    </div>
-                  ) : notifications.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-                      <Illustration name="notifications" size={160} className="mb-4" />
-                      <p className="font-semibold text-foreground">All quiet for now</p>
-                      <p className="text-sm">New notifications will show up here.</p>
-                    </div>
-                  ) : (
-                    <ScrollArea className="h-[600px] pr-4">
-                      <div className="space-y-2">
-                        {notifications.map((notification) => (
-                          <NotificationItem
-                            key={notification.id}
-                            notification={notification}
-                          />
-                        ))}
-                      </div>
-                    </ScrollArea>
-                  )}
-                </div>
-              </TabsContent>
-
-              <TabsContent value="updates" className="mt-6">
-                <div className="space-y-4">
-                  {unseenUpdatesCount > 0 && (
-                    <div className="flex justify-end">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleMarkAllSeen}
-                      >
-                        <CheckCheck className="h-4 w-4 mr-2" />
-                        Mark all as seen
-                      </Button>
-                    </div>
-                  )}
-                  
-                  {isLoadingUpdates ? (
-                    <div className="text-center py-12 text-muted-foreground">
-                      Loading updates...
-                    </div>
-                  ) : updates.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-                      <Illustration name="learning" size={160} className="mb-4" />
-                      <p className="font-semibold text-foreground">No updates yet</p>
-                    </div>
-                  ) : (
-                    <ScrollArea className="h-[600px] pr-4">
-                      <div className="space-y-2">
-                        {updates.map((update) => (
-                          <ProductUpdateItem key={update.id} update={update} />
-                        ))}
-                      </div>
-                    </ScrollArea>
-                  )}
-                </div>
-              </TabsContent>
-    </Tabs>
-  );
-
-  return (
-    <PortalPageShell
-      eyebrow="Comms"
-      title="Notifications"
-      subtitle="Inbox, updates, and what's new on Lansa, all in one place."
-    >
-      <div className="max-w-4xl mx-auto">
-        <Card>
-          <CardContent className="pt-6">{tabs}</CardContent>
-        </Card>
-      </div>
-    </PortalPageShell>
-  );
+function Empty({ title }: { title: string }) {
+  return <div className="nt-empty"><Illustration name="notifications" size={150} /><h2>{title}</h2></div>;
 }

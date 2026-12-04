@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Modernize notifications with a compact phone header, activity/unread/update filters, grouped history, and working read/delete actions.
+- [x] Verify notification presentation and actions with isolated phone/desktop data and regression tests.
+- [ ] Verify notification history with live signed-in data (blocked: user-managed Supabase cannot provide a sandbox session).
 - [x] Restyle event listing cards with top photos, organizer marks, and spacious details; verified phone/desktop with isolated event data.
 - [x] Connect mobile Digital card entries to the shared QR generator and phone drawer; verify generation, download, copy, and dismissal with isolated phone/desktop data.
 - [ ] Verify profile QR sharing with live signed-in data (blocked: user-managed Supabase cannot provide a sandbox session).
