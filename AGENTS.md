@@ -62,3 +62,7 @@
 - Supporting colors are tokens --lansa-mango/-coral/-lagoon (with -ink variants) in index.css; use them as tints and accents so screens stay light without new hard-coded hues.
 - Phone screen headers share one rule (safe area + 56px bar, 16px gutter, 22px title) in index.css for .ee-header and .sk-home-bar; never add per-screen header padding.
 - The seeker "next step" is chosen only by nextStepFor in seekerHomeModel (tested), so new and returning members always see one journey-ordered action.
+
+# Loading performance
+- UnifiedAuthProvider runs its account checks once per signed-in user (one parallel batch); token refreshes/tab-focus re-sign-ins for the same user only update the session, and a localStorage snapshot (no tokens) renders returning visits instantly while it refreshes. Reuse its certification/role state instead of re-querying per screen.
+- Per-user screen data (e.g. profile-completion) goes through TanStack Query with a user-scoped key listed in PRIVATE_EVENT_QUERY_ROOTS so revisits are instant and account switches clear it.

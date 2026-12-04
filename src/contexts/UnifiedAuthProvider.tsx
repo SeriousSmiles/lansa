@@ -3,6 +3,33 @@ import { Session } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
+interface AuthSnapshot {
+  userType?: 'job_seeker' | 'employer' | 'mentor';
+  careerPath?: any;
+  hasCompletedOnboarding: boolean;
+  lansaCertified: boolean;
+  verified: boolean;
+  isAdmin: boolean;
+  organizationId?: string;
+  organizationRole?: any;
+  hasPendingOrgRequest: boolean;
+  displayName?: string;
+}
+// Last known account state (no tokens or personal details), reused only for the same signed-in user.
+const SNAP_KEY = "lansa:auth-snapshot:v1";
+function readAuthSnapshot(userId: string): AuthSnapshot | null {
+  try {
+    const raw = localStorage.getItem(SNAP_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw);
+    return v?.userId === userId && v.data?.userType ? v.data as AuthSnapshot : null;
+  } catch { return null; }
+}
+function writeAuthSnapshot(userId: string, data: AuthSnapshot) {
+  try { localStorage.setItem(SNAP_KEY, JSON.stringify({ userId, data })); } catch { /* storage full or blocked */ }
+}
+function clearAuthSnapshot() { try { localStorage.removeItem(SNAP_KEY); } catch { /* ignore */ } }
+
 // ─── Types ───────────────────────────────────────────────────────────
 
 type CareerPath = "student" | "job_seeker" | "freelancer" | "entrepreneur" | "visionary" | "business";
@@ -68,11 +95,12 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
   const inFlightRef = React.useRef(false);
   const initializedRef = React.useRef(false);
   const previousUserTypeRef = React.useRef<'job_seeker' | 'employer' | 'mentor'>();
+  const loadedUserRef = React.useRef<string | undefined>();
 
   // ─── Fetch all user data in one batch ────────────────────────────
   const fetchAllUserData = React.useCallback(async (userId: string) => {
     // Single batch: profile, answers, org membership, certification, admin role
-    const [profileResult, answersResult, orgResult, certResult, adminResult] = await Promise.all([
+    const [profileResult, answersResult, orgResult, certResult, adminResult, pendingResult] = await Promise.all([
       supabase
         .from("user_profiles")
         .select("onboarding_completed, name")
@@ -100,6 +128,13 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
         .eq("user_id", userId)
         .eq("role", "admin")
         .maybeSingle(),
+      supabase
+        .from("organization_memberships")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("is_active", false)
+        .limit(1)
+        .maybeSingle(),
     ]);
 
     // Onboarding: complete if EITHER flag is true AND user_type is set
@@ -119,13 +154,7 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
         });
     }
 
-    // Pending org requests (separate query, depends on nothing above)
-    const { data: pendingRequests } = await supabase
-      .from("organization_memberships")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("is_active", false)
-      .maybeSingle();
+    const pendingRequests = pendingResult.data;
 
     // Resolve userType with fallback to prevent race condition
     const currentUserType = answersResult.data?.user_type as 'job_seeker' | 'employer' | 'mentor' | undefined;
@@ -158,6 +187,7 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
       const { data: { session: currentSession } } = await supabase.auth.getSession();
 
       if (!currentSession) {
+        clearAuthSnapshot();
         setSession(null);
         setUser(null);
         setUserType(undefined);
@@ -174,14 +204,42 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
 
       const userId = currentSession.user.id;
 
+      // Returning visit: show the last known account state right away and
+      // refresh it quietly, instead of blocking every screen on six checks.
+      if (!initializedRef.current) {
+        const snap = readAuthSnapshot(userId);
+        if (snap) {
+          applyData(currentSession, snap);
+          loadedUserRef.current = userId;
+          initializedRef.current = true;
+          setLoading(false);
+        }
+      }
+
       // Fetch all data BEFORE setting session, prevents race condition where
       // isAuthenticated becomes true before hasCompletedOnboarding is set,
       // causing DefaultRoute to incorrectly redirect to /onboarding.
       const data = await fetchAllUserData(userId);
 
-      // Update display name if we got one from DB
-      // Now set ALL state atomically, session + user data in same render cycle
-      // This prevents DefaultRoute from seeing isAuthenticated=true before hasCompletedOnboarding is set
+      applyData(currentSession, data);
+      writeAuthSnapshot(userId, data);
+      loadedUserRef.current = userId;
+
+      initializedRef.current = true;
+    } catch (error) {
+      console.error("Error loading auth state:", error);
+      setSession(null);
+      setUser(null);
+    } finally {
+      inFlightRef.current = false;
+      setLoading(false);
+      setIsRefreshing(false);
+    }
+  }, [fetchAllUserData]);
+
+  // Set session + account state in one render so routing never sees a half state.
+  function applyData(currentSession: Session, data: AuthSnapshot) {
+      const userId = currentSession.user.id;
       setSession(currentSession);
       setUser({
         id: userId,
@@ -208,18 +266,7 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
       setOrganizationId(data.organizationId);
       setOrganizationRole(data.organizationRole);
       setHasPendingOrgRequest(data.hasPendingOrgRequest);
-
-      initializedRef.current = true;
-    } catch (error) {
-      console.error("Error loading auth state:", error);
-      setSession(null);
-      setUser(null);
-    } finally {
-      inFlightRef.current = false;
-      setLoading(false);
-      setIsRefreshing(false);
-    }
-  }, [fetchAllUserData]);
+  }
 
   // ─── Refresh (exposed to consumers) ──────────────────────────────
   const refreshUserState = React.useCallback(async () => {
@@ -252,7 +299,15 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
         setLoading(false);
         setIsRefreshing(false);
         previousUserTypeRef.current = undefined;
+        loadedUserRef.current = undefined;
+        clearAuthSnapshot();
       } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        // A token refresh or tab-focus re-sign-in for the same account changes
+        // nothing about roles or onboarding, so don't re-run every check.
+        if (initializedRef.current && newSession?.user.id === loadedUserRef.current) {
+          setSession(newSession);
+          return;
+        }
         if (!initializedRef.current) {
           setLoading(true);
         } else {

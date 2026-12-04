@@ -8,7 +8,7 @@ import { PortalDistricts } from "./tiles/PortalDistricts";
 import { ActivityStream } from "./activity/ActivityStream";
 import { PortalMessagesCard } from "./messages/PortalMessagesCard";
 import { useDashboardPanel } from "./useDashboardPanel";
-import { useAuth } from "@/contexts/UnifiedAuthProvider";
+import { useAuth, useUnifiedAuth } from "@/contexts/UnifiedAuthProvider";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -27,17 +27,11 @@ interface PortalShellProps {
 export function PortalShell({ userName, role, goal, openAIPlan }: PortalShellProps) {
   const { openPanel } = useDashboardPanel();
   const { user } = useAuth();
+  const { lansaCertified, verified, loading: authLoading } = useUnifiedAuth();
   const navigate = useNavigate();
   const completion = useProfileCompletion(user?.id);
-  const [certified, setCertified] = useState<boolean | null>(null);
-  useEffect(() => {
-    if (!user?.id) return;
-    let active = true;
-    supabase.from("user_certifications").select("lansa_certified,verified").eq("user_id", user.id).maybeSingle().then(({ data }) => {
-      if (active) setCertified(Boolean(data?.lansa_certified && data?.verified));
-    });
-    return () => { active = false; };
-  }, [user?.id]);
+  // Certification is already known from the sign-in check; no extra request per visit.
+  const certified: boolean | null = authLoading ? null : Boolean(lansaCertified && verified);
   const nextStep = completion.missing_steps[0];
   const profileNeedsWork = !completion.is_complete && Boolean(nextStep);
   const loading = completion.loading || certified === null;
