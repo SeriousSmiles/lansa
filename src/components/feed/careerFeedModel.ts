@@ -13,11 +13,26 @@ export const BODY_MAX = 600;
 export const TITLE_MAX = 120;
 export const URL_MAX = 500;
 
+export const IMAGE_RATIOS = [
+  { id: "square", label: "Square", ratio: 1, dimensions: "1:1" },
+  { id: "portrait", label: "Portrait", ratio: 4 / 5, dimensions: "4:5" },
+  { id: "landscape", label: "Landscape", ratio: 16 / 9, dimensions: "16:9" },
+] as const;
+export type ImageRatio = (typeof IMAGE_RATIOS)[number]["id"];
+export const IMAGE_MAX_BYTES = 8 * 1024 * 1024;
+export function validatePostImage(file: { type: string; size: number }): string | null {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return "Choose a JPG, PNG or WebP picture.";
+  if (file.size <= 0 || file.size > IMAGE_MAX_BYTES) return "Choose a picture smaller than 8 MB.";
+  return null;
+}
+
 export interface PostDraft {
   category: FeedCategory;
   title?: string;
   body: string;
   work_url?: string;
+  image_path?: string;
+  image_ratio?: ImageRatio;
 }
 
 const HTTPS_RE = /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s<>"]*)?$/i;
@@ -51,8 +66,10 @@ export function validatePost(d: PostDraft): { ok: true; value: PostDraft } | { o
   if (title.length > TITLE_MAX) errors.title = `Keep the title under ${TITLE_MAX} characters.`;
   if (d.category === "work_sample" && !title) errors.title = "Give your work sample a title.";
   if (url && !isSafeHttpsUrl(url)) errors.work_url = "Use a full link that starts with https://";
+  if (d.image_path && (!IMAGE_RATIOS.some((r) => r.id === d.image_ratio) || !/^[a-f0-9-]+\/[a-f0-9-]+\.webp$/.test(d.image_path))) errors.image_path = "Choose a valid picture and framing.";
+  if (!d.image_path && d.image_ratio) errors.image_ratio = "Add a picture first.";
   if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, value: { category: d.category, body, title: title || undefined, work_url: url || undefined } };
+  return { ok: true, value: { category: d.category, body, title: title || undefined, work_url: url || undefined, ...(d.image_path ? { image_path: d.image_path, image_ratio: d.image_ratio } : {}) } };
 }
 
 export function initials(name?: string | null): string {

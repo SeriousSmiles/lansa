@@ -352,6 +352,8 @@ export type Database = {
           category: string
           created_at: string
           id: string
+          image_path: string | null
+          image_ratio: string | null
           title: string | null
           updated_at: string
           work_url: string | null
@@ -365,6 +367,8 @@ export type Database = {
           category?: string
           created_at?: string
           id?: string
+          image_path?: string | null
+          image_ratio?: string | null
           title?: string | null
           updated_at?: string
           work_url?: string | null
@@ -377,6 +381,8 @@ export type Database = {
           category?: string
           created_at?: string
           id?: string
+          image_path?: string | null
+          image_ratio?: string | null
           title?: string | null
           updated_at?: string
           work_url?: string | null
@@ -3678,6 +3684,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           users_updated: number
+        }[]
+      }
+      career_author_photos: {
+        Args: { p_authors: string[] }
+        Returns: {
+          author_id: string
+          photo_url: string
         }[]
       }
       check_mentor_video_limit: { Args: { _user_id: string }; Returns: boolean }

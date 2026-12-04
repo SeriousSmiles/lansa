@@ -7,12 +7,19 @@ import type { SVGProps } from "react";
 export type LansaIconName =
   | "home" | "feed" | "jobs" | "inbox" | "profile" | "bell" | "grid" | "back"
   | "apply" | "saved" | "connections" | "events" | "certified" | "resume"
-  | "card" | "company" | "learn" | "video" | "search" | "check" | "chevron" | "edit";
+  | "card" | "company" | "learn" | "video" | "search" | "check" | "chevron" | "edit"
+  | "image" | "share" | "refresh" | "close" | "delete" | "link";
 
 const T = { fill: "var(--li-tint, currentColor)", fillOpacity: 0.16, stroke: "none" } as const;
 const A = { fill: "var(--li-accent, hsl(var(--lansa-mango)))", stroke: "none" } as const;
 
 const ICONS: Record<LansaIconName, JSX.Element> = {
+  image: <><rect {...T} x="3.5" y="4" width="17" height="16" rx="3" /><rect x="3.5" y="4" width="17" height="16" rx="3" /><path d="m4 17 5-5 4 4 3-3 4 4" /><circle {...A} cx="15.5" cy="8.5" r="1.8" /></>,
+  share: <><path {...T} d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5M12 15V3m-4 4 4-4 4 4" /><circle {...A} cx="19" cy="7" r="1.5" /></>,
+  refresh: <><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5M4 14a8 8 0 0 0 14 4l3-3m0 5v-5h-5" /><circle {...A} cx="12" cy="12" r="1.6" /></>,
+  close: <path d="m6 6 12 12M18 6 6 18" />,
+  delete: <><path {...T} d="m6 7 1 13h10l1-13" /><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /><circle {...A} cx="19" cy="4" r="1.2" /></>,
+  link: <><path d="m9 15 6-6M8 10l-3 3a4 4 0 0 0 6 6l3-3M10 8l3-3a4 4 0 0 1 6 6l-3 3" /><circle {...A} cx="5" cy="5" r="1.5" /></>,
   home: <><path {...T} d="M5 10.5 12 5l7 5.5V19a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" /><path d="M3.5 11.5 12 4.5l8.5 7M6 10v9a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1v-9" /><circle {...A} cx="12" cy="10.5" r="1.4" /></>,
   feed: <><rect {...T} x="4" y="4" width="16" height="16" rx="4" /><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M8 14h8M8 17h5" /><rect {...A} x="8" y="7.5" width="8" height="3.5" rx="1.2" /></>,
   jobs: <><rect {...T} x="3.5" y="7.5" width="17" height="12" rx="3" /><rect x="3.5" y="7.5" width="17" height="12" rx="3" /><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17" /><rect {...A} x="10.5" y="11.6" width="3" height="3" rx="1" /></>,

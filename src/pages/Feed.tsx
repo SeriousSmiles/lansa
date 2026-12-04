@@ -13,11 +13,26 @@ import { learningJobFeedService, type LearningJobListing } from "@/services/lear
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { SEOHead } from "@/components/SEOHead";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { LansaIcon } from "@/components/common/LansaIcon";
+import { FeedAvatar } from "@/components/feed/FeedAvatar";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const FILTERS: { id: FeedFilter; label: string }[] = [{ id: "all", label: "All" }, ...FEED_CATEGORIES.map((c) => ({ id: c.id as FeedFilter, label: c.label })), { id: "saved", label: "Saved" }];
 
 export default function Feed() {
   const { user } = useAuth();
+  const { data: identity } = useQuery({
+    queryKey: ["profile-completion", user?.id, "feed-identity"],
+    enabled: !!user?.id, staleTime: 60_000,
+    queryFn: async () => {
+      if (!user?.id) return null;
+      const { data, error } = await supabase.from("user_profiles").select("name,profile_image").eq("user_id", user.id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
   const navigate = useNavigate();
   const { postId } = useParams();
   const [params, setParams] = useSearchParams();
@@ -99,7 +114,7 @@ export default function Feed() {
     : { t: `No ${FILTERS.find((f) => f.id === filter)?.label.toLowerCase()} yet`, d: "Try another category or share your own." }, [filter]);
 
   const list = (
-    <div className="flex flex-col gap-3" aria-live="polite" aria-busy={state === "loading"}>
+    <div className="sk-post-list" aria-live="polite" aria-busy={state === "loading"}>
       {state === "loading" && [0, 1, 2].map((i) => <div key={i} className="ee-skeleton h-40" />)}
       {state === "error" && (
         <div className="ee-empty"><h3>Feed didn't load</h3><p>Check your connection and try again.</p><button className="ee-secondary mt-2" onClick={load}><RefreshCw size={16} />Retry</button></div>
@@ -116,17 +131,17 @@ export default function Feed() {
       <h2 className="ee-section-label">On LANSA now</h2>
       <div className="ee-group">
         {jobs.map((j) => (
-          <button key={j.id} className="ee-row" onClick={() => navigate(`/jobs?job=${j.id}`)}>
-            <span className="ee-row-icon"><Briefcase size={18} /></span>
+          <Button variant="ghost" key={j.id} className="ee-row !h-auto !justify-start !text-left" onClick={() => navigate(`/jobs?job=${j.id}`)}>
+            <span className="ee-row-icon"><LansaIcon name="jobs" size={20} /></span>
             <span className="ee-row-text"><span className="ee-row-label">{j.title}</span><span className="ee-row-detail">{[j.organizations?.name || j.companies?.name, j.location].filter(Boolean).join(" · ") || "Open role"}</span></span>
-            <span className="ee-row-trail"><ChevronRight size={18} /></span>
-          </button>
+            <span className="ee-row-trail"><LansaIcon name="chevron" size={18} /></span>
+          </Button>
         ))}
-        <button className="ee-row" onClick={() => navigate("/resources")}>
-          <span className="ee-row-icon"><BookOpen size={18} /></span>
+        <Button variant="ghost" className="ee-row !h-auto !justify-start !text-left" onClick={() => navigate("/resources")}>
+          <span className="ee-row-icon"><LansaIcon name="learn" size={20} /></span>
           <span className="ee-row-text"><span className="ee-row-label">Resources & learning</span><span className="ee-row-detail">Guides, videos and certification prep</span></span>
-          <span className="ee-row-trail"><ChevronRight size={18} /></span>
-        </button>
+          <span className="ee-row-trail"><LansaIcon name="chevron" size={18} /></span>
+        </Button>
       </div>
     </section>
   );
@@ -140,13 +155,15 @@ export default function Feed() {
   return (
     <PortalPageShell fullBleed>
       <SEOHead title="Feed | Lansa" description="Career updates and work samples from LANSA members." canonical="https://lansa.online/feed" />
-      <div className="seeker-theme ee-screen sk-page">
+      <div className="seeker-theme ee-screen sk-page sk-feed-page">
         <div className={`sk-feed-layout ${postId ? "has-detail" : ""}`}>
           <div className="sk-feed-list">
-            <EmployerHeader title="Feed" actions={<button className="ee-icon-btn" aria-label="Refresh feed" onClick={load}><RefreshCw size={20} /></button>} />
+            <EmployerHeader title="Feed" actions={<Button variant="ghost" className="ee-icon-btn" aria-label="Refresh feed" onClick={load}><LansaIcon name="refresh" size={22} /></Button>} />
             <div className="ee-body">
+              <section className="sk-feed-intro" aria-label="Your community"><span className="sk-feed-eyebrow"><LansaIcon name="connections" size={17} />THE LANSA COMMUNITY</span><h2>Small wins.<br /><span>Big possibilities.</span></h2></section>
+              <Button variant="ghost" className="sk-feed-prompt" onClick={() => setComposeOpen(true)} aria-label="Create a post"><FeedAvatar name={identity?.name} photo={identity?.profile_image} /><span><strong>What’s your next chapter?</strong><small>Share a moment, a milestone or your work</small></span><span className="sk-feed-prompt-icon"><LansaIcon name="image" size={23} /></span></Button>
               <div className="ee-chips" role="toolbar" aria-label="Filter feed">
-                {FILTERS.map((f) => <button key={f.id} className="ee-chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}
+                {FILTERS.map((f) => <Button variant="ghost" key={f.id} className="ee-chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</Button>)}
               </div>
               {list}
               {fromLansa}
@@ -159,10 +176,10 @@ export default function Feed() {
             </div>
           )}
         </div>
-        {!composeOpen && <button className="sk-fab" onClick={() => setComposeOpen(true)} aria-label="Share an update"><PenLine size={22} /><span>Share</span></button>}
+        {!composeOpen && <Button variant="ghost" className="sk-fab" onClick={() => setComposeOpen(true)} aria-label="Share an update"><LansaIcon name="edit" size={22} /><span>Post</span></Button>}
       </div>
 
-      <ComposePostSheet open={composeOpen} onOpenChange={setComposeOpen} defaultCategory={filter !== "all" && filter !== "saved" ? filter : "update"}
+      <ComposePostSheet open={composeOpen} onOpenChange={setComposeOpen} author={identity ?? undefined} defaultCategory={filter !== "all" && filter !== "saved" ? filter : "update"}
         onCreated={(p) => { toast.success("Your update is live for LANSA members."); if (filter === "all" || filter === p.category) setPosts((ps) => [p, ...ps]); }} />
 
       <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
