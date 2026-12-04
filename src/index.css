@@ -1523,3 +1523,9 @@
 .ee-metric-label { display: inline-flex; align-items: center; gap: 6px; }
 .employer-phone-nav > button[aria-current="page"] .lansa-icon { --li-accent: hsl(var(--lansa-mango)); transform: translateY(-1px); }
 .employer-phone-nav > button:not([aria-current="page"]) .lansa-icon { --li-accent: currentColor; }
+
+/* Organizer event form: iOS date/time inputs and long labels must never widen the phone layout. */
+.ev-org-form, .ev-org-form * { min-width: 0; }
+.ev-org-form input, .ev-org-form select, .ev-org-form textarea { max-width: 100%; width: 100%; }
+.ev-org-form input[type="checkbox"], .ev-org-form input[type="radio"], .ev-org-form input[type="color"] { width: auto; }
+.ev-org-form input[type="date"], .ev-org-form input[type="time"] { -webkit-appearance: none; appearance: none; display: block; }

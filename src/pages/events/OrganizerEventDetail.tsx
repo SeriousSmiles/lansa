@@ -83,11 +83,11 @@ export default function OrganizerEventDetail() {
         </div>
 
         {tab === 'details' && (
-          <div className="grid min-w-0 max-w-2xl gap-5">
+          <div className="ev-org-form grid min-w-0 max-w-2xl grid-cols-[minmax(0,1fr)] gap-5">
             <label className="grid gap-2 text-sm font-medium">Title<Input maxLength={80} value={form.title} onChange={(e) => set({ title: e.target.value })} /></label>
             <label className="grid gap-2 text-sm font-medium">Welcome text<Textarea rows={3} maxLength={600} value={form.welcome || ''} onChange={(e) => set({ welcome: e.target.value })} /></label>
             <label className="grid gap-2 text-sm font-medium">Place<Input maxLength={200} placeholder="Venue and address" value={form.venue || ''} onChange={(e) => set({ venue: e.target.value })} /></label>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <label className="grid gap-2 text-sm font-medium">Date<Input type="date" value={form.event_date || ''} onChange={(e) => set({ event_date: e.target.value || null })} /></label>
               <label className="grid gap-2 text-sm font-medium">Start time (leave empty until confirmed)<Input type="time" value={(form.start_time || '').slice(0, 5)} onChange={(e) => set({ start_time: e.target.value || null })} /></label>
               <label className="grid gap-2 text-sm font-medium">End time (optional)<Input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} /></label>
