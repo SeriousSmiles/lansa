@@ -46,8 +46,8 @@ export default function EventsDiscover() {
 }
 
 function EventItem({ event: e, registered, connecting }: { event: EventCampaign; registered: boolean; connecting: boolean }) {
-  const src = e.cover_url || visualSrc(e.visual_key);
   const mark = eventHostMark(e.host_mark);
+  const src = e.cover_url || mark?.cover || visualSrc(e.visual_key);
   const sch = eventSchedule(e);
   const target = registered ? `/e/${e.slug}/${connecting ? 'scan' : 'pass'}` : `/e/${e.slug}`;
   return <article className="cx-event-card">
