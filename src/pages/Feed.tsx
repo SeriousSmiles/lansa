@@ -160,7 +160,6 @@ export default function Feed() {
           <div className="sk-feed-list">
             <EmployerHeader title="Feed" actions={<Button variant="ghost" className="ee-icon-btn" aria-label="Refresh feed" onClick={load}><LansaIcon name="refresh" size={22} /></Button>} />
             <div className="ee-body">
-              <section className="sk-feed-intro" aria-label="Your community"><span className="sk-feed-eyebrow"><LansaIcon name="connections" size={17} />THE LANSA COMMUNITY</span><h2>Small wins.<br /><span>Big possibilities.</span></h2></section>
               <Button variant="ghost" className="sk-feed-prompt" onClick={() => setComposeOpen(true)} aria-label="Create a post"><FeedAvatar name={identity?.name} photo={identity?.profile_image} /><span><strong>What’s your next chapter?</strong><small>Share a moment, a milestone or your work</small></span><span className="sk-feed-prompt-icon"><LansaIcon name="image" size={23} /></span></Button>
               <div className="ee-chips" role="toolbar" aria-label="Filter feed">
                 {FILTERS.map((f) => <Button variant="ghost" key={f.id} className="ee-chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</Button>)}
