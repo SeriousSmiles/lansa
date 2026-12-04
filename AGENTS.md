@@ -68,3 +68,6 @@
 # Loading performance
 - UnifiedAuthProvider runs its account checks once per signed-in user (one parallel batch); token refreshes/tab-focus re-sign-ins for the same user only update the session, and a localStorage snapshot (no tokens) renders returning visits instantly while it refreshes. Reuse its certification/role state instead of re-querying per screen.
 - Per-user screen data (e.g. profile-completion) goes through TanStack Query with a user-scoped key listed in PRIVATE_EVENT_QUERY_ROOTS so revisits are instant and account switches clear it.
+
+# Avatars
+- Wherever a person or company appears, show their photo/logo when the data has one and fall back to initials or an icon only when it is missing or fails to load; notification surfaces resolve the sender through hooks/useNotificationPerson so Notifications and Recent activity always match.

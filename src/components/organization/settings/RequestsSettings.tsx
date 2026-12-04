@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useOrganization } from "@/contexts/OrganizationContext";
@@ -149,6 +149,7 @@ export function RequestsSettings() {
               >
                 <div className="flex items-center gap-4">
                   <Avatar>
+                    <AvatarImage src={(request as any).user_profiles?.profile_image || undefined} alt="" className="object-cover" />
                     <AvatarFallback>{getInitials(getUserName(request))}</AvatarFallback>
                   </Avatar>
                   <div>

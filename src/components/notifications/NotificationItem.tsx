@@ -10,31 +10,8 @@ import { Button } from '@/components/ui/button';
 import { useNotifications } from '@/contexts/NotificationContext';
 import type { Notification } from '@/services/notificationService';
 import { cn } from '@/lib/utils';
-import { useEffect, useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { supabase } from '@/integrations/supabase/client';
-
-type Person = { name: string | null; image: string | null };
-const personCache = new Map<string, Promise<Person | null>>();
-function loadPerson(id: string) {
-  if (!personCache.has(id)) {
-    personCache.set(id, (async () => {
-      const { data } = await supabase
-        .from('chat_participants_view')
-        .select('name, profile_image, organization_name, organization_logo')
-        .eq('user_id', id)
-        .limit(1)
-        .maybeSingle();
-      if (!data) return null;
-      const isOrg = !!data.organization_name;
-      return {
-        name: (isOrg ? data.organization_name : data.name) ?? data.name,
-        image: (isOrg && data.organization_logo) || data.profile_image || data.organization_logo || null,
-      };
-    })());
-  }
-  return personCache.get(id) ?? Promise.resolve(null);
-}
+import { useNotificationPerson } from '@/hooks/useNotificationPerson';
 
 interface NotificationItemProps {
   notification: Notification;
@@ -63,14 +40,7 @@ export function NotificationItem({ notification }: NotificationItemProps) {
   const navigate = useNavigate();
   const Icon = iconMap[notification.type] || CheckCircle;
   const isUnread = !notification.read_at;
-  const meta = (notification.metadata || {}) as Record<string, string | undefined>;
-  const personId: string | undefined = meta.other_user_id || meta.employer_id || meta.applicant_id || meta.requester_id || meta.sender_id;
-  const [person, setPerson] = useState<Person | null>(null);
-  useEffect(() => {
-    let active = true;
-    if (personId) loadPerson(personId).then((p) => active && setPerson(p));
-    return () => { active = false; };
-  }, [personId]);
+  const person = useNotificationPerson(notification.metadata);
 
   const handleClick = async () => {
     if (isUnread) {

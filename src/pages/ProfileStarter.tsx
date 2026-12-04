@@ -7,12 +7,19 @@ import { Badge } from "@/components/ui/badge";
 import { ExternalLink, Eye, EyeOff } from "lucide-react";
 import { getUserAnswers } from "@/services/question";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function ProfileStarter() {
   const [isLoading, setIsLoading] = useState(true);
   const [userAnswers, setUserAnswers] = useState<any>(null);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const { user } = useAuth();
+  const [photo, setPhoto] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase.from("user_profiles").select("profile_image").eq("user_id", user.id).maybeSingle()
+      .then(({ data }) => setPhoto(data?.profile_image ?? null));
+  }, [user?.id]);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -195,9 +202,10 @@ export default function ProfileStarter() {
               <div className="flex flex-col md:flex-row gap-8">
                 {/* Profile Image Placeholder */}
                 <div className="flex-shrink-0">
+                  {photo ? <img src={photo} alt="" className="w-32 h-32 rounded-full object-cover" onError={() => setPhoto(null)} /> : (
                   <div className="w-32 h-32 rounded-full bg-gradient-to-br from-[#FF6B4A] to-[#FF8F6B] flex items-center justify-center text-white text-3xl font-bold">
                     {user?.displayName?.charAt(0) || user?.email?.charAt(0) || "U"}
-                  </div>
+                  </div>)}
                 </div>
 
                 {/* Profile Content */}

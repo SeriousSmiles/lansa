@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -149,6 +149,7 @@ export function MembersSettings() {
               >
                 <div className="flex items-center gap-4 min-w-0 flex-1">
                   <Avatar className="flex-shrink-0">
+                    <AvatarImage src={(member as any).user_profiles?.profile_image || undefined} alt="" className="object-cover" />
                     <AvatarFallback>{getInitials(getUserName(member))}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">
