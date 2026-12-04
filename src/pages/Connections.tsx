@@ -9,6 +9,8 @@ import { roleText } from '@/lib/events/eventModel';
 import { formatPhone } from '@/lib/events/contactCard';
 import { useUnifiedAuth } from '@/contexts/UnifiedAuthProvider';
 import { useAuthUid } from '@/hooks/useAuthUid';
+import { Button } from '@/components/ui/button';
+import { connectionPassLink, connectionScanDestination } from '@/lib/events/eventDiscoveryModel';
 
 const ROLES = [['all', 'Everyone'], ['student', 'Individuals'], ['company', 'Organization reps']] as const;
 
@@ -33,13 +35,13 @@ export default function Connections() {
   const styles = useMemo(() => new Map<string, string>((mine || []).filter((r: any) => r.event_campaigns).map((r: any) => [r.event_campaigns.slug, r.event_campaigns.role_style])), [mine]);
   const list = (data || []).filter((c) => (role === 'all' || c.guest_role === role) && (!event || c.event_slug === event)
     && (!q || `${c.first_name} ${c.last_name} ${c.organization_name || ''} ${c.headline || ''}`.toLowerCase().includes(q.toLowerCase())));
-  const backEvent = event || events[0]?.[0];
+  const passLink = connectionPassLink(event, mine || []);
   const isSeeker = userType === 'job_seeker';
 
   return (
     <LightPage title="Connections" eyebrow="Your network"
-      back={backEvent ? { to: `/e/${backEvent}/pass`, label: 'My event' } : { to: '/dashboard', label: 'Home' }}
-      actions={backEvent ? <Link to={`/e/${backEvent}/scan`} className="cx-btn"><ScanLine className="h-4 w-4" /> Scan a card</Link> : undefined}>
+      back={passLink || { to: '/events', label: 'Events' }}
+      actions={<Button asChild className="cx-btn"><Link to={connectionScanDestination}><ScanLine className="h-4 w-4" /> Scan a card</Link></Button>}>
       <div className="cx-tools">
         <label className="cx-search"><Search className="h-4 w-4" /><input aria-label="Search connections" placeholder="Search name or company" value={q} onChange={(e) => setParam('q', e.target.value)} /></label>
         <div className="cx-seg" role="group" aria-label="Filter by role">{ROLES.map(([k, l]) => <button key={k} type="button" aria-pressed={role === k} className={role === k ? 'is-on' : ''} onClick={() => setParam('role', k)}>{l}</button>)}</div>
@@ -50,7 +52,7 @@ export default function Connections() {
       {isError && <div className="cx-empty" role="alert"><p>Your connections didn't load.</p><button className="cx-btn" onClick={() => refetch()}>Try again</button></div>}
       {data && data.length === 0 && <div className="cx-empty"><span className="cx-empty-icon"><Users className="h-6 w-6" /></span><h2>No connections yet</h2>
         <p>At an event, scan someone's connection card or open their card link. Saved connections appear here for both of you.</p>
-        {backEvent && <Link className="cx-btn" to={`/e/${backEvent}/scan`}><ScanLine className="h-4 w-4" /> Scan a card</Link>}</div>}
+        <Button asChild variant="outline" className="cx-btn"><Link to={connectionScanDestination}><ScanLine className="h-4 w-4" /> Scan a card</Link></Button></div>}
       {data && data.length > 0 && list.length === 0 && <div className="cx-empty"><p>No connections match these filters.</p></div>}
 
       <ul className="cx-list">{list.map((c) => {

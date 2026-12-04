@@ -59,7 +59,7 @@ export default function OrganizerEventDetail() {
       await updateEvent(id, { starts_at, ends_at, role_style: f.role_style || 'student_company', program: f.program?.trim() || null, sponsors: (f.sponsors || []).filter((x) => x.name.trim()), title: f.title.trim(), welcome: f.welcome?.trim() || null, visual_key: f.visual_key, accent: f.accent, is_published: f.is_published, listing_status: f.listing_status, student_questions: sq, company_questions: cq,
         venue: f.venue?.trim() || null, timezone: tz, event_date: f.event_date || null, start_time, time_note: f.time_note?.trim() || null, cover_url: f.cover_url || null, brand_color: f.brand_color || null, registration_open: f.registration_open !== false });
     },
-    onSuccess: () => { toast.success('Saved'); qc.invalidateQueries({ queryKey: ['organizer-event', uid, id] }); qc.invalidateQueries({ queryKey: ['organizer-events', uid] }); qc.invalidateQueries({ queryKey: ['event', ev?.slug] }); },
+    onSuccess: () => { toast.success('Saved'); qc.invalidateQueries({ queryKey: ['organizer-event', uid, id] }); qc.invalidateQueries({ queryKey: ['organizer-events', uid] }); qc.invalidateQueries({ queryKey: ['event', ev?.slug] }); qc.invalidateQueries({ queryKey: ['listed-events'] }); qc.invalidateQueries({ queryKey: ['my-events', uid] }); },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -151,9 +151,10 @@ export default function OrganizerEventDetail() {
               <Switch checked={form.is_published} onCheckedChange={(v) => set({ is_published: v })} /></label>
             <label className="flex items-center justify-between gap-4 rounded-2xl border border-border p-4"><span><span className="block font-medium">Registration open</span><span className="block text-sm text-muted-foreground">When closed, the page stays up and registered guests keep their passes.</span></span>
               <Switch checked={form.registration_open !== false} onCheckedChange={(v) => set({ registration_open: v })} /></label>
-            <label className="grid gap-2 text-sm font-medium">Listing
+            <label className="grid gap-2 text-sm font-medium">Who can find this event?
               <select className="h-10 rounded-md border border-input bg-background px-3" value={form.listing_status} onChange={(e) => set({ listing_status: e.target.value as any })}>
-                <option value="unlisted">Unlisted (only people with the link or QR)</option><option value="listed">Listed (shown in LANSA Events while live)</option></select></label>
+                <option value="unlisted">Invitation QR or link only</option><option value="listed">Public: show in Open events</option></select>
+              <span className="text-xs font-normal text-muted-foreground">Invitation events stay out of open discovery. Anyone with the shared invitation, including a forwarded link, can RSVP. Registered guests find it in Your events.</span></label>
             <div><Button onClick={() => save.mutate(form)} disabled={save.isPending}>{save.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Save changes</Button></div>
           </div>
         )}

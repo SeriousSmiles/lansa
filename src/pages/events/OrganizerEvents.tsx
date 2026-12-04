@@ -20,6 +20,7 @@ export default function OrganizerEvents() {
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
   const [org, setOrg] = useState('');
+  const [listing, setListing] = useState<'unlisted' | 'listed'>('unlisted');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (!org && orgs?.[0]) setOrg(orgs[0].id); }, [orgs, org]);
@@ -29,7 +30,7 @@ export default function OrganizerEvents() {
     if (!SLUG_RE.test(slug)) return setErr('The link needs 3 to 40 lowercase letters, numbers or dashes.');
     if (!org) return setErr('Choose the hosting company.');
     setBusy(true);
-    try { const r = await createEvent({ organization_id: org, slug, title: title.trim() }); qc.invalidateQueries({ queryKey: ['organizer-events', uid] }); navigate(`/organizer/events/${r.id}`); }
+    try { const r = await createEvent({ organization_id: org, slug, title: title.trim(), listing_status: listing }); qc.invalidateQueries({ queryKey: ['organizer-events', uid] }); navigate(`/organizer/events/${r.id}`); }
     catch (x: any) { setErr(x.message); setBusy(false); }
   };
   return (
@@ -43,6 +44,12 @@ export default function OrganizerEvents() {
             {orgs.length > 1 && <label className="grid gap-2 text-sm font-medium">Hosted by
               <select className="h-10 rounded-md border border-input bg-background px-3" value={org} onChange={(e) => setOrg(e.target.value)}>{orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>}
             <label className="grid gap-2 text-sm font-medium">Title<Input maxLength={80} value={title} onChange={(e) => { setTitle(e.target.value); if (!slugTouched) setSlug(slugify(e.target.value)); }} /></label>
+            <label className="grid gap-2 text-sm font-medium">Who can find this event?
+              <select className="h-10 rounded-md border border-input bg-background px-3" value={listing} onChange={e => setListing(e.target.value === 'listed' ? 'listed' : 'unlisted')}>
+                <option value="unlisted">Invitation QR or link only</option><option value="listed">Public: show in Open events</option>
+              </select>
+              <span className="text-xs font-normal text-muted-foreground">Invitation events stay out of open discovery. Anyone with the shared invitation, including a forwarded link, can RSVP. Registered guests find it in Your events.</span>
+            </label>
             <label className="grid gap-2 text-sm font-medium">Permanent link
               <span className="flex items-center gap-1 text-sm text-muted-foreground">lansa.online/e/<Input className="flex-1" maxLength={40} value={slug} onChange={(e) => { setSlugTouched(true); setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')); }} /></span>
               <span className="text-xs font-normal text-muted-foreground">This link goes on your printed QR and can never change. The title can.</span></label>

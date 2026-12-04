@@ -169,7 +169,7 @@ export async function fetchListedEvents(): Promise<EventCampaign[]> {
 export async function fetchMyEvents() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
-  const { data, error } = await supabase.from('event_registrations').select('id, campaign_id, event_campaigns(slug, title, role_style)').eq('user_id', user.id);
+  const { data, error } = await supabase.from('event_registrations').select(`id, campaign_id, event_campaigns(${COLS})`).eq('user_id', user.id);
   if (error) throw error;
   return (data as any[]) || [];
 }
@@ -182,9 +182,10 @@ export async function fetchOrganizerOrgs(): Promise<{ id: string; name: string }
   return (data || []).map((m: any) => m.organizations).filter(Boolean);
 }
 
-export async function createEvent(input: { organization_id: string; slug: string; title: string }) {
+export async function createEvent(input: { organization_id: string; slug: string; title: string; listing_status?: 'listed' | 'unlisted' }) {
   const { data: { user } } = await supabase.auth.getUser();
-  const { data, error } = await supabase.from('event_campaigns').insert({ ...input, created_by: user?.id, is_published: false, listing_status: 'unlisted' } as any).select('id').single();
+  if (!user) throw new Error('Sign in to create an event.');
+  const { data, error } = await supabase.from('event_campaigns').insert({ ...input, created_by: user.id, is_published: false, listing_status: input.listing_status || 'unlisted' } as any).select('id').single();
   if (error) throw new Error(error.code === '23505' ? 'That link is already taken. Try another.' : error.message);
   return data as { id: string };
 }

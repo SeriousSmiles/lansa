@@ -8,3 +8,10 @@
 - [x] Verify crop exports, posting service regression tests, and phone/desktop component layouts
 - [ ] Verify live signed-in publishing and read-back (blocked: this user-managed Supabase project cannot provide a sandbox session)
 - [x] Replace legacy profile resume actions with the main Resume Builder across phone and desktop
+
+## Event discovery improvements
+- [x] Route connection scanning through Events with event-only guidance.
+- [x] Show registered invitation events separately from open discovery and clarify pass navigation.
+- [x] Clarify organizer invitation-link versus public discovery settings at creation and editing.
+- [x] Verify isolated phone/desktop navigation and visibility tests; owner confirmed forwarded invitation links can RSVP.
+- [ ] Verify live signed-in personal event reads and organizer creation/editing (blocked: no sandbox session for user-managed Supabase).
