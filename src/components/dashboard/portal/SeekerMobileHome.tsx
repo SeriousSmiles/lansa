@@ -12,6 +12,9 @@ import { FeedAvatar } from "@/components/feed/FeedAvatar";
 import { useSeekerHomeStats } from "@/hooks/useSeekerHomeStats";
 import { buildJourney, greetingFor, isCollapsed, nextStepFor } from "./seekerHomeModel";
 import { PROFILE_QR_DESTINATION } from "@/utils/profileQr";
+import { useAuth } from "@/contexts/UnifiedAuthProvider";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 interface Props {
   userId?: string;
@@ -27,6 +30,9 @@ const fmt = (n: number | null | undefined) => (n === null || n === undefined ? "
 /** Phone home for seekers: measurable progress, visual shortcuts, and a drawer for everything else. */
 export function SeekerMobileHome({ userId, firstName, score, certified, loading, profileStep }: Props) {
   const navigate = useNavigate();
+  const { signOut } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+  const [logoutError, setLogoutError] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [posts, setPosts] = useState<CareerPost[] | null>(null);
@@ -69,6 +75,20 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
   ];
 
   const go = (route: string) => { setMoreOpen(false); navigate(route); };
+  const logOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    setLogoutError(false);
+    try {
+      const result = await signOut();
+      if (result?.error) throw result.error;
+      setMoreOpen(false);
+      navigate("/login", { replace: true });
+    } catch {
+      setLogoutError(true);
+      toast.error("Couldn't log out. Please try again.");
+    } finally { setSigningOut(false); }
+  };
 
   return (
     <div className="seeker-theme ee-screen sk-page">
@@ -172,7 +192,7 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
       </div>
 
       <Drawer open={moreOpen} onOpenChange={setMoreOpen} shouldScaleBackground={false}>
-        <DrawerContent className="seeker-theme sk-drawer">
+        <DrawerContent className="seeker-theme sk-drawer sk-home-menu">
           <DrawerTitle className="sk-drawer-title">Everything in LANSA</DrawerTitle>
           <DrawerDescription className="sr-only">All seeker tools and pages</DrawerDescription>
           <div className="sk-drawer-grid">
@@ -193,6 +213,12 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
                 <span><LansaIcon name={i.icon} size={22} /></span>{i.label}
               </button>
             ))}
+          </div>
+          <div className="sk-menu-account">
+            <Button variant="ghost" className="sk-menu-logout" onClick={logOut} disabled={signingOut}>
+              <LansaIcon name="logout" size={22} />{signingOut ? "Logging out…" : "Log out"}
+            </Button>
+            {logoutError && <p role="alert" className="text-sm text-destructive px-3 pb-2">Couldn't log out. Please try again.</p>}
           </div>
         </DrawerContent>
       </Drawer>

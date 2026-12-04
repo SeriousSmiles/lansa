@@ -8,12 +8,13 @@ export type LansaIconName =
   | "home" | "feed" | "jobs" | "inbox" | "profile" | "bell" | "grid" | "back"
   | "apply" | "saved" | "connections" | "events" | "certified" | "resume"
   | "card" | "company" | "learn" | "video" | "search" | "check" | "chevron" | "edit"
-  | "image" | "share" | "refresh" | "close" | "delete" | "link";
+  | "image" | "share" | "refresh" | "close" | "delete" | "link" | "logout";
 
 const T = { fill: "var(--li-tint, currentColor)", fillOpacity: 0.16, stroke: "none" } as const;
 const A = { fill: "var(--li-accent, hsl(var(--lansa-mango)))", stroke: "none" } as const;
 
 const ICONS: Record<LansaIconName, JSX.Element> = {
+  logout: <><path {...T} d="M4 4h8v16H4z" /><path d="M12 7V4H4v16h8v-3M9 12h12m-4-4 4 4-4 4" /><circle {...A} cx="7" cy="12" r="1" /></>,
   image: <><rect {...T} x="3.5" y="4" width="17" height="16" rx="3" /><rect x="3.5" y="4" width="17" height="16" rx="3" /><path d="m4 17 5-5 4 4 3-3 4 4" /><circle {...A} cx="15.5" cy="8.5" r="1.8" /></>,
   share: <><path {...T} d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5M12 15V3m-4 4 4-4 4 4" /><circle {...A} cx="19" cy="7" r="1.5" /></>,
   refresh: <><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5M4 14a8 8 0 0 0 14 4l3-3m0 5v-5h-5" /><circle {...A} cx="12" cy="12" r="1.6" /></>,

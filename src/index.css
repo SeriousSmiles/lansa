@@ -1302,6 +1302,10 @@
 .sk-drawer { padding: 4px 16px calc(20px + env(safe-area-inset-bottom)); }
 .sk-drawer-title { font: 800 20px/1.2 'Urbanist', sans-serif; padding: 10px 4px 14px; }
 .sk-drawer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sk-home-menu { max-height: 90dvh; overflow: hidden; }
+.sk-home-menu .sk-drawer-grid { overflow-y: auto; min-height: 0; padding-bottom: 4px; }
+.sk-menu-account { flex-shrink: 0; margin-top: 16px; padding-top: 8px; border-top: 1px solid hsl(var(--border)); }
+.sk-menu-logout { display: flex; justify-content: flex-start; gap: 12px; width: 100%; min-height: 48px; padding-inline: 12px; color: hsl(var(--muted-foreground)); }
 .sk-drawer-item { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 92px; padding: 12px 6px; border-radius: 20px; background: hsl(var(--muted) / .6); font-size: 12.5px; font-weight: 700; text-align: center; color: hsl(var(--foreground)); }
 .sk-drawer-item > span { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: hsl(var(--card)); color: hsl(var(--primary)); }
 @media (prefers-reduced-motion: reduce) { .sk-home-bar, .sk-home-bar-title, .sk-home-hello, .sk-ring-fill, .sk-stat { transition: none; } }
