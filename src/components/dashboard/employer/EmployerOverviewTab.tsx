@@ -112,10 +112,20 @@ export function EmployerOverviewTab({ businessData, onTabChange }: EmployerOverv
         </div>
       </section>
       <section className="border-t border-border pt-5">
+<div className="grid min-w-0 gap-3 sm:grid-cols-3">
+        <button type="button" onClick={() => navigate("/events")} className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-border p-4 text-left transition-colors hover:bg-accent">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent text-primary"><CalendarDays className="h-5 w-5" /></span>
+          <span className="min-w-0"><span className="block font-semibold">Find events</span><span className="block text-xs text-muted-foreground mt-1">Your passes and open events</span></span>
+        </button>
+        <button type="button" onClick={() => navigate("/connections")} className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-border p-4 text-left transition-colors hover:bg-accent">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent text-primary"><CalendarDays className="h-5 w-5" /></span>
+          <span className="min-w-0"><span className="block font-semibold">My connections</span><span className="block text-xs text-muted-foreground mt-1">People you met at events</span></span>
+        </button>
         <button type="button" onClick={() => navigate("/organizer/events")} className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-border p-4 text-left transition-colors hover:bg-accent">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent text-primary"><CalendarDays className="h-5 w-5" /></span>
-          <span className="min-w-0"><span className="block font-semibold">Events</span><span className="block text-xs text-muted-foreground mt-1">Edit event pages, see guests and check people in</span></span>
+          <span className="min-w-0"><span className="block font-semibold">Organize events</span><span className="block text-xs text-muted-foreground mt-1">Edit event pages, see guests and check people in</span></span>
         </button>
+</div>
       </section>
     </EmployerWorkspace>
   );

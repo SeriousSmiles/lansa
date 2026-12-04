@@ -61,8 +61,13 @@ export function EmployerCompanyHub({ onOpenSection, onBack, title = "Company" }:
           <EmployerRow glyph="connections" label="Members" onClick={() => onOpenSection("members")} />
           <EmployerRow glyph="mail" label="Invitations" detail={viewOnly(canInviteMembers)} onClick={() => onOpenSection("invitations")} />
           <EmployerRow glyph="teamAdd" label="Join requests" detail={viewOnly(canInviteMembers)} onClick={() => onOpenSection("requests")} />
-          <EmployerRow glyph="events" label="Events" detail="Passes & check-in" onClick={() => navigate("/organizer/events")} />
           {canManageBilling && <EmployerRow glyph="billing" label="Plan & pricing" onClick={() => navigate("/pricing")} />}
+        </EmployerGroup>
+
+        <EmployerGroup label="Events & network">
+          <EmployerRow glyph="events" label="Find events" detail="Your passes & open events" onClick={() => navigate("/events")} />
+          <EmployerRow glyph="connections" label="My connections" detail="People you met at events" onClick={() => navigate("/connections")} />
+          <EmployerRow glyph="plus" label="Organize events" detail="Pages, guests & check-in" onClick={() => navigate("/organizer/events")} />
         </EmployerGroup>
 
         <EmployerGroup label="Account">
