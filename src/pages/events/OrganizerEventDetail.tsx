@@ -71,40 +71,46 @@ export default function OrganizerEventDetail() {
 
   return (
     <DashboardLayout>
-      <div className="employer-theme w-full min-w-0 space-y-6 py-4">
+      <div className="employer-theme ev-org w-full min-w-0 space-y-6 py-4">
         <Link to="/organizer/events" className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" /> Events</Link>
-        <div className="flex min-w-0 flex-wrap items-end gap-3">
-          <div className="min-w-0 flex-1"><h1 className="lx-page-title text-3xl md:text-4xl break-words">{ev.title}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Permanent link: lansa.online/e/{ev.slug} · {regs?.length ?? 0} registered · {checkedIn} checked in</p></div>
-          <Button asChild variant="outline"><a href={`/e/${ev.slug}`} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" /> Open page</a></Button>
-        </div>
-        <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-border">
+        <header className="ev-org-head">
+          <div className="min-w-0"><h1 className="lx-page-title text-3xl md:text-4xl break-words">{ev.title}</h1>
+            <p className="ev-org-link" title="Permanent link">lansa.online/e/{ev.slug}</p>
+            <div className="ev-org-stats"><span><strong>{regs?.length ?? 0}</strong> registered</span><span><strong>{checkedIn}</strong> checked in</span><span className={form.is_published ? 'is-live' : ''}>{form.is_published ? 'Live' : 'Not live'}</span></div></div>
+          <Button asChild variant="outline" className="ev-org-open"><a href={`/e/${ev.slug}`} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" /> Open page</a></Button>
+        </header>
+        <div role="tablist" className="ev-org-tabs">
           {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setSp((p) => { p.set('tab', k); return p; })}
-            className={`shrink-0 px-4 py-2 text-sm font-semibold border-b-2 ${tab === k ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`}>{l}</button>)}
+            className="ev-org-tab">{l}</button>)}
         </div>
 
         {tab === 'details' && (
           <div className="ev-org-form grid min-w-0 max-w-2xl grid-cols-[minmax(0,1fr)] gap-5">
+            <section className="ev-org-sec"><h2>Basics</h2>
             <label className="grid gap-2 text-sm font-medium">Title<Input maxLength={80} value={form.title} onChange={(e) => set({ title: e.target.value })} /></label>
             <label className="grid gap-2 text-sm font-medium">Welcome text<Textarea rows={3} maxLength={600} value={form.welcome || ''} onChange={(e) => set({ welcome: e.target.value })} /></label>
             <label className="grid gap-2 text-sm font-medium">Place<Input maxLength={200} placeholder="Venue and address" value={form.venue || ''} onChange={(e) => set({ venue: e.target.value })} /></label>
+            </section>
+            <section className="ev-org-sec"><h2>Date &amp; time</h2>
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <label className="grid gap-2 text-sm font-medium">Date<Input type="date" value={form.event_date || ''} onChange={(e) => set({ event_date: e.target.value || null })} /></label>
               <label className="grid gap-2 text-sm font-medium">Start time (leave empty until confirmed)<Input type="time" value={(form.start_time || '').slice(0, 5)} onChange={(e) => set({ start_time: e.target.value || null })} /></label>
               <label className="grid gap-2 text-sm font-medium">End time (optional)<Input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} /></label>
               <label className="grid gap-2 text-sm font-medium sm:col-span-1">Time note<Input maxLength={40} placeholder="e.g. Evening" value={form.time_note || ''} onChange={(e) => set({ time_note: e.target.value })} /></label>
               <label className="grid gap-2 text-sm font-medium">Time zone
-                <select className="h-10 rounded-md border border-input bg-background px-3" value={form.timezone || 'America/Curacao'} onChange={(e) => set({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}</select></label>
+                <select className="ev-org-select" value={form.timezone || 'America/Curacao'} onChange={(e) => set({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}</select></label>
             </div>
-            <p className="text-xs text-muted-foreground -mt-2">Guests see: {(() => { const { starts_at, ends_at } = eventInstants(form.event_date, form.start_time, endTime || null, form.timezone || 'America/Curacao'); const sch = eventSchedule({ ...form, start_time: form.start_time, starts_at, ends_at }); return sch.date ? `${sch.date} · ${sch.time}` : 'Date to be announced'; })()}</p>
-            <div className="grid gap-2 text-sm font-medium"><span>Program (optional)</span><ProgramEditor value={form.program || ''} onChange={(v) => set({ program: v || null })} />
+            <p className="ev-org-preview">Guests see: {(() => { const { starts_at, ends_at } = eventInstants(form.event_date, form.start_time, endTime || null, form.timezone || 'America/Curacao'); const sch = eventSchedule({ ...form, start_time: form.start_time, starts_at, ends_at }); return sch.date ? `${sch.date} · ${sch.time}` : 'Date to be announced'; })()}</p>
+            </section>
+            <section className="ev-org-sec"><h2>Program</h2><div className="grid gap-2 text-sm font-medium"><ProgramEditor value={form.program || ''} onChange={(v) => set({ program: v || null })} />
               <span className="text-xs font-normal text-muted-foreground">Until filled in, guests see that the program is being finalised.</span></div>
-            <div className="grid gap-2"><span className="text-sm font-medium">Sponsors (only confirmed, approved logos)</span>
+            </section>
+            <section className="ev-org-sec"><h2>Sponsors</h2><p className="ev-org-sub">Only confirmed, approved logos.</p><div className="grid gap-3">
               {(form.sponsors || []).length > 0 && <ul className="grid gap-2">{form.sponsors!.map((sp, i) => (
                 <li key={i} className="flex items-center gap-3 rounded-xl border border-border p-2">{!(sp.logo_url && sp.approved) && <span className="text-xs text-muted-foreground">Hidden: needs an approved logo</span>}{sp.logo_url && <img src={sp.logo_url} alt="" className="h-10 w-20 rounded bg-white object-contain" />}<span className="flex-1 text-sm">{sp.name}</span>
                   <Button type="button" variant="ghost" size="sm" onClick={() => set({ sponsors: form.sponsors!.filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4" /> Remove</Button></li>))}</ul>}
               <div className="flex flex-wrap items-center gap-2">
-                <Input className="w-56" maxLength={80} placeholder="Sponsor name" value={sponsorName} onChange={(e) => setSponsorName(e.target.value)} />
+                <Input className="ev-org-grow" maxLength={80} placeholder="Sponsor name" value={sponsorName} onChange={(e) => setSponsorName(e.target.value)} />
                 <Button type="button" variant="outline" disabled={sponsorBusy || !sponsorName.trim() || !sponsorOk} asChild={!!sponsorName.trim() && sponsorOk}>{sponsorName.trim() && sponsorOk ? <label className="cursor-pointer">{sponsorBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageUp className="h-4 w-4" />} Add with logo
                   <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={async (e) => {
                     const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
@@ -114,9 +120,13 @@ export default function OrganizerEventDetail() {
               </div>
               <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={sponsorOk} onChange={(e) => setSponsorOk(e.target.checked)} /><span>I confirm this sponsor approved showing their logo on this event.</span></label>
               <span className="text-xs text-muted-foreground">Guests only see sponsors with an approved logo, after you save. Until then the space stays empty.</span></div>
+            </section>
+            <section className="ev-org-sec"><h2>Guests</h2>
             <label className="grid gap-2 text-sm font-medium">Guests choose between
-              <select className="h-10 rounded-md border border-input bg-background px-3" value={form.role_style || 'student_company'} onChange={(e) => set({ role_style: e.target.value as any })}>
+              <select className="ev-org-select" value={form.role_style || 'student_company'} onChange={(e) => set({ role_style: e.target.value as any })}>
                 <option value="student_company">Student / Company representative</option><option value="individual_organization">Individual (students, alumni, faculty) / Organization</option></select></label>
+            </section>
+            <section className="ev-org-sec"><h2>Look &amp; feel</h2>
             <div className="grid gap-2"><span className="text-sm font-medium">Cover photo</span>
               <div className="flex flex-wrap items-center gap-3">
                 {form.cover_url && <img src={form.cover_url} alt="Event cover" className="h-20 w-32 rounded-xl object-cover" />}
@@ -132,12 +142,12 @@ export default function OrganizerEventDetail() {
             <fieldset className="grid gap-2"><legend className="text-sm font-medium mb-2">Visual</legend>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{EVENT_VISUALS.map((v) => (
                 <button key={v.key} type="button" aria-pressed={form.visual_key === v.key} onClick={() => set({ visual_key: v.key })}
-                  className={`overflow-hidden rounded-xl border-2 text-left text-xs ${form.visual_key === v.key ? 'border-primary' : 'border-border'}`}>
+                  className="ev-org-visual">
                   <span className="block aspect-[4/3] bg-[#191f71]">{v.src && <img src={v.src} alt="" className="h-full w-full object-cover" />}</span>
                   <span className="block p-2">{v.label}</span></button>))}</div>
             </fieldset>
             <label className="grid gap-2 text-sm font-medium">Accent
-              <select className="h-10 rounded-md border border-input bg-background px-3" value={form.accent} onChange={(e) => set({ accent: e.target.value as any })}>
+              <select className="ev-org-select" value={form.accent} onChange={(e) => set({ accent: e.target.value as any })}>
                 <option value="orange">Orange</option><option value="blue">Blue</option><option value="navy">Navy</option></select>
               <span className="text-xs font-normal text-muted-foreground">Used when no brand color is set.</span></label>
             <div className="grid gap-2 text-sm font-medium"><span>Brand color (optional)</span>
@@ -148,15 +158,18 @@ export default function OrganizerEventDetail() {
                 {form.brand_color && <Button type="button" variant="ghost" size="sm" onClick={() => set({ brand_color: null })}>Use preset</Button>}
               </div>
               <span className="text-xs font-normal text-muted-foreground">Applied to the guest pages and connection cards. Text on it switches to white or navy automatically so it stays readable.</span></div>
-            <label className="flex items-center justify-between gap-4 rounded-2xl border border-border p-4"><span><span className="block font-medium">Registration page is live</span><span className="block text-sm text-muted-foreground">When off, the printed link shows an honest "not open" page.</span></span>
+            </section>
+            <section className="ev-org-sec"><h2>Visibility</h2>
+            <label className="ev-org-toggle"><span><span className="block font-medium">Registration page is live</span><span className="block text-sm text-muted-foreground">When off, the printed link shows an honest "not open" page.</span></span>
               <Switch checked={form.is_published} onCheckedChange={(v) => set({ is_published: v })} /></label>
-            <label className="flex items-center justify-between gap-4 rounded-2xl border border-border p-4"><span><span className="block font-medium">Registration open</span><span className="block text-sm text-muted-foreground">When closed, the page stays up and registered guests keep their passes.</span></span>
+            <label className="ev-org-toggle"><span><span className="block font-medium">Registration open</span><span className="block text-sm text-muted-foreground">When closed, the page stays up and registered guests keep their passes.</span></span>
               <Switch checked={form.registration_open !== false} onCheckedChange={(v) => set({ registration_open: v })} /></label>
             <label className="grid gap-2 text-sm font-medium">Who can find this event?
-              <select className="h-10 rounded-md border border-input bg-background px-3" value={form.listing_status} onChange={(e) => set({ listing_status: e.target.value as any })}>
+              <select className="ev-org-select" value={form.listing_status} onChange={(e) => set({ listing_status: e.target.value as any })}>
                 <option value="unlisted">Invitation QR or link only</option><option value="listed">Public: show in Open events</option></select>
               <span className="text-xs font-normal text-muted-foreground">Invitation events stay out of open discovery. Anyone with the shared invitation, including a forwarded link, can RSVP. Registered guests find it in Your events.</span></label>
-            <div><Button onClick={() => save.mutate(form)} disabled={save.isPending}>{save.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Save changes</Button></div>
+            </section>
+            <div className="ev-org-savebar"><Button className="w-full sm:w-auto" size="lg" onClick={() => save.mutate(form)} disabled={save.isPending}>{save.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Save changes</Button></div>
           </div>
         )}
 

@@ -1541,3 +1541,32 @@
 .ev-tl-body::before { content: ""; position: absolute; left: -5px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--ll-purple, hsl(215 85% 55%)); box-shadow: 0 0 0 3px hsl(0 0% 100%); }
 .ev-tl-body small { font-size: 13px; opacity: .7; }
 .ev-org-form .ev-prog-row input[type="time"] { width: 7rem; flex: none; }
+
+/* Organizer event workspace polish */
+.ev-org-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.ev-org-link { margin-top: 8px; display: inline-flex; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: hsl(var(--primary) / .07); color: hsl(var(--primary)); font: 600 13px/1.2 'Public Sans', sans-serif; }
+.ev-org-stats { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.ev-org-stats span { padding: 5px 11px; border-radius: 999px; background: hsl(var(--muted)); font-size: 12.5px; color: hsl(var(--muted-foreground)); }
+.ev-org-stats strong { color: hsl(var(--foreground)); font-weight: 800; }
+.ev-org-stats .is-live { background: hsl(var(--lansa-lagoon) / .14); color: hsl(var(--lansa-lagoon-ink)); font-weight: 700; }
+.ev-org-open { border-radius: 999px; height: 44px; padding: 0 18px; }
+.ev-org-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: hsl(var(--muted)); overflow-x: auto; scrollbar-width: none; }
+.ev-org-tabs::-webkit-scrollbar { display: none; }
+.ev-org-tab { flex: 1 0 auto; height: 40px; padding: 0 16px; border-radius: 999px; font: 700 14px/1 'Urbanist', sans-serif; color: hsl(var(--muted-foreground)); transition: background .15s, color .15s; }
+.ev-org-tab[aria-selected="true"] { background: hsl(var(--card)); color: hsl(var(--primary)); box-shadow: 0 4px 12px -6px hsl(var(--primary) / .35); }
+.ev-org-sec { display: grid; gap: 16px; padding: 20px 18px; border-radius: 22px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); box-shadow: 0 10px 28px -22px hsl(var(--primary) / .45); }
+.ev-org-sec > h2 { font: 800 18px/1.2 'Urbanist', sans-serif; letter-spacing: -.01em; margin-bottom: -4px; }
+.ev-org-sub { margin-top: -10px; font-size: 13px; color: hsl(var(--muted-foreground)); }
+.ev-org-form input:not([type="checkbox"]):not([type="color"]):not([type="file"]), .ev-org-form textarea, .ev-org-select { min-height: 48px; border-radius: 14px; border: 1.5px solid hsl(var(--border)); background: hsl(var(--background)); padding: 0 14px; font-size: 16px; }
+.ev-org-form textarea { padding: 12px 14px; }
+.ev-org-form input:focus-visible, .ev-org-form textarea:focus-visible, .ev-org-select:focus-visible { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px hsl(var(--primary) / .15); }
+.ev-org-select { width: 100%; appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23191f71' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+.ev-org-form button, .ev-org-form label[class*="cursor-pointer"] { border-radius: 999px; }
+.ev-org-preview { margin-top: -4px; padding: 10px 14px; border-radius: 14px; background: hsl(var(--lansa-mango) / .12); color: hsl(var(--lansa-mango-ink)); font-size: 13px; font-weight: 600; }
+.ev-org-grow { flex: 1 1 12rem; width: auto !important; }
+.ev-org-visual { overflow: hidden; border-radius: 16px; border: 2px solid hsl(var(--border)); text-align: left; font-size: 12.5px; font-weight: 600; transition: border-color .15s, box-shadow .15s; border-radius: 16px !important; }
+.ev-org-visual[aria-pressed="true"] { border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px hsl(var(--primary) / .15); }
+.ev-org-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border-radius: 16px; background: hsl(var(--primary) / .04); }
+.ev-org-savebar { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 5; padding: 10px; border-radius: 999px; background: hsl(var(--card) / .9); backdrop-filter: blur(10px); box-shadow: 0 12px 32px -14px hsl(var(--primary) / .5); }
+.ev-org-savebar button { border-radius: 999px; height: 50px; }
+.ev-prog-row { background: hsl(var(--muted) / .5); border-radius: 16px !important; }
