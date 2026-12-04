@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Camera, CheckCircle2, Loader2, Pencil, Ticket, Trash2, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { EventShell } from '@/components/events/EventShell';
 import { ConnectionCard } from '@/components/events/ConnectionCard';
 import { EventUnavailable, useSession } from './EventCampaign';
@@ -45,9 +44,9 @@ export default function EventCard() {
     setLoaded(true);
   }, [card, cardLoading, reg, loaded]);
 
-  if (isLoading || session === undefined) return <EventShell title="" visual="plain" compact><div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div></EventShell>;
+  if (isLoading || session === undefined) return <EventShell title="" visual="plain" compact bare><div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div></EventShell>;
   if (!ev || !ev.is_published) return <EventUnavailable slug={slug} />;
-  const shell = (c: React.ReactNode) => <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} mark={ev.host_mark} compact>{c}</EventShell>;
+  const shell = (c: React.ReactNode) => <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} mark={ev.host_mark} compact bare>{c}</EventShell>;
   if (!user) return shell(<div className="ev-card"><h2 className="ev-step-title">Sign in first</h2><p className="ev-lead">Sign in with the email you registered with.</p><Link className="ev-next" to={`/e/${slug}`}>Continue</Link></div>);
   if (regLoading || (reg && !loaded)) return shell(<div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div>);
   if (!reg) return shell(<div className="ev-card"><h2 className="ev-step-title">RSVP first</h2><p className="ev-lead">Your connection card is made from your event registration.</p><Link className="ev-next" to={`/e/${slug}`}>RSVP</Link></div>);
@@ -99,11 +98,11 @@ export default function EventCard() {
         <Link to={`/e/${slug}/pass`} className="ev-link">Do this later</Link>
       </section>
     ) : null}
-    <div className="flex items-center justify-between gap-3">
-      <Link to={`/e/${slug}/pass`} className="ev-backlink min-h-11"><ArrowLeft className="h-4 w-4" /> Back to my pass</Link>
-      <Button ref={editButton} type="button" variant="ghost" className="ev-backlink min-h-11" aria-expanded={editing} aria-controls="event-card-editor" onClick={() => setEditing(!editing)} disabled={saving || photoBusy}>
+    <div className="ev-cardbar">
+      <Link to={`/e/${slug}/pass`} className="ev-tool is-quiet"><ArrowLeft className="h-4 w-4" /> Back to my pass</Link>
+      <button ref={editButton} type="button" className="ev-tool is-bold" aria-expanded={editing} aria-controls="event-card-editor" onClick={() => setEditing(!editing)} disabled={saving || photoBusy}>
         {editing ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />} {editing ? 'Close editor' : card ? 'Edit card' : 'Personalize card'}
-      </Button>
+      </button>
     </div>
     <ConnectionCard face={face} />
     {saved && !editing && <p className="ev-ok" role="status">{saved}</p>}

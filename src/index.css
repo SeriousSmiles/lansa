@@ -972,6 +972,20 @@
 .ev-facts li { display: flex; gap: 8px; align-items: flex-start; }
 .ev-facts svg { margin-top: 2px; flex-shrink: 0; color: hsl(215 85% 50%); }
 .ev-backlink { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: hsl(0 0% 100% / .92); color: hsl(var(--ev-navy)); font: 700 14px/1 'Urbanist', sans-serif; text-decoration: none; }
+/* Card page toolbar: back stays quiet, edit is the clear primary action */
+.ev-cardbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ev-tool { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 999px; font: 700 15px/1 'Urbanist', sans-serif; text-decoration: none; transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, filter .15s ease; }
+.ev-tool:disabled { opacity: .6; }
+.ev-tool:active { transform: scale(.985); }
+.ev-tool.is-quiet { border: 1.5px solid hsl(var(--ev-line)); background: #fff; color: hsl(var(--ev-navy)); }
+.ev-tool.is-quiet:hover { border-color: hsl(var(--ev-navy) / .3); background: hsl(216 60% 98%); }
+.ev-tool.is-bold { border: 1.5px solid transparent; background: hsl(var(--ev-navy)); color: #fff; box-shadow: 0 12px 24px -14px hsl(var(--ev-navy) / .9); }
+.ev-tool.is-bold:hover { filter: brightness(1.12); }
+.ev-tool:focus-visible { outline: 3px solid hsl(215 85% 55%); outline-offset: 2px; }
+.ev-marked .ev-tool.is-bold { background: var(--ll-purple); box-shadow: 0 12px 24px -14px rgb(40 22 107 / .9); }
+.ev-marked .ev-tool.is-quiet { border-color: rgb(40 22 107 / .18); }
+.ev-marked .ev-tool.is-quiet:hover { border-color: rgb(40 22 107 / .4); background: rgb(40 22 107 / .04); }
+.ev-marked .ev-tool:focus-visible { outline: 3px solid var(--ll-cyan); }
 .ev-ghost { min-height: 48px; padding: 0 18px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid hsl(var(--ev-line)); background: #fff; color: hsl(var(--ev-navy)); font: 700 15px/1 'Urbanist', sans-serif; }
 .ev-readonly { display: grid; gap: 2px; padding: 12px 16px; border-radius: 16px; background: hsl(216 60% 97%); font-size: 14px; }
 .ev-readonly span:first-child { font: 800 16px/1.3 'Urbanist', sans-serif; }
@@ -1093,6 +1107,16 @@
 .ev-marked .ev-head-facts { margin-top: 14px; font-size: 14px; color: #fff; }
 .ev-marked .ev-head-facts::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ll-yellow); margin-right: 8px; vertical-align: 1px; }
 .ll-welcome { margin-top: 12px; max-width: 44ch; font-size: 15px; line-height: 1.55; color: rgb(255 255 255 / .88); }
+/* Bare event page: no host plate or title. Phone keeps only the tinted canvas; desktop keeps the photo column. */
+.ll-stage.is-bare { padding-top: calc(env(safe-area-inset-top) + 10px); padding-bottom: 0; }
+.ll-stage.is-bare .ll-spacer { height: 96px; }
+.ev-marked.ev-bare { background: rgb(40 22 107 / .05); }
+.ev-marked.ev-bare .ev-panel { margin-top: 14px; }
+@media (max-width: 1023.98px) {
+  .ll-stage.is-bare { display: none; }
+  .ev-marked.ev-bare .ev-panel { margin-top: 0; padding-top: calc(env(safe-area-inset-top) + 16px); }
+}
+.ev-root.ev-bare .ev-visual { height: 92px; }
 .ev-marked .ev-panel { margin-top: -40px; }
 .ev-marked .ev-card { border: 1px solid rgb(40 22 107 / .1); box-shadow: 0 18px 40px -22px rgb(40 22 107 / .45); }
 .ev-marked .ev-choice svg { color: var(--ll-blue); }

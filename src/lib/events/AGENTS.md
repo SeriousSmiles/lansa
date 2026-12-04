@@ -9,6 +9,7 @@
 - EventIntentResolver (in App.tsx) and AuthCallback send a confirmed user with a valid-slug event_intent from auth-entry paths back to /e/:slug; the event page never overwrites an existing registration and clears the intent once the pass exists.
 - Pass emails are an outbox on event_registrations: an insert trigger wakes send-event-pass in id-less drain mode (publishable key only), bounded 5 attempts with backoff; the event-pass-retry cron exists only while retries wait and the worker unschedules it. Recipient is always the owner's confirmed email.
 - A first RSVP lands on /e/:slug/card?welcome=1 with the admission pass one tap away; returning holders go to /e/:slug/pass. The card is never required for admission.
+- The attendee card page renders the shell `bare`: no host plate and no title header, only the card with a quiet back link and a filled edit toggle; pass, scan and campaign pages keep the full header.
 - "Connections after check-in" lives in event_connection_metrics (internal, mirrored by connectedAfterCheckIn): unique pair, both checked in before created_at, and created_at ≤ ends_at when set. supabase/tests/event_connection_metrics_test.sql covers it and always rolls back.
 - Private event queries are keyed by the auth user id (PRIVATE_EVENT_QUERY_ROOTS) and PrivateQueryReset drops them on sign-out/account change so shared phones never show another person's data.
 - Event brand_color (#RRGGBB) overrides the accent preset through brandTokens, which also picks a contrast-safe white/navy foreground.
