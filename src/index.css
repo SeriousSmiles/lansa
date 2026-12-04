@@ -1570,3 +1570,8 @@
 .ev-org-savebar { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 5; padding: 10px; border-radius: 999px; background: hsl(var(--card) / .9); backdrop-filter: blur(10px); box-shadow: 0 12px 32px -14px hsl(var(--primary) / .5); }
 .ev-org-savebar button { border-radius: 999px; height: 50px; }
 .ev-prog-row { background: hsl(var(--muted) / .5); border-radius: 16px !important; }
+
+/* Icons inside buttons and links always sit beside their label, never above it (Tailwind preflight makes svg block). */
+@layer base {
+  button > svg, a > svg, label[role="button"] > svg, label.cursor-pointer > svg { display: inline-block; vertical-align: -0.18em; flex-shrink: 0; }
+}
