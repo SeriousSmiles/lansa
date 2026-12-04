@@ -8,12 +8,21 @@ export type LansaIconName =
   | "home" | "feed" | "jobs" | "inbox" | "profile" | "bell" | "grid" | "back"
   | "apply" | "saved" | "connections" | "events" | "certified" | "resume"
   | "card" | "company" | "learn" | "video" | "search" | "check" | "chevron" | "edit"
-  | "image" | "share" | "refresh" | "close" | "delete" | "link" | "logout";
+  | "image" | "share" | "refresh" | "close" | "delete" | "link" | "logout"
+  | "discover" | "chart" | "plus" | "mail" | "teamAdd" | "help" | "billing" | "match";
 
 const T = { fill: "var(--li-tint, currentColor)", fillOpacity: 0.16, stroke: "none" } as const;
 const A = { fill: "var(--li-accent, hsl(var(--lansa-mango)))", stroke: "none" } as const;
 
 const ICONS: Record<LansaIconName, JSX.Element> = {
+  discover: <><rect {...T} x="6" y="3.5" width="12" height="16" rx="3" transform="rotate(8 12 11.5)" /><rect x="4" y="5" width="12" height="16" rx="3" transform="rotate(-8 10 13)" /><circle cx="10" cy="11" r="2.2" /><path d="M7 17c.7-1.4 1.8-2 3-2s2.3.6 3 2" /><circle {...A} cx="19" cy="5" r="1.6" /></>,
+  chart: <><rect {...T} x="4" y="4" width="16" height="16" rx="4" /><path d="M4 20h16M7.5 16v-4M12 16V8M16.5 16v-6" /><circle {...A} cx="16.5" cy="6.5" r="1.6" /></>,
+  plus: <><circle {...T} cx="12" cy="12" r="8.5" /><path d="M12 7.5v9M7.5 12h9" /><circle {...A} cx="18.5" cy="5.5" r="1.4" /></>,
+  mail: <><rect {...T} x="3.5" y="5.5" width="17" height="13" rx="3" /><rect x="3.5" y="5.5" width="17" height="13" rx="3" /><path d="m4.5 7.5 7.5 5.5 7.5-5.5" /><circle {...A} cx="19.5" cy="5.5" r="1.8" /></>,
+  teamAdd: <><circle {...T} cx="9.5" cy="9" r="3.5" /><circle cx="9.5" cy="9" r="3.5" /><path d="M3.5 19.5c.8-3 3-4.6 6-4.6s5.2 1.6 6 4.6M18 8v6M15 11h6" /><circle {...A} cx="18" cy="18" r="1.4" /></>,
+  help: <><circle {...T} cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="8.5" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7" /><circle {...A} cx="12" cy="16.8" r="1.3" /></>,
+  billing: <><rect {...T} x="3" y="5.5" width="18" height="13" rx="3" /><rect x="3" y="5.5" width="18" height="13" rx="3" /><path d="M3 10h18M7 14.5h3" /><circle {...A} cx="16.5" cy="14.5" r="1.6" /></>,
+  match: <><path {...T} d="M12 19.5s-7.5-4.4-7.5-9.7A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4c0 5.3-7.5 9.7-7.5 9.7z" /><path d="M12 19.5s-7.5-4.4-7.5-9.7A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4c0 5.3-7.5 9.7-7.5 9.7z" /><circle {...A} cx="19" cy="4.5" r="1.5" /></>,
   logout: <><path {...T} d="M4 4h8v16H4z" /><path d="M12 7V4H4v16h8v-3M9 12h12m-4-4 4 4-4 4" /><circle {...A} cx="7" cy="12" r="1" /></>,
   image: <><rect {...T} x="3.5" y="4" width="17" height="16" rx="3" /><rect x="3.5" y="4" width="17" height="16" rx="3" /><path d="m4 17 5-5 4 4 3-3 4 4" /><circle {...A} cx="15.5" cy="8.5" r="1.8" /></>,
   share: <><path {...T} d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5M12 15V3m-4 4 4-4 4 4" /><circle {...A} cx="19" cy="7" r="1.5" /></>,

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { Briefcase, Building2, LayoutDashboard, Mail, RefreshCw, Users } from "lucide-react";
+import { Briefcase, RefreshCw } from "lucide-react";
+import { LansaIcon, type LansaIconName } from "@/components/common/LansaIcon";
 import { MobileEmployerDashboard, type EmployerStats } from "./MobileEmployerDashboard";
 import { MobileCandidateBrowser } from "./MobileCandidateBrowser";
 import { MobileChatInbox } from "@/components/chat/mobile/MobileChatInbox";
@@ -133,12 +134,12 @@ export function MobileEmployerTabs({ businessData }: { businessData: BusinessDat
     );
   }
 
-  const NAV: Array<{ tab: Tab; label: string; icon: typeof Users; also?: Tab[] }> = [
-    { tab: "candidates", label: "Discover", icon: Users },
-    { tab: "jobs", label: "Jobs", icon: Briefcase },
-    { tab: "messages", label: "Inbox", icon: Mail },
-    { tab: "dashboard", label: "Home", icon: LayoutDashboard, also: ["analytics"] },
-    { tab: "company", label: "Company", icon: Building2 },
+  const NAV: Array<{ tab: Tab; label: string; icon: LansaIconName; also?: Tab[] }> = [
+    { tab: "candidates", label: "Discover", icon: "discover" },
+    { tab: "jobs", label: "Jobs", icon: "jobs" },
+    { tab: "messages", label: "Inbox", icon: "inbox" },
+    { tab: "dashboard", label: "Home", icon: "home", also: ["analytics"] },
+    { tab: "company", label: "Company", icon: "company" },
   ];
   const fills = activeTab === "candidates" || activeTab === "messages";
 
@@ -210,7 +211,7 @@ export function MobileEmployerTabs({ businessData }: { businessData: BusinessDat
                     <div className="ee-metric" style={{ minHeight: 0 }}><span className="ee-metric-label">Candidate profiles reviewed</span><span className="ee-metric-value">{stats.candidatesViewed}</span></div>
                     <EmployerGroup label="Applications per job">
                       {jobs.length === 0 ? <div className="px-4 py-5 text-sm text-muted-foreground">Post a job to see applications per vacancy.</div> :
-                        jobs.map(j => <EmployerRow key={j.id} icon={Briefcase} label={j.title} detail={j.is_active ? "Open" : "Closed"} trail={<span className="font-semibold text-foreground">{counts[j.id]?.total ?? 0}</span>} onClick={() => setSheetJob({ id: j.id, title: j.title })} />)}
+                        jobs.map(j => <EmployerRow key={j.id} glyph="jobs" label={j.title} detail={j.is_active ? "Open" : "Closed"} trail={<span className="font-semibold text-foreground">{counts[j.id]?.total ?? 0}</span>} onClick={() => setSheetJob({ id: j.id, title: j.title })} />)}
                     </EmployerGroup>
                   </>
                 )}
@@ -224,12 +225,12 @@ export function MobileEmployerTabs({ businessData }: { businessData: BusinessDat
         </div>
 
         <nav className="employer-phone-nav" aria-label="Employer navigation">
-          {NAV.map(({ tab, label, icon: Icon, also }) => {
+          {NAV.map(({ tab, label, icon, also }) => {
             const current = activeTab === tab || !!also?.includes(activeTab);
             const isInbox = tab === "messages";
             return (
               <button key={tab} type="button" aria-label={label} aria-current={current ? "page" : undefined} className={current ? "" : "text-muted-foreground"} onClick={() => setActiveTab(tab)}>
-                <span className="relative inline-flex self-center"><Icon size={23} aria-hidden="true" />{isInbox && unreadCount > 0 && <span className="employer-unread" aria-hidden="true">{unreadCount > 9 ? "9+" : unreadCount}</span>}</span>
+                <span className="relative inline-flex self-center"><LansaIcon name={icon} size={24} />{isInbox && unreadCount > 0 && <span className="employer-unread" aria-hidden="true">{unreadCount > 9 ? "9+" : unreadCount}</span>}</span>
                 <span>{label}</span>
                 {isInbox && unreadCount > 0 && <span className="sr-only">{unreadCount} unread messages</span>}
               </button>

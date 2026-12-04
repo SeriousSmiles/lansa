@@ -5,6 +5,7 @@ import { useOrganization } from "@/contexts/OrganizationContext";
 import { useOrgPermissions } from "@/hooks/useOrgPermissions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { LansaIcon } from "@/components/common/LansaIcon";
 import { EmployerGroup, EmployerHeader, EmployerRow } from "./employerUi";
 
 export type CompanySection = "general" | "members" | "invitations" | "requests";
@@ -46,7 +47,7 @@ export function EmployerCompanyHub({ onOpenSection, onBack, title = "Company" }:
               const selected = m.organization_id === org?.id;
               return (
                 <button key={m.organization_id} type="button" className="ee-row" aria-pressed={selected} onClick={() => switchTo(m.organization_id)} disabled={!!switching}>
-                  <span className="ee-row-icon"><Building2 size={18} aria-hidden="true" /></span>
+                  <span className="ee-row-icon"><LansaIcon name="company" size={20} /></span>
                   <span className="ee-row-text"><span className="ee-row-label">{m.organizations?.name || "Company"}</span><span className="ee-row-detail capitalize">{m.role}</span></span>
                   <span className="ee-row-trail">{selected ? <Check size={20} className="text-primary" aria-label="Current company" /> : switching === m.organization_id ? "Switching…" : null}</span>
                 </button>
@@ -56,18 +57,18 @@ export function EmployerCompanyHub({ onOpenSection, onBack, title = "Company" }:
         )}
 
         <EmployerGroup label="Team & settings">
-          <EmployerRow icon={Building2} label="Company details" detail={viewOnly(canManageOrgSettings)} onClick={() => onOpenSection("general")} />
-          <EmployerRow icon={Users} label="Members" onClick={() => onOpenSection("members")} />
-          <EmployerRow icon={Mail} label="Invitations" detail={viewOnly(canInviteMembers)} onClick={() => onOpenSection("invitations")} />
-          <EmployerRow icon={UserPlus} label="Join requests" detail={viewOnly(canInviteMembers)} onClick={() => onOpenSection("requests")} />
-          <EmployerRow icon={CalendarDays} label="Events" detail="Passes & check-in" onClick={() => navigate("/organizer/events")} />
-          {canManageBilling && <EmployerRow icon={CreditCard} label="Plan & pricing" onClick={() => navigate("/pricing")} />}
+          <EmployerRow glyph="company" label="Company details" detail={viewOnly(canManageOrgSettings)} onClick={() => onOpenSection("general")} />
+          <EmployerRow glyph="connections" label="Members" onClick={() => onOpenSection("members")} />
+          <EmployerRow glyph="mail" label="Invitations" detail={viewOnly(canInviteMembers)} onClick={() => onOpenSection("invitations")} />
+          <EmployerRow glyph="teamAdd" label="Join requests" detail={viewOnly(canInviteMembers)} onClick={() => onOpenSection("requests")} />
+          <EmployerRow glyph="events" label="Events" detail="Passes & check-in" onClick={() => navigate("/organizer/events")} />
+          {canManageBilling && <EmployerRow glyph="billing" label="Plan & pricing" onClick={() => navigate("/pricing")} />}
         </EmployerGroup>
 
         <EmployerGroup label="Account">
-          <EmployerRow icon={Bell} label="Notifications" onClick={() => navigate("/notifications")} />
-          <EmployerRow icon={HelpCircle} label="Help" onClick={() => navigate("/help")} />
-          <EmployerRow icon={LogOut} label="Sign out" danger onClick={signOut} />
+          <EmployerRow glyph="bell" label="Notifications" onClick={() => navigate("/notifications")} />
+          <EmployerRow glyph="help" label="Help" onClick={() => navigate("/help")} />
+          <EmployerRow glyph="logout" label="Sign out" danger onClick={signOut} />
         </EmployerGroup>
       </div>
     </div>

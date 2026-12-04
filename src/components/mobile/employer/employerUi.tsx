@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ChevronRight, type LucideIcon } from "lucide-react";
-import { LansaIcon } from "@/components/common/LansaIcon";
+import { LansaIcon, type LansaIconName } from "@/components/common/LansaIcon";
 import { Illustration, type IllustrationName } from "@/components/common/Illustration";
 
 /** Shared employer-environment primitives (styles live in index.css under .ee-*). */
@@ -27,10 +27,10 @@ export function EmployerGroup({ label, children }: { label?: string; children: R
   );
 }
 
-export function EmployerRow({ icon: Icon, label, detail, trail, onClick, danger, disabled }: { icon?: LucideIcon; label: string; detail?: ReactNode; trail?: ReactNode; onClick?: () => void; danger?: boolean; disabled?: boolean }) {
+export function EmployerRow({ icon: Icon, glyph, label, detail, trail, onClick, danger, disabled }: { icon?: LucideIcon; glyph?: LansaIconName; label: string; detail?: ReactNode; trail?: ReactNode; onClick?: () => void; danger?: boolean; disabled?: boolean }) {
   return (
     <button type="button" className={`ee-row ${danger ? "is-danger" : ""}`} onClick={onClick} disabled={disabled}>
-      {Icon && <span className="ee-row-icon"><Icon size={18} aria-hidden="true" /></span>}
+      {glyph ? <span className="ee-row-icon"><LansaIcon name={glyph} size={20} /></span> : Icon && <span className="ee-row-icon"><Icon size={18} aria-hidden="true" /></span>}
       <span className="ee-row-text">
         <span className="ee-row-label">{label}</span>
         {detail && <span className="ee-row-detail">{detail}</span>}

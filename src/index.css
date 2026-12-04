@@ -1506,3 +1506,20 @@
   .nt-group > h2 { padding-left: 16px; }
   .nt-row-main { padding-block: 20px; }
 }
+
+/* Employer phone personality: warm tinted icon tiles, branded hero metric, custom-icon nav. */
+.employer-phone .ee-group > .ee-row:nth-child(4n+1) .ee-row-icon { background: hsl(var(--primary) / .1); color: hsl(var(--primary)); --li-accent: hsl(var(--lansa-mango)); }
+.employer-phone .ee-group > .ee-row:nth-child(4n+2) .ee-row-icon { background: hsl(var(--lansa-lagoon) / .15); color: hsl(var(--lansa-lagoon-ink)); --li-accent: hsl(var(--lansa-mango)); }
+.employer-phone .ee-group > .ee-row:nth-child(4n+3) .ee-row-icon { background: hsl(var(--lansa-mango) / .17); color: hsl(var(--lansa-mango-ink)); --li-accent: hsl(var(--lansa-coral)); }
+.employer-phone .ee-group > .ee-row:nth-child(4n+4) .ee-row-icon { background: hsl(var(--lansa-coral) / .15); color: hsl(var(--lansa-coral-ink)); --li-accent: hsl(var(--lansa-mango)); }
+.employer-phone .ee-group > .ee-row.is-danger .ee-row-icon { background: hsl(var(--destructive) / .1); color: hsl(var(--destructive)); }
+.employer-phone .ee-row-icon { border-radius: 14px; width: 40px; height: 40px; }
+.ee-greeting { padding: 0 4px; font: 300 22px/1.2 'Urbanist', sans-serif; color: hsl(var(--foreground)); margin-top: -8px; }
+.ee-greeting strong { font-weight: 900; }
+.ee-metric.ee-hero { position: relative; overflow: hidden; background: radial-gradient(90% 80% at 100% 0%, hsl(var(--lansa-coral) / .5), transparent 60%), radial-gradient(70% 70% at 0% 100%, hsl(var(--lansa-lagoon) / .38), transparent 60%), hsl(var(--primary)); box-shadow: 0 18px 32px -20px hsl(var(--primary) / .8); }
+.ee-metric.ee-hero::after { content: ""; position: absolute; right: -18px; bottom: -18px; width: 84px; height: 84px; border-radius: 50%; border: 10px solid hsl(var(--lansa-mango) / .55); }
+.ee-metric.is-mango { background: hsl(var(--lansa-mango) / .12); box-shadow: inset 0 0 0 1px hsl(var(--lansa-mango) / .28); color: hsl(var(--lansa-mango-ink)); }
+.ee-metric.is-coral { background: hsl(var(--lansa-coral) / .11); box-shadow: inset 0 0 0 1px hsl(var(--lansa-coral) / .28); color: hsl(var(--lansa-coral-ink)); --li-accent: hsl(var(--lansa-mango)); }
+.ee-metric-label { display: inline-flex; align-items: center; gap: 6px; }
+.employer-phone-nav > button[aria-current="page"] .lansa-icon { --li-accent: hsl(var(--lansa-mango)); transform: translateY(-1px); }
+.employer-phone-nav > button:not([aria-current="page"]) .lansa-icon { --li-accent: currentColor; }
