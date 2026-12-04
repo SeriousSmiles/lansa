@@ -1102,6 +1102,9 @@
 .cx-main { flex: 1; padding: 18px 14px 32px; display: grid; gap: 14px; align-content: start; }
 .cx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #fff; color: hsl(233 61% 27%); font: 800 14px/1 'Urbanist', sans-serif; text-decoration: none; border: 1.5px solid hsl(222 45% 88%); }
 .cx-btn-soft { background: hsl(215 85% 55% / .1); border-color: transparent; color: hsl(215 85% 36%); }
+.cx-btn.cx-btn { display: inline-flex !important; flex-direction: row !important; flex-wrap: nowrap; white-space: nowrap; height: auto; background: #fff; color: hsl(233 61% 27%); }
+.cx-btn.cx-btn:hover { background: hsl(216 60% 97%); color: hsl(233 61% 27%); }
+.cx-btn > svg { display: inline-block; flex: none; margin: 0; }
 .cx-tools { display: grid; gap: 10px; }
 .cx-search { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 16px; border-radius: 16px; background: #fff; border: 1.5px solid hsl(222 45% 88%); }
 .cx-search input { flex: 1; min-width: 0; background: transparent; outline: none; font-size: 16px; }
