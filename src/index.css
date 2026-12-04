@@ -45,6 +45,7 @@
     --ring: 222.2 84% 4.9%;
     --radius: 0.5rem;
     --dashboard-ink: 236 64% 27%;
+    --resume-canvas: 0 0% 92%;
     --dashboard-on-ink: 0 0% 100%;
     /* Public homepage section surfaces (independent of app white canvas) */
     --home-mist: 215 80% 94%;
@@ -603,6 +604,8 @@
 /* ---------- Seeker environment (shares .ee-* primitives; seeker-only pieces are .sk-*) ---------- */
 :root { --sk-nav-h: calc(64px + env(safe-area-inset-bottom)); }
 .seeker-theme { background: hsl(var(--background)); color: hsl(var(--foreground)); }
+.resume-editor-canvas { background: hsl(var(--resume-canvas)); }
+.dark .resume-editor-canvas { --resume-canvas: 0 0% 18%; }
 .sk-page { min-height: 100dvh; }
 .sk-feed-list .ee-body { padding-bottom: 96px; }
 .sk-nav-pad { padding-bottom: var(--sk-nav-h); }
