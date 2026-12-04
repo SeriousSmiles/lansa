@@ -144,11 +144,13 @@ export function EditorToolbar({ onSave, data: pdfData, tokens, isSaving, dirty, 
       <div className="flex items-center gap-2 min-w-0">
         <Button
           variant="ghost"
-          size="sm"
+          size="icon"
+          className="h-9 w-9"
           onClick={() => navigate('/profile')}
+          aria-label="Back to profile"
+          title="Back to profile"
         >
-          <Home className="w-4 h-4 mr-2" />
-          Back to Profile
+          <Home className="w-[18px] h-[18px]" />
         </Button>
 
         <div className="h-6 w-px bg-border" />
@@ -158,30 +160,50 @@ export function EditorToolbar({ onSave, data: pdfData, tokens, isSaving, dirty, 
 
       <div className="flex items-center gap-2">
         {onOpenPreview ? (
-          <Button variant="outline" size="sm" onClick={onOpenPreview}>
-            <Eye className="w-4 h-4 mr-2" />
-            Preview
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-9 w-9"
+            onClick={onOpenPreview}
+            aria-label="Preview resume"
+            title="Preview"
+          >
+            <Eye className="w-[18px] h-[18px]" />
           </Button>
         ) : null}
         <Button
           variant="outline"
-          size="sm"
+          size="icon"
+          className="h-9 w-9 relative"
           onClick={handleSave}
           disabled={isSaving}
+          aria-label={isSaving ? 'Saving resume' : dirty ? 'Save changes' : 'Save resume'}
+          title={isSaving ? 'Saving…' : dirty ? 'Save changes' : 'Save'}
         >
-          <Save className="w-4 h-4 mr-2" />
-          {isSaving ? 'Saving…' : dirty ? 'Save changes' : 'Save'}
+          {isSaving ? (
+            <Loader2 className="w-[18px] h-[18px] animate-spin" />
+          ) : (
+            <Save className="w-[18px] h-[18px]" />
+          )}
+          {dirty && !isSaving ? (
+            <span aria-hidden="true" className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
+          ) : null}
         </Button>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm" disabled={isExporting}>
+            <Button
+              size="icon"
+              className="h-9 w-9"
+              disabled={isExporting}
+              aria-label="Export resume"
+              title="Export"
+            >
               {isExporting ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                <Loader2 className="w-[18px] h-[18px] animate-spin" />
               ) : (
-                <Download className="w-4 h-4 mr-2" />
+                <Download className="w-[18px] h-[18px]" />
               )}
-              Export
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
