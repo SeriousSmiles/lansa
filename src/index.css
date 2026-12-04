@@ -1349,3 +1349,4 @@
 .sk-home-bar + .ee-body .sk-home-hello { margin-top: -50px; padding-right: 104px; min-height: 50px; display: flex; flex-direction: column; justify-content: center; }
 .sk-home-bar + .ee-body .sk-home-hello p { font-size: 13px; line-height: 1.2; }
 .sk-home-bar + .ee-body .sk-home-hello h1 { font-size: 26px; line-height: 1.1; }
+.sk-avatar.sk-avatar-sm { width: 36px; height: 36px; border-radius: 12px; font-size: 14px; }

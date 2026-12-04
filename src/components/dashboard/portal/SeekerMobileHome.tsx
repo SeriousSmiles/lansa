@@ -7,7 +7,8 @@ import { EmployerRow } from "@/components/mobile/employer/employerUi";
 import { Illustration, type IllustrationName } from "@/components/common/Illustration";
 import { ActivityStream } from "./activity/ActivityStream";
 import { careerFeedService, type CareerPost } from "@/services/careerFeedService";
-import { categoryLabel, initials } from "@/components/feed/careerFeedModel";
+import { categoryLabel } from "@/components/feed/careerFeedModel";
+import { FeedAvatar } from "@/components/feed/FeedAvatar";
 import { useSeekerHomeStats } from "@/hooks/useSeekerHomeStats";
 import { buildJourney, greetingFor, isCollapsed, nextStepFor } from "./seekerHomeModel";
 
@@ -153,7 +154,7 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
             {posts?.length === 0 && <EmployerRow icon={PenLine} label="Share the first update" detail="No members have posted yet" onClick={() => navigate("/feed?compose=1")} />}
             {posts?.map((p) => (
               <button key={p.id} className="ee-row" onClick={() => navigate(`/feed/${p.id}`)}>
-                <span className="sk-avatar !w-9 !h-9 !rounded-xl !text-sm" aria-hidden>{initials(p.author_name)}</span>
+                <FeedAvatar name={p.author_name} photo={p.author_photo} size="sm" />
                 <span className="ee-row-text"><span className="ee-row-label">{p.title || p.body.slice(0, 70)}</span><span className="ee-row-detail">{p.author_name || "LANSA member"} · {categoryLabel(p.category)}</span></span>
                 <span className="ee-row-trail"><LansaIcon name="chevron" size={18} /></span>
               </button>
