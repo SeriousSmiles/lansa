@@ -228,7 +228,6 @@ export default function LearningJobFeed() {
           <div className="ee-chips" role="toolbar" aria-label="Jobs view">
             <button type="button" className="ee-chip" aria-pressed={mobileTab === "discover"} onClick={() => selectMobileTab("discover")}><Search size={15} />Discover</button>
             <button type="button" className="ee-chip" aria-pressed={mobileTab === "saved"} onClick={() => selectMobileTab("saved")}><Bookmark size={15} />Saved & applied</button>
-            <button type="button" className="ee-chip" aria-pressed={false} onClick={() => navigate("/discovery")}>Companies</button>
           </div>
         </div>
 

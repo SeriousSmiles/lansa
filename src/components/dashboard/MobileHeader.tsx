@@ -55,9 +55,9 @@ export function MobileHeader({ themeColor, items, userName, email, onLogout }: M
           <DropdownMenuContent align="end" className="bg-background border shadow-lg">
             <DropdownMenuItem onSelect={() => {
               setIsMenuOpen(false);
-              navigate("/discovery");
+              navigate("/jobs");
             }}>
-              Discovery
+              Jobs
             </DropdownMenuItem>
             {items.filter(item => item.title !== "Dashboard").map((item) => (
               <DropdownMenuItem key={item.title} onSelect={() => {

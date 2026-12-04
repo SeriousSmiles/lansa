@@ -178,7 +178,6 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
             {[
               { icon: "jobs" as LansaIconName, label: "Jobs", route: "/jobs" },
               { icon: "saved" as LansaIconName, label: "Saved & applied", route: "/jobs?tab=saved" },
-              { icon: "company" as LansaIconName, label: "Companies", route: "/discovery" },
               { icon: "profile" as LansaIconName, label: "My profile", route: "/profile" },
               { icon: "resume" as LansaIconName, label: "Resume", route: "/profile/resume-editor" },
               { icon: "card" as LansaIconName, label: "Digital card", route: "/card" },

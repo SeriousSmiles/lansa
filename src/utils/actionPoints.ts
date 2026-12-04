@@ -105,7 +105,7 @@ export function getPersonalizedActionPoints(role: string): ActionPoint[] {
           title: "Discover Career Opportunities",
           description: "Find roles and opportunities that match your skills and career aspirations.",
           buttonText: "Discover Jobs",
-          action: "/discovery",
+          action: "/jobs",
           actionType: "navigate",
           priority: 3
         },

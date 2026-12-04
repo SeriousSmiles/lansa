@@ -25,7 +25,6 @@ import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 import NotAllowed from "./pages/NotAllowed";
 import Onboarding from "./pages/Onboarding";
-import OpportunityDiscovery from "./pages/OpportunityDiscovery";
 import ProfileStarter from "./pages/ProfileStarter";
 import Profile from "./pages/Profile";
 import SharedProfile from "./pages/SharedProfile";
@@ -181,11 +180,9 @@ const App: React.FC = () => {
                 <Route path="/profile/resume-editor" element={
                   <Guard auth onboarding types={['job_seeker']}><ResumeEditor /></Guard>
                 } />
-                <Route path="/discovery" element={
-                  <Guard auth onboarding types={['job_seeker']}><OpportunityDiscovery /></Guard>
-                } />
-                {/* Legacy redirect, /opportunity-discovery → /discovery */}
-                <Route path="/opportunity-discovery" element={<Navigate to="/discovery" replace />} />
+                {/* Opportunity discovery folded into Jobs; old links land there */}
+                <Route path="/discovery" element={<Navigate to="/jobs" replace />} />
+                <Route path="/opportunity-discovery" element={<Navigate to="/jobs" replace />} />
                 <Route path="/resources" element={
                   <Guard auth types={['job_seeker']}><Resources /></Guard>
                 } />
