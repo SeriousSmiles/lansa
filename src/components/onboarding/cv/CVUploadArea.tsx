@@ -7,9 +7,11 @@ import { useToast } from "@/hooks/use-toast";
 interface CVUploadAreaProps {
   onFileUpload: (file: File) => void;
   className?: string;
+  /** Hide the internal heading when the surrounding surface already titles the step */
+  hideHeading?: boolean;
 }
 
-export function CVUploadArea({ onFileUpload, className }: CVUploadAreaProps) {
+export function CVUploadArea({ onFileUpload, className, hideHeading = false }: CVUploadAreaProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -158,9 +160,11 @@ export function CVUploadArea({ onFileUpload, className }: CVUploadAreaProps) {
               )}
             </div>
             <div className="space-y-2">
-              <p className="text-lg font-medium text-foreground">
-                {isDragging ? "Drop your CV here" : "Upload your CV/Resume"}
-              </p>
+              {(isDragging || !hideHeading) && (
+                <p className="text-lg font-medium text-foreground">
+                  {isDragging ? "Drop your CV here" : "Upload your CV/Resume"}
+                </p>
+              )}
               <p className="text-sm text-muted-foreground">
                 Drag & drop your PDF file or click to browse
               </p>
