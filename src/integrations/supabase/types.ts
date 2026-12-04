@@ -1153,6 +1153,49 @@ export type Database = {
           },
         ]
       }
+      event_journey_progress: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          dismissed_at: string | null
+          first_win_at: string | null
+          id: string
+          last_step: number
+          prompt_seen_at: string | null
+          started_at: string | null
+          track: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          dismissed_at?: string | null
+          first_win_at?: string | null
+          id?: string
+          last_step?: number
+          prompt_seen_at?: string | null
+          started_at?: string | null
+          track: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          dismissed_at?: string | null
+          first_win_at?: string | null
+          id?: string
+          last_step?: number
+          prompt_seen_at?: string | null
+          started_at?: string | null
+          track?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       event_registrations: {
         Row: {
           answers: NonNullable<Json>

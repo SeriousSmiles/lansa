@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { EventJourneyHome } from "@/components/events/journey/EventJourneyHome";
 import { useNavigate } from "react-router-dom";
 import { PenLine } from "lucide-react";
 import { LansaIcon, type LansaIconName } from "@/components/common/LansaIcon";
@@ -122,6 +123,7 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
           {!loading && <button className="sk-next-btn" onClick={() => navigate(next.route)}>{next.action}<LansaIcon name="chevron" size={16} /></button>}
         </section>
 
+        <EventJourneyHome />
         <section aria-label="Your numbers">
           <h2 className="ee-section-label">Your numbers</h2>
           <div className="sk-stats">

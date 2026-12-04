@@ -1575,3 +1575,37 @@
 @layer base {
   button > svg, a > svg, label[role="button"] > svg, label.cursor-pointer > svg { display: inline-block; vertical-align: -0.18em; flex-shrink: 0; }
 }
+
+/* Post-event guided journey (EventJourneyCard) */
+.jr-card { position: relative; display: grid; gap: 10px; padding: 20px; border-radius: 24px; overflow: hidden; color: #fff;
+  background: radial-gradient(120% 90% at 100% 0%, hsl(var(--lansa-coral, 8 85% 62%) / .45), transparent 60%), radial-gradient(90% 80% at 0% 100%, hsl(var(--lansa-lagoon, 180 60% 45%) / .35), transparent 60%), #191f71;
+  box-shadow: 0 18px 40px -22px rgb(25 31 113 / .6); }
+.jr-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.jr-eyebrow { font: 700 11px/1 'Public Sans', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: hsl(14 90% 72%); }
+.jr-count { font: 600 12px/1 'Public Sans', sans-serif; padding: 6px 10px; border-radius: 999px; background: rgb(255 255 255 / .14); white-space: nowrap; }
+.jr-title { font: 800 21px/1.2 'Urbanist', sans-serif; }
+.jr-body { font: 400 14px/1.5 'Public Sans', sans-serif; opacity: .88; }
+.jr-bar { height: 8px; border-radius: 999px; background: rgb(255 255 255 / .16); overflow: hidden; }
+.jr-bar span { display: block; height: 100%; min-width: 8px; border-radius: inherit; background: linear-gradient(90deg, hsl(14 90% 60%), hsl(38 95% 60%)); transition: width .5s cubic-bezier(.2,.8,.2,1); }
+.jr-next { font: 500 14px/1.4 'Public Sans', sans-serif; } .jr-next span { font-weight: 800; color: hsl(38 95% 70%); }
+.jr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 4px; }
+.jr-cta { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: hsl(14 90% 60%); color: #fff; font: 700 15px/1 'Urbanist', sans-serif; white-space: nowrap; }
+.jr-cta:hover { filter: brightness(1.05); }
+.jr-cta-sm { min-height: 40px; margin-top: 8px; font-size: 14px; }
+.jr-later { min-height: 44px; font: 600 14px/1 'Public Sans', sans-serif; color: rgb(255 255 255 / .8); text-decoration: underline; text-underline-offset: 3px; }
+.jr-drawer { background: #fff; color: #191f71; }
+.jr-drawer-inner { width: 100%; max-width: 560px; margin: 0 auto; padding: 8px 20px calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 12px; max-height: 80dvh; overflow-y: auto; }
+.jr-drawer .jr-body { color: hsl(232 30% 35%); opacity: 1; }
+.jr-close { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: hsl(215 85% 96%); flex-shrink: 0; }
+.jr-steps { display: grid; gap: 4px; }
+.jr-step { display: flex; gap: 12px; padding: 14px; border-radius: 18px; }
+.jr-step.is-next { background: hsl(215 85% 97%); border: 1px solid hsl(215 85% 88%); }
+.jr-dot { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; flex-shrink: 0; font: 800 13px/1 'Urbanist', sans-serif; background: hsl(215 85% 94%); color: hsl(215 85% 45%); }
+.jr-step.is-done .jr-dot { background: hsl(170 55% 42%); color: #fff; }
+.jr-step.is-next .jr-dot { background: hsl(14 90% 60%); color: #fff; }
+.jr-step-title { font: 800 16px/1.25 'Urbanist', sans-serif; }
+.jr-step.is-done .jr-step-title { color: hsl(232 20% 45%); }
+.jr-step-promise { font: 600 14px/1.4 'Public Sans', sans-serif; color: hsl(14 80% 48%); }
+.jr-step-detail { font: 400 13px/1.5 'Public Sans', sans-serif; color: hsl(232 25% 38%); margin-top: 2px; }
+.jr-link { display: inline-block; margin-top: 6px; font: 700 13px/1 'Public Sans', sans-serif; color: hsl(215 85% 50%); }
+.jr-note { padding: 12px 14px; border-radius: 14px; background: hsl(38 95% 94%); font: 400 13px/1.5 'Public Sans', sans-serif; }

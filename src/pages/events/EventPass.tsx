@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { roleText } from '@/lib/events/eventModel';
 import { EventDetails } from '@/components/events/EventDetails';
 import { EventShell } from '@/components/events/EventShell';
+import { EventJourneyCard } from '@/components/events/journey/EventJourney';
 import { EventUnavailable, useSession } from './EventCampaign';
 import { fetchCampaignBySlug, fetchHostName, fetchMyCard, fetchMyRegistration, sendPassEmail } from '@/lib/events/eventService';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -97,6 +98,7 @@ export default function EventPass() {
         <Link to={`/e/${slug}/scan`} className="ev-tile"><ScanLine className="h-5 w-5" /><span>Scan a card</span></Link>
         <Link to={`/connections?event=${slug}`} className="ev-tile"><Users className="h-5 w-5" /><span>My connections</span></Link>
       </div>
+      {!auth.loading && auth.user?.id === user.id && <EventJourneyCard />}
       <article className="ev-card ev-event-card">
         <p className="ev-host-dark">{host ? `Hosted by ${host}` : 'Event'}</p>
         <h2 className="ev-step-title">{ev.title}</h2>

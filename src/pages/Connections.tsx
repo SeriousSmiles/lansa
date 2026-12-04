@@ -1,15 +1,15 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Briefcase, Download, Loader2, Mail, MessageCircle, Phone, Search, ScanLine, UserRound, Users } from 'lucide-react';
+import { Download, Loader2, Mail, MessageCircle, Phone, Search, ScanLine, Users } from 'lucide-react';
 import { LightPage } from '@/components/events/LightPage';
 import { downloadVCard } from '@/components/events/ConnectionCard';
 import { fetchConnections, fetchMyEvents } from '@/lib/events/eventService';
 import { roleText } from '@/lib/events/eventModel';
 import { formatPhone } from '@/lib/events/contactCard';
-import { useUnifiedAuth } from '@/contexts/UnifiedAuthProvider';
 import { useAuthUid } from '@/hooks/useAuthUid';
 import { Button } from '@/components/ui/button';
+import { EventJourneyCard } from '@/components/events/journey/EventJourney';
 import { connectionPassLink, connectionScanDestination } from '@/lib/events/eventDiscoveryModel';
 
 const ROLES = [['all', 'Everyone'], ['student', 'Individuals'], ['company', 'Organization reps']] as const;
@@ -20,7 +20,6 @@ export default function Connections() {
   const q = sp.get('q') || '';
   const role = (ROLES.some(([k]) => k === sp.get('role')) ? sp.get('role') : 'all') as string;
   const event = sp.get('event') || '';
-  const { userType, hasCompletedOnboarding } = useUnifiedAuth();
   const uid = useAuthUid();
   const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['connections', uid], queryFn: fetchConnections, enabled: !!uid });
   const { data: mine } = useQuery({ queryKey: ['my-events', uid], queryFn: fetchMyEvents, enabled: !!uid });
@@ -36,7 +35,6 @@ export default function Connections() {
   const list = (data || []).filter((c) => (role === 'all' || c.guest_role === role) && (!event || c.event_slug === event)
     && (!q || `${c.first_name} ${c.last_name} ${c.organization_name || ''} ${c.headline || ''}`.toLowerCase().includes(q.toLowerCase())));
   const passLink = connectionPassLink(event, mine || []);
-  const isSeeker = userType === 'job_seeker';
 
   return (
     <LightPage title="Connections" eyebrow="Your network"
@@ -74,14 +72,7 @@ export default function Connections() {
           </li>);
       })}</ul>
 
-      {(!hasCompletedOnboarding || isSeeker) && <aside className="cx-later">
-        <p className="cx-eyebrow">When you're ready</p>
-        <h2>Turn these connections into opportunities</h2>
-        <div className="cx-later-row">
-          <Link className="cx-btn cx-btn-soft" to={hasCompletedOnboarding ? '/profile' : '/onboarding'}><UserRound className="h-4 w-4" /> Build my profile & CV</Link>
-          <Link className="cx-btn cx-btn-soft" to={hasCompletedOnboarding ? '/jobs' : '/onboarding'}><Briefcase className="h-4 w-4" /> Explore opportunities</Link>
-        </div>
-      </aside>}
+      <EventJourneyCard />
     </LightPage>
   );
 }
