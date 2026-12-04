@@ -11,7 +11,7 @@ const HOST_MARKS: Record<string, { src: string; alt: string }> = {
 };
 
 /** Event-scoped frame: the visual, host and title stay put; only the card content changes. */
-export function EventShell(p: { title: string; host?: string | null; welcome?: string | null; visual?: string; accent?: string; cover?: string | null; brand?: string | null; mark?: string | null; facts?: ReactNode; children: ReactNode; compact?: boolean; bare?: boolean; after?: ReactNode; jump?: ReactNode }) {
+export function EventShell(p: { title: string; host?: string | null; welcome?: string | null; visual?: string; accent?: string; cover?: string | null; brand?: string | null; mark?: string | null; facts?: ReactNode; children: ReactNode; compact?: boolean; bare?: boolean; after?: ReactNode; jump?: ReactNode; className?: string }) {
   const src = p.cover || visualSrc(p.visual || 'willemstad');
   const brand = brandTokens(p.brand);
   const mark = p.mark ? HOST_MARKS[p.mark] : null;
@@ -19,7 +19,7 @@ export function EventShell(p: { title: string; host?: string | null; welcome?: s
   const powered = <footer className="ev-powered"><img src={lansaIcon} alt="" />Powered by Lansa</footer>;
 
   if (mark) return (
-    <div className={`ev-root ev-marked ev-accent-${p.accent || 'orange'}${brand ? ' has-brand' : ''}${p.bare ? ' ev-bare' : ''}`} style={style}>
+    <div className={`ev-root ev-marked ev-accent-${p.accent || 'orange'}${brand ? ' has-brand' : ''}${p.bare ? ' ev-bare' : ''} ${p.className || ''}`} style={style}>
       <section className={`ll-stage${p.compact ? ' is-compact' : ''}${p.bare ? ' is-bare' : ''}`}>
         {!p.bare && <div className="ll-plate"><img src={mark.src} alt={mark.alt} width={484} height={195} /></div>}
         <div className="ll-photo" aria-hidden="true"><img src={p.cover || campusEvening.url} alt="" /></div>
@@ -40,7 +40,7 @@ export function EventShell(p: { title: string; host?: string | null; welcome?: s
   );
 
   return (
-    <div className={`ev-root ev-accent-${p.accent || 'orange'}${brand ? ' has-brand' : ''}${p.bare ? ' ev-bare' : ''}`} style={style}>
+    <div className={`ev-root ev-accent-${p.accent || 'orange'}${brand ? ' has-brand' : ''}${p.bare ? ' ev-bare' : ''} ${p.className || ''}`} style={style}>
       <div className="ev-visual" aria-hidden="true">{src && <img src={src} alt="" />}</div>
       {p.bare ? <h1 className="sr-only">{p.title}</h1> : (
         <header className={`ev-head${p.compact ? ' is-compact' : ''}`}>

@@ -54,3 +54,4 @@
 # Event campaigns (/e/:slug)
 - Event rules (privacy, RPCs, drafts, outbox, metrics, branding) live in src/lib/events/AGENTS.md; read it before changing any event page, function or migration.
 - Event-to-app actions use UnifiedAuth completion and role-home routing, never RSVP roles; card editing stays behind an explicit control so showing a contact card stays focused.
+- Scope pass-page spacing and account-control styles through EventShell's className hook so invitation, scanner and contact-card layouts remain unchanged.

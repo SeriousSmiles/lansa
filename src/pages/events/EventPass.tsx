@@ -43,7 +43,7 @@ export default function EventPass() {
   if (isLoading || session === undefined) return <EventShell title="" visual="plain" compact><div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div></EventShell>;
   if (!ev || !ev.is_published) return <EventUnavailable slug={slug} />;
 
-  const shell = (child: React.ReactNode) => <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} mark={ev.host_mark} compact>{child}</EventShell>;
+  const shell = (child: React.ReactNode) => <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} mark={ev.host_mark} compact className="ev-pass-page">{child}</EventShell>;
   if (!user) return shell(<PassSignIn slug={slug} />);
   if (regLoading) return shell(<div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div>);
   if (!reg) return shell(<div className="ev-card"><h2 className="ev-step-title">No pass yet</h2><p className="ev-lead">This account isn't registered for {ev.title} yet.</p><Link className="ev-next" to={`/e/${slug}`}>Register</Link></div>);
@@ -63,9 +63,9 @@ export default function EventPass() {
 
   return shell(
     <>
-      <nav className="flex flex-wrap items-center justify-between gap-2" aria-label="LANSA account">
-        {!auth.loading && auth.user?.id === user.id && <Link to={appAction.to} className="ev-backlink min-h-11">{appAction.label}<ChevronRight className="h-4 w-4 shrink-0" /></Link>}
-        <Button type="button" variant="ghost" className="ev-backlink min-h-11" onClick={signOut} disabled={signingOut}>
+      <nav className="ev-pass-account" aria-label="LANSA account">
+        {!auth.loading && auth.user?.id === user.id && <Button asChild variant="outline" className="ev-pass-app"><Link to={appAction.to} className="flex min-h-11 items-center gap-2">{appAction.label}<ChevronRight className="h-4 w-4 shrink-0" /></Link></Button>}
+        <Button type="button" variant="ghost" className="ev-pass-signout" onClick={signOut} disabled={signingOut}>
           {signingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />} Sign out
         </Button>
       </nav>
