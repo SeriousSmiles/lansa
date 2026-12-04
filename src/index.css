@@ -1344,3 +1344,8 @@
 @media (min-width: 768px) {
   .employer-theme .ee-header h1, .seeker-theme .ee-header h1 { font-size: 26px; }
 }
+
+/* Seeker phone home: greeting shares the top row with the bell/menu icons instead of sitting below an empty bar */
+.sk-home-bar + .ee-body .sk-home-hello { margin-top: -50px; padding-right: 104px; min-height: 50px; display: flex; flex-direction: column; justify-content: center; }
+.sk-home-bar + .ee-body .sk-home-hello p { font-size: 13px; line-height: 1.2; }
+.sk-home-bar + .ee-body .sk-home-hello h1 { font-size: 26px; line-height: 1.1; }
