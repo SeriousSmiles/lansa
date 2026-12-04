@@ -1609,3 +1609,10 @@
 .jr-step-detail { font: 400 13px/1.5 'Public Sans', sans-serif; color: hsl(232 25% 38%); margin-top: 2px; }
 .jr-link { display: inline-block; margin-top: 6px; font: 700 13px/1 'Public Sans', sans-serif; color: hsl(215 85% 50%); }
 .jr-note { padding: 12px 14px; border-radius: 14px; background: hsl(38 95% 94%); font: 400 13px/1.5 'Public Sans', sans-serif; }
+.jr-hero { position: relative; margin: 4px 0 6px; min-height: 230px; border-radius: 22px; overflow: hidden; background: #191f71 center/cover no-repeat; display: flex; align-items: flex-end; }
+.jr-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(25 31 113 / .05) 0%, rgb(25 31 113 / .45) 45%, rgb(25 31 113 / .94) 100%); }
+.jr-hero .jr-close { position: absolute; top: 12px; right: 12px; z-index: 2; background: rgb(255 255 255 / .92); }
+.jr-hero-text { position: relative; z-index: 1; display: grid; gap: 8px; padding: 18px; color: #fff; }
+.jr-hero-pill { justify-self: start; padding: 5px 10px; border-radius: 999px; background: hsl(14 90% 60%); font: 700 11px/1 'Public Sans', sans-serif; letter-spacing: .04em; }
+.jr-hero-title { font: 800 24px/1.15 'Urbanist', sans-serif; color: #fff; text-shadow: 0 2px 12px rgb(0 0 0 / .25); }
+.jr-hero-body { font: 500 14px/1.45 'Public Sans', sans-serif; color: rgb(255 255 255 / .9); }

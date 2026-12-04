@@ -4,6 +4,8 @@ import { Check, ChevronRight, X } from 'lucide-react';
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
 import { JOURNEY_COPY, shouldInvite } from '@/lib/events/eventJourneyModel';
 import { useEventJourney } from './useEventJourney';
+import businessPhoto from '@/assets/journey/journey-business-handshake.jpg.asset.json';
+import seekerPhoto from '@/assets/journey/journey-seeker-cv.jpg.asset.json';
 
 /**
  * Optional, benefit-led bridge from an event into LANSA. Never blocks the pass or RSVP;
@@ -48,11 +50,14 @@ export function EventJourneyCard({ onLater }: { onLater?: () => void }) {
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent className="jr-drawer">
           <div className="jr-drawer-inner">
-            <div className="jr-head">
-              <DrawerTitle className="jr-title">{track === 'seeker' ? 'Make your next introduction count' : 'Turn good conversations into hiring progress'}</DrawerTitle>
+            <div className="jr-hero" style={{ backgroundImage: `url(${track === 'seeker' ? seekerPhoto.url : businessPhoto.url})` }}>
               <button type="button" className="jr-close" aria-label="Close" onClick={() => setOpen(false)}><X className="h-4 w-4" /></button>
+              <div className="jr-hero-text">
+                <span className="jr-hero-pill">{journey!.doneCount} of {total} done</span>
+                <DrawerTitle className="jr-hero-title">{track === 'seeker' ? 'Make your next introduction count' : 'Turn good conversations into hiring progress'}</DrawerTitle>
+                <DrawerDescription className="jr-hero-body">{track === 'seeker' ? 'A standout CV and a profile employers can trust, built in minutes.' : 'Meet certified talent, post a role and hire faster, all in one place.'}</DrawerDescription>
+              </div>
             </div>
-            <DrawerDescription className="jr-body">One small step at a time. Progress comes from what is really on your account.</DrawerDescription>
             <ol className="jr-steps">
               {journey!.steps.map((s, i) => {
                 const isNext = s.key === journey!.next?.key;
