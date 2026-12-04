@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/UnifiedAuthProvider";
 import { toast } from "sonner";
+import { QRCodeModal } from "@/components/modals/QRCodeModal";
+import { PROFILE_QR_ACTION } from "@/utils/profileQr";
 
 /**
  * Reads `?action=<step.key>` from the URL when the Profile page loads.
@@ -23,6 +25,8 @@ export function ProfileActionRouter() {
     const params = new URLSearchParams(location.search);
     const action = params.get("action");
     if (!action) return;
+    // QR sharing owns its URL until dismissed; do not treat it as a content editor.
+    if (action === PROFILE_QR_ACTION) return;
     if (handled.current === action) return;
     handled.current = action;
 
@@ -85,5 +89,10 @@ export function ProfileActionRouter() {
     return () => cancelAnimationFrame(raf);
   }, [location.search, location.pathname, navigate, user?.id]);
 
-  return null;
+  const qrOpen = new URLSearchParams(location.search).get("action") === PROFILE_QR_ACTION;
+  return <QRCodeModal isOpen={qrOpen} onClose={() => {
+    const params = new URLSearchParams(location.search);
+    params.delete("action");
+    navigate({ pathname: location.pathname, search: params.toString() }, { replace: true });
+  }} />;
 }

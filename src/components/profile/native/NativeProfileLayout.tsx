@@ -11,6 +11,7 @@ import { ProofOfWork } from "./ProofOfWork";
 import { ProfileVisibilityGroup, type VisibilityState } from "./ProfileVisibilityGroup";
 import { SeekerProfilePreview } from "./SeekerProfilePreview";
 import { ResumeBuilderButton } from "@/components/resume-editor/ResumeBuilderButton";
+import { PROFILE_QR_ACTION } from "@/utils/profileQr";
 
 /** Phone/tablet profile builder: identity, Edit/Preview, next missing section, the existing editors, proof and visibility. */
 export function NativeProfileLayout({ profile, userId, headerActions, children }: { profile: ProfileDataReturn; userId?: string; headerActions?: ReactNode; children: ReactNode }) {
@@ -21,6 +22,12 @@ export function NativeProfileLayout({ profile, userId, headerActions, children }
   const [posts, setPosts] = useState<CareerPost[]>([]);
   const [visibility, setVisibility] = useState<VisibilityState | null>(null);
   const [cvOpen, setCvOpen] = useState(false);
+  const setQrOpen = (open: boolean) => {
+    const p = new URLSearchParams(params);
+    if (open) p.set("action", PROFILE_QR_ACTION);
+    else p.delete("action");
+    setParams(p, { replace: true });
+  };
 
   useEffect(() => { if (userId) careerFeedService.byAuthor(userId).then(setPosts).catch(() => setPosts([])); }, [userId]);
   // An editor deep link (?action=) always lands in Edit so the editor can open.
@@ -61,7 +68,7 @@ export function NativeProfileLayout({ profile, userId, headerActions, children }
             <ProfileVisibilityGroup userId={userId} onChange={setVisibility} />
             <EmployerGroup label="Import & documents">
               <EmployerRow icon={Upload} label="Import from CV" detail="Fill your profile from a PDF resume" onClick={() => setCvOpen(true)} />
-              <EmployerRow icon={CreditCard} label="Digital card" detail="Your QR card for sharing" onClick={() => navigate("/card")} />
+              <EmployerRow icon={CreditCard} label="Digital card" detail="Your QR card for sharing" onClick={() => setQrOpen(true)} />
             </EmployerGroup>
           </>
         )}

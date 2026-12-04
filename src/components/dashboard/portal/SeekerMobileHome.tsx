@@ -11,6 +11,7 @@ import { categoryLabel } from "@/components/feed/careerFeedModel";
 import { FeedAvatar } from "@/components/feed/FeedAvatar";
 import { useSeekerHomeStats } from "@/hooks/useSeekerHomeStats";
 import { buildJourney, greetingFor, isCollapsed, nextStepFor } from "./seekerHomeModel";
+import { PROFILE_QR_DESTINATION } from "@/utils/profileQr";
 
 interface Props {
   userId?: string;
@@ -180,7 +181,7 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
               { icon: "saved" as LansaIconName, label: "Saved & applied", route: "/jobs?tab=saved" },
               { icon: "profile" as LansaIconName, label: "My profile", route: "/profile" },
               { icon: "resume" as LansaIconName, label: "Resume", route: "/profile/resume-editor" },
-              { icon: "card" as LansaIconName, label: "Digital card", route: "/card" },
+              { icon: "card" as LansaIconName, label: "Digital card", route: PROFILE_QR_DESTINATION },
               { icon: "events" as LansaIconName, label: "Events", route: "/events" },
               { icon: "connections" as LansaIconName, label: "Connections", route: "/connections" },
               { icon: "inbox" as LansaIconName, label: "Inbox", route: "/chat" },

@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, Download, Copy, Share, QrCode } from 'lucide-react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { X, Download, Copy, Share, Loader2 } from 'lucide-react';
+import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
+import { LansaIcon } from '@/components/common/LansaIcon';
+import { profileQrUrl } from '@/utils/profileQr';
 import QRCode from 'qrcode';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
@@ -21,20 +22,20 @@ interface QRCodeModalProps {
 interface ProfileData {
   name: string | null;
   profile_image: string | null;
+  is_public: boolean;
 }
 
 export function QRCodeModal({ isOpen, onClose, userName }: QRCodeModalProps) {
   const { user } = useAuth();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const generation = useRef(0);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [compositeDataUrl, setCompositeDataUrl] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [profileData, setProfileData] = useState<ProfileData | null>(null);
   const [canShareFiles, setCanShareFiles] = useState(false);
 
-  const urlFriendlyName = (profileData?.name || userName)
-    ? (profileData?.name || userName)!.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
-    : 'user';
-  const profileUrl = `${window.location.origin}/profile/share/${urlFriendlyName}-${user?.id}`;
+  const profileUrl = user?.id ? profileQrUrl(user.id, profileData?.name || userName) : '';
 
   // Check if native file sharing is supported
   useEffect(() => {
@@ -42,25 +43,33 @@ export function QRCodeModal({ isOpen, onClose, userName }: QRCodeModalProps) {
     setCanShareFiles(!!(navigator.canShare?.({ files: [dummyFile] })));
   }, []);
 
-  // Fetch profile data (name + image) when modal opens
+  // Clear stale identity and ignore late reads when closing or switching accounts.
   useEffect(() => {
-    if (!isOpen || !user?.id) return;
-    supabase
-      .from('user_profiles')
-      .select('name, profile_image')
-      .eq('user_id', user.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data) setProfileData({ name: data.name, profile_image: data.profile_image });
-      });
-  }, [isOpen, user?.id]);
-
-  // Generate composite card once we have profile data
-  useEffect(() => {
-    if (isOpen && user?.id && profileData !== null) {
-      generateCompositeCard();
+    generation.current += 1;
+    let active = true;
+    setProfileData(null);
+    setCompositeDataUrl('');
+    setError(false);
+    setIsGenerating(isOpen);
+    if (!isOpen) return;
+    if (!user?.id) {
+      setIsGenerating(false);
+      setError(true);
+      return;
     }
-  }, [isOpen, user?.id, profileData]);
+    supabase.from('user_profiles').select('name, profile_image, is_public')
+      .eq('user_id', user.id).maybeSingle()
+      .then(({ data, error: readError }) => {
+        if (!active) return;
+        if (readError || !data) {
+          setError(true);
+          setIsGenerating(false);
+          return;
+        }
+        setProfileData({ name: data.name, profile_image: data.profile_image, is_public: !!data.is_public });
+      });
+    return () => { active = false; generation.current += 1; };
+  }, [isOpen, user?.id, retry]);
 
   const loadImage = (src: string): Promise<HTMLImageElement> =>
     new Promise((resolve, reject) => {
@@ -87,7 +96,9 @@ export function QRCodeModal({ isOpen, onClose, userName }: QRCodeModalProps) {
 
   const generateCompositeCard = useCallback(async () => {
     if (!user?.id) return;
+    const request = generation.current;
     setIsGenerating(true);
+    setError(false);
     setCompositeDataUrl('');
 
     try {
@@ -98,7 +109,8 @@ export function QRCodeModal({ isOpen, onClose, userName }: QRCodeModalProps) {
       const canvas = document.createElement('canvas');
       canvas.width = W;
       canvas.height = H;
-      const ctx = canvas.getContext('2d')!;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas is unavailable');
 
       // ── Background card ──────────────────────────────────────────
       // Subtle gradient background
@@ -227,7 +239,7 @@ export function QRCodeModal({ isOpen, onClose, userName }: QRCodeModalProps) {
       // Generate QR and draw it
       const qrDataURL = await QRCode.toDataURL(profileUrl, {
         width: qrSize,
-        margin: 1,
+        margin: 4,
         color: { dark: LANSA_BRAND, light: '#FFFFFF' },
       });
       const qrImg = await loadImage(qrDataURL);
@@ -275,14 +287,17 @@ export function QRCodeModal({ isOpen, onClose, userName }: QRCodeModalProps) {
       ctx.drawImage(logoImg, cursorX, midY - logoH / 2, logoW, logoH);
 
       const dataUrl = canvas.toDataURL('image/png');
-      setCompositeDataUrl(dataUrl);
+      if (request === generation.current) setCompositeDataUrl(dataUrl);
     } catch (error) {
-      console.error('Error generating QR card:', error);
-      toast({ title: 'Error', description: 'Failed to generate QR card', variant: 'destructive' });
+      if (request === generation.current) setError(true);
     } finally {
-      setIsGenerating(false);
+      if (request === generation.current) setIsGenerating(false);
     }
   }, [user?.id, profileData, profileUrl, userName]);
+
+  useEffect(() => {
+    if (isOpen && profileData && user?.id) void generateCompositeCard();
+  }, [isOpen, profileData, user?.id, generateCompositeCard]);
 
   const downloadCard = () => {
     if (!compositeDataUrl) return;
@@ -336,108 +351,46 @@ export function QRCodeModal({ isOpen, onClose, userName }: QRCodeModalProps) {
   };
 
   return (
-    <>
-      {isOpen &&
-        createPortal(
-          <AnimatePresence>
-            {/* Backdrop */}
-            <motion.div
-              key="qr-backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/60 backdrop-blur-md z-[209]"
-              onClick={onClose}
-            />
-
-            {/* Modal */}
-            <motion.div
-              key="qr-modal"
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-              className="fixed inset-0 z-[210] flex items-center justify-center p-4 pointer-events-none"
-            >
-              <div className="bg-card rounded-3xl p-6 w-full max-w-sm mx-auto shadow-xl pointer-events-auto">
-                {/* Header */}
-                <div className="flex items-center justify-between mb-5">
-                  <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-xl bg-purple-500/10 flex items-center justify-center">
-                      <QrCode className="h-5 w-5 text-purple-500" />
-                    </div>
-                    <div>
-                      <h2 className="text-lg font-urbanist font-semibold">Share Profile</h2>
-                      <p className="text-sm text-muted-foreground">Save or share your profile card</p>
-                    </div>
-                  </div>
-                  <Button variant="ghost" size="sm" onClick={onClose}>
-                    <X className="h-5 w-5" />
-                  </Button>
-                </div>
-
-                {/* Card Preview */}
-                <div className="flex justify-center mb-5">
-                  {isGenerating ? (
-                    <div className="h-56 w-56 bg-muted rounded-2xl flex items-center justify-center">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-                    </div>
-                  ) : compositeDataUrl ? (
-                    <div className="rounded-2xl overflow-hidden shadow-lg border border-border/30 w-full">
-                      <img
-                        src={compositeDataUrl}
-                        alt="Your Lansa Profile Card"
-                        className="w-full h-auto"
-                      />
-                    </div>
-                  ) : null}
-                </div>
-
-                {/* Actions */}
-                <div className="space-y-3">
-                  {/* Primary: Share (with image on mobile, download+copy on desktop) */}
-                  <Button
-                    onClick={shareCard}
-                    disabled={!compositeDataUrl}
-                    className="w-full flex items-center gap-2"
-                    variant="primary"
-                  >
-                    <Share className="h-4 w-4" />
-                    {canShareFiles ? 'Share Profile Card' : 'Download & Share'}
-                  </Button>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <Button
-                      onClick={downloadCard}
-                      disabled={!compositeDataUrl}
-                      variant="outline"
-                      className="flex items-center gap-2"
-                    >
-                      <Download className="h-4 w-4" />
-                      Download
-                    </Button>
-
-                    <Button
-                      onClick={copyLink}
-                      variant="outline"
-                      className="flex items-center gap-2"
-                    >
-                      <Copy className="h-4 w-4" />
-                      Copy Link
-                    </Button>
-                  </div>
-                </div>
-
-                {/* URL preview */}
-                <div className="mt-4 p-3 bg-muted/50 rounded-xl">
-                  <p className="text-xs text-muted-foreground mb-1">Profile URL:</p>
-                  <p className="text-xs font-mono truncate">{profileUrl}</p>
-                </div>
+    <Drawer open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }} shouldScaleBackground={false}>
+      <DrawerContent className="seeker-theme profile-qr-drawer">
+        <div className="flex items-center gap-3 px-5 py-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><LansaIcon name="card" size={24} /></span>
+          <div className="flex-1 min-w-0">
+            <DrawerTitle className="font-urbanist text-xl">Your digital card</DrawerTitle>
+            <DrawerDescription>Share your LANSA profile</DrawerDescription>
+          </div>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close digital card"><X className="h-5 w-5" /></Button>
+        </div>
+        <div className="profile-qr-body">
+          <div className="profile-qr-preview">
+            {isGenerating ? (
+              <div role="status" className="flex h-full flex-col items-center justify-center gap-3 bg-primary/5 rounded-lg">
+                <Loader2 className="h-7 w-7 animate-spin text-primary" />
+                <p className="text-sm text-muted-foreground">Creating your card…</p>
               </div>
-            </motion.div>
-          </AnimatePresence>,
-          document.body
-        )}
-    </>
+            ) : compositeDataUrl ? (
+              <img src={compositeDataUrl} alt="Your LANSA profile QR card" className="h-full w-full object-contain" />
+            ) : error ? (
+              <div role="alert" className="flex h-full flex-col items-center justify-center gap-3 p-4 text-center bg-primary/5 rounded-lg">
+                <p className="text-sm">{user?.id ? 'Your card could not be loaded. Please try again.' : 'Sign in to create your profile card.'}</p>
+                {user?.id && <Button variant="outline" onClick={() => setRetry((n) => n + 1)}>Try again</Button>}
+              </div>
+            ) : null}
+          </div>
+          {profileData && !profileData.is_public && (
+            <p className="mt-3 rounded-lg border border-border bg-primary/5 p-3 text-sm text-muted-foreground">Your shareable profile is private. Enable “Shareable profile link” in Profile visibility before others can view it.</p>
+          )}
+        </div>
+        <div className="profile-qr-actions">
+          <Button onClick={shareCard} disabled={!compositeDataUrl} variant="primary" className="w-full gap-2">
+            <Share className="h-4 w-4" />{canShareFiles ? 'Share card' : 'Download & share'}
+          </Button>
+          <div className="grid grid-cols-2 gap-3">
+            <Button onClick={downloadCard} disabled={!compositeDataUrl} variant="outline" className="gap-2"><Download className="h-4 w-4" />Save image</Button>
+            <Button onClick={copyLink} disabled={!compositeDataUrl} variant="outline" className="gap-2"><Copy className="h-4 w-4" />Copy link</Button>
+          </div>
+        </div>
+      </DrawerContent>
+    </Drawer>
   );
 }
