@@ -6,6 +6,7 @@ import { Camera, Edit3, Share2, Settings, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { gsap } from "gsap";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface MobileProfileLayoutProps {
   userName?: string;
@@ -32,6 +33,7 @@ export function MobileProfileLayout({
   onShare,
   onDownload
 }: MobileProfileLayoutProps) {
+  const navigate = useNavigate();
   const headerRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
   const [actionSheetOpen, setActionSheetOpen] = useState(false);
@@ -65,7 +67,7 @@ export function MobileProfileLayout({
         onShare?.();
         break;
       case 'download':
-        onDownload?.();
+        navigate('/profile/resume-editor');
         break;
     }
   };
@@ -202,7 +204,7 @@ export function MobileProfileLayout({
             onClick={() => handleQuickAction('download')}
           >
             <Download className="h-5 w-5 mr-3" />
-            Download Resume
+            Resume Builder
           </Button>
         </div>
       </MobileActionSheet>

@@ -95,7 +95,7 @@ export function MobileUserProfile({ userName, email, handleLogout, themeColor }:
         {userType !== 'employer' && (
           <DropdownMenuItem onSelect={() => {
             setIsMenuOpen(false);
-            navigate("/profile");
+            navigate("/profile/resume-editor");
           }}>
             Resume Builder
           </DropdownMenuItem>

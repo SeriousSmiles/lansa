@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
-import { PDFDownloadDialog } from "@/components/pdf/PDFDownloadDialog";
+import { LansaIcon } from "@/components/common/LansaIcon";
+import { useNavigate } from "react-router-dom";
 import { ProfileDataReturn } from "@/hooks/profile/profileTypes";
 
 interface PDFDownloadButtonProps {
@@ -23,9 +23,10 @@ export function PDFDownloadButton({
   fullWidth = false,
   children 
 }: PDFDownloadButtonProps) {
+  const navigate = useNavigate();
   return (
-    <PDFDownloadDialog profileData={profileData}>
       <Button 
+        onClick={() => navigate("/profile/resume-editor")}
         variant={variant} 
         size={size}
         style={style}
@@ -33,11 +34,10 @@ export function PDFDownloadButton({
       >
         {children || (
           <>
-            <Download className="w-4 h-4 mr-2" />
-            Download Resume
+            <LansaIcon name="resume" className="mr-2" size={20} />
+            Resume Builder
           </>
         )}
       </Button>
-    </PDFDownloadDialog>
   );
 }

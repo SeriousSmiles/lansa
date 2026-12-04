@@ -12,6 +12,8 @@
 
 # Resume editor
 
+- Profile resume entry points share ResumeBuilderButton or navigate directly to /profile/resume-editor; do not launch the legacy PDF dialog or designer, so all resume actions use one engine.
+
 - Use one ResumeSnapshot for guided content edits, design, save/restore, preview, and export; do not expose the disconnected free-form canvas in this editor because it produces divergent output.
 - Measure document blocks at physical paper size and render fixed-height paginated ResumeDocument sheets for both preview and printing; wait for fonts and images before signalling print readiness to prevent clipped exports.
 - Keep page dimensions and bounded typography/margins in resumeDocumentModel with regression tests so personalization cannot change the physical paper or make body text unreadable.

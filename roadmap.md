@@ -7,3 +7,4 @@
 - [x] Add secure picture posts with square, portrait, and landscape framing and author photos
 - [x] Verify crop exports, posting service regression tests, and phone/desktop component layouts
 - [ ] Verify live signed-in publishing and read-back (blocked: this user-managed Supabase project cannot provide a sandbox session)
+- [x] Replace legacy profile resume actions with the main Resume Builder across phone and desktop

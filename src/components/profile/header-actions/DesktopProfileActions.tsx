@@ -7,10 +7,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { PDFDownloadDialog } from "../../pdf/PDFDownloadDialog";
+import { ResumeBuilderButton } from "@/components/resume-editor/ResumeBuilderButton";
 import { Globe, Eye } from "lucide-react";
-import { IconPalette, IconDownload, IconMenu2, IconBolt } from "@tabler/icons-react";
-import { DesignerSidebar } from "../dialogs/DesignerSidebar";
+import { IconMenu2, IconBolt } from "@tabler/icons-react";
 import { DesktopQuickActionsModal } from "../dialogs/DesktopQuickActionsModal";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserState } from "@/contexts/UserStateProvider";
@@ -58,7 +57,6 @@ export function DesktopProfileActions({
   const isMobile = useIsMobile();
 
   const [isUpdatingPublic, setIsUpdatingPublic] = useState(false);
-  const [isDesignerOpen, setIsDesignerOpen] = useState(false);
   const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isCertified, setIsCertified] = useState(false);
@@ -124,12 +122,12 @@ export function DesktopProfileActions({
 
   return (
     <div className="flex items-center gap-2">
+      <ResumeBuilderButton className="hidden lg:inline-flex" />
       {!isMobile && (
         <Button
           onClick={() => setIsQuickActionsOpen(true)}
-          variant="primary"
+          variant="outline"
           size="sm"
-          className="bg-primary text-primary-foreground hover:bg-primary/90"
         >
           <IconBolt className="h-4 w-4 mr-2" />
           Quick Actions
@@ -141,6 +139,7 @@ export function DesktopProfileActions({
           <Button
             variant={isDarkTheme ? "contrast" : "outline"}
             size="sm"
+            aria-label="Profile visibility settings"
             style={{ borderColor: `${coverColor}50`, color: textColor }}
           >
             <IconMenu2 className="h-4 w-4" />
@@ -150,32 +149,6 @@ export function DesktopProfileActions({
           align="end"
           className="w-[calc(100vw-2rem)] sm:w-[400px] p-3 sm:p-4 bg-background border border-border z-50"
         >
-          {/* Primary action cards */}
-          <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-3 sm:mb-4">
-            <PDFDownloadDialog profileData={profileData}>
-              <Card className="p-0 overflow-hidden cursor-pointer hover:shadow-lg transition-shadow border border-border">
-                <div className="flex flex-col items-center gap-2 sm:gap-3 p-3 sm:p-4">
-                  <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <IconDownload className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
-                  </div>
-                  <span className="text-xs sm:text-sm font-medium text-foreground text-center">Download Resume</span>
-                </div>
-              </Card>
-            </PDFDownloadDialog>
-
-            <Card
-              className="p-0 overflow-hidden cursor-pointer hover:shadow-lg transition-shadow border border-border"
-              onClick={() => { setIsDropdownOpen(false); setIsDesignerOpen(true); }}
-            >
-              <div className="flex flex-col items-center gap-2 sm:gap-3 p-3 sm:p-4">
-                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-accent/20 flex items-center justify-center">
-                  <IconPalette className="h-6 w-6 sm:h-8 sm:w-8 text-accent-foreground" />
-                </div>
-                <span className="text-xs sm:text-sm font-medium text-foreground text-center">Open Designer</span>
-              </div>
-            </Card>
-          </div>
-
           {/* Visibility section */}
           <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1 mb-2">
             Visibility Settings
@@ -258,15 +231,6 @@ export function DesktopProfileActions({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-
-      <DesignerSidebar
-        isOpen={isDesignerOpen}
-        onClose={() => setIsDesignerOpen(false)}
-        currentMode={activePalette?.mode || 'light'}
-        currentPaletteId={currentPalette || 'coral_professional'}
-        onPaletteChange={onPaletteChange || (async () => {})}
-        onModeToggle={onModeToggle || (async () => {})}
-      />
 
       <DesktopQuickActionsModal
         isOpen={isQuickActionsOpen}

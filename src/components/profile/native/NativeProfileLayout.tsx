@@ -10,6 +10,7 @@ import { collectProof, nextEditorRoute } from "./profileProofModel";
 import { ProofOfWork } from "./ProofOfWork";
 import { ProfileVisibilityGroup, type VisibilityState } from "./ProfileVisibilityGroup";
 import { SeekerProfilePreview } from "./SeekerProfilePreview";
+import { ResumeBuilderButton } from "@/components/resume-editor/ResumeBuilderButton";
 
 /** Phone/tablet profile builder: identity, Edit/Preview, next missing section, the existing editors, proof and visibility. */
 export function NativeProfileLayout({ profile, userId, headerActions, children }: { profile: ProfileDataReturn; userId?: string; headerActions?: ReactNode; children: ReactNode }) {
@@ -41,6 +42,8 @@ export function NativeProfileLayout({ profile, userId, headerActions, children }
           <button role="tab" aria-selected={view === "preview"} onClick={() => setView("preview")}><Eye size={16} />Preview</button>
         </div>
 
+        <ResumeBuilderButton className="w-full" />
+
         {view === "preview" ? (
           <SeekerProfilePreview profile={profile} proof={proof} visibility={visibility} />
         ) : (
@@ -58,7 +61,6 @@ export function NativeProfileLayout({ profile, userId, headerActions, children }
             <ProfileVisibilityGroup userId={userId} onChange={setVisibility} />
             <EmployerGroup label="Import & documents">
               <EmployerRow icon={Upload} label="Import from CV" detail="Fill your profile from a PDF resume" onClick={() => setCvOpen(true)} />
-              <EmployerRow icon={FileText} label="Resume" detail="Design, print and export" onClick={() => navigate("/profile/resume-editor")} />
               <EmployerRow icon={CreditCard} label="Digital card" detail="Your QR card for sharing" onClick={() => navigate("/card")} />
             </EmployerGroup>
           </>

@@ -44,9 +44,9 @@ export function MobileQuickActions({ isOpen, onClose }: MobileQuickActionsProps)
         },
         {
           icon: Download,
-          label: 'Download Resume',
+          label: 'Resume Builder',
           action: () => {
-            // Download resume logic
+            navigate('/profile/resume-editor');
             onClose();
           }
         }
