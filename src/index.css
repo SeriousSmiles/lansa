@@ -1125,20 +1125,28 @@
 .cx-later h2 { font: 800 20px/1.2 'Urbanist', sans-serif; }
 .cx-later-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .cx-powered { padding-top: 0; }
-.cx-events { display: grid; gap: 12px; }
-.cx-event-card { display: grid; grid-template-columns: 112px 1fr; border-radius: 22px; overflow: hidden; background: #fff; border: 1px solid hsl(222 45% 88%); text-decoration: none; color: inherit; }
-.cx-event-img { background: hsl(233 61% 27%); min-height: 120px; }
-.cx-event-img img { width: 100%; height: 100%; object-fit: cover; }
-.cx-event-body { display: grid; gap: 6px; padding: 14px 16px; align-content: center; font-size: 14px; }
-.cx-event-body strong { font: 800 19px/1.15 'Urbanist', sans-serif; }
-.cx-event-body > span { display: flex; gap: 6px; align-items: center; color: hsl(233 61% 27% / .78); }
-.cx-event-cta { font-weight: 800; color: hsl(215 85% 40%) !important; }
+.cx-events { display: grid; gap: 20px; align-items: start; }
+.cx-event-card { display: flex; flex-direction: column; min-width: 0; border-radius: 8px; overflow: hidden; background: hsl(var(--card)); color: hsl(var(--card-foreground)); border: 1px solid hsl(var(--border)); }
+.cx-event-img { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: hsl(var(--muted)); }
+.cx-event-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cx-event-body { display: grid; gap: 20px; padding: 22px 20px 20px; font-size: 14px; line-height: 1.5; }
+.cx-event-hosts { display: grid; justify-items: start; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid hsl(var(--border)); }
+.cx-event-hosts > span { font-size: 11px; font-weight: 600; color: hsl(var(--muted-foreground)); }
+.cx-event-hosts img { display: block; width: auto; height: 48px; max-width: 100%; object-fit: contain; object-position: left center; }
+.cx-event-heading { display: grid; gap: 8px; min-width: 0; }
+.cx-event-heading h3 { font: 800 24px/1.2 'Urbanist', sans-serif; overflow-wrap: anywhere; }
+.cx-event-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: hsl(var(--primary)); }
+.cx-event-facts { display: grid; gap: 16px; }
+.cx-event-fact { display: flex; align-items: flex-start; gap: 12px; color: hsl(var(--muted-foreground)); overflow-wrap: anywhere; }
+.cx-event-fact > svg { flex-shrink: 0; margin-top: 2px; color: hsl(var(--primary)); }
+.cx-event-time { margin-top: 3px; }
+.cx-event-cta { display: flex; justify-content: space-between; width: 100%; min-height: 46px; padding: 10px 14px; border-radius: 8px; white-space: normal; text-align: left; font-weight: 700; color: hsl(var(--primary)); background: hsl(var(--primary) / .05); border-color: hsl(var(--primary) / .18); }
+.cx-event-cta > a { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+.cx-event-cta svg { flex-shrink: 0; }
 @media (min-width: 768px) {
   .cx-tools { grid-template-columns: 1fr auto auto; align-items: center; }
   .cx-list { grid-template-columns: 1fr 1fr; }
   .cx-events { grid-template-columns: 1fr 1fr; }
-  .cx-event-card { grid-template-columns: 1fr; }
-  .cx-event-img { aspect-ratio: 16 / 9; }
 }
 
 /* ── Event: host-lockup theme (e.g. Let's Link, UoC × Konektá). Palette supplied by the hosts. ── */

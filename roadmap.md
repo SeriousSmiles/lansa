@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Restyle event listing cards with top photos, organizer marks, and spacious details; verified phone/desktop with isolated event data.
 - [x] Connect mobile Digital card entries to the shared QR generator and phone drawer; verify generation, download, copy, and dismissal with isolated phone/desktop data.
 - [ ] Verify profile QR sharing with live signed-in data (blocked: user-managed Supabase cannot provide a sandbox session).
 - [x] Clear next step for new and returning seekers (Home)

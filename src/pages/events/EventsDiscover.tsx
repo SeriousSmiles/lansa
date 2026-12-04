@@ -9,6 +9,8 @@ import { eventSchedule } from '@/lib/events/contactCard';
 import { visualSrc } from '@/lib/events/eventVisuals';
 import { openDiscoveryEvents } from '@/lib/events/eventDiscoveryModel';
 import type { EventCampaign } from '@/lib/events/eventModel';
+import { eventHostMark } from '@/lib/events/eventHostMarks';
+import { LansaIcon } from '@/components/common/LansaIcon';
 
 export default function EventsDiscover() {
   const [sp] = useSearchParams();
@@ -45,16 +47,22 @@ export default function EventsDiscover() {
 
 function EventItem({ event: e, registered, connecting }: { event: EventCampaign; registered: boolean; connecting: boolean }) {
   const src = e.cover_url || visualSrc(e.visual_key);
+  const mark = eventHostMark(e.host_mark);
   const sch = eventSchedule(e);
   const target = registered ? `/e/${e.slug}/${connecting ? 'scan' : 'pass'}` : `/e/${e.slug}`;
-  return <Link to={target} className="cx-event-card">
-    <span className="cx-event-img">{src && <img src={src} alt="" />}</span>
-    <span className="cx-event-body">
-      <strong>{e.title}</strong>
-      {registered && <span>{e.listing_status === 'unlisted' ? 'Invitation event · Registered' : 'Registered'}</span>}
-      {sch.date && <span><CalendarDays className="h-4 w-4" /> {sch.date} · {sch.time}</span>}
-      {e.venue && <span><MapPin className="h-4 w-4" /> {e.venue}</span>}
-      <span className="cx-event-cta">{registered ? connecting ? 'Scan a connection card' : 'Open my pass' : e.registration_open === false ? 'Registration closed' : 'Free RSVP'} <ChevronRight className="h-4 w-4" /></span>
-    </span>
-  </Link>;
+  return <article className="cx-event-card">
+    {src && <Link to={target} className="cx-event-img" aria-label={e.title}><img src={src} alt="" loading="lazy" /></Link>}
+    <div className="cx-event-body">
+      {mark && <div className="cx-event-hosts"><span>Organized by</span><img src={mark.src} alt={mark.alt} /></div>}
+      <div className="cx-event-heading">
+        {registered && <p className="cx-event-status"><LansaIcon name="check" size={14} />{e.listing_status === 'unlisted' ? 'Invitation event · Registered' : 'Registered'}</p>}
+        <h3>{e.title}</h3>
+      </div>
+      <div className="cx-event-facts">
+        {sch.date && <div className="cx-event-fact"><LansaIcon name="events" size={20} /><div><p>{sch.date}</p>{sch.time && <p className="cx-event-time">{sch.time}</p>}</div></div>}
+        {e.venue && <div className="cx-event-fact"><MapPin size={20} aria-hidden /><p>{e.venue}</p></div>}
+      </div>
+      <Button asChild variant="outline" className="cx-event-cta"><Link to={target}>{registered ? connecting ? 'Scan a connection card' : 'Open my pass' : e.registration_open === false ? 'Registration closed' : 'Free RSVP'}<LansaIcon name="chevron" size={18} /></Link></Button>
+    </div>
+  </article>;
 }
