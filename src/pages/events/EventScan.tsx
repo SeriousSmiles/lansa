@@ -19,7 +19,7 @@ export default function EventScan() {
   const [msg, setMsg] = useState<string | null>(null);
   const [paste, setPaste] = useState('');
 
-  if (isLoading || session === undefined) return <EventShell title="" visual="plain" compact><div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div></EventShell>;
+  if (isLoading || session === undefined) return <EventShell title="" visual="plain" compact bare><div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div></EventShell>;
   if (!ev || !ev.is_published) return <EventUnavailable slug={slug} />;
   const handle = (text: string) => {
     const r = classifyScan(text);
@@ -29,8 +29,11 @@ export default function EventScan() {
   };
 
   return (
-    <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} mark={ev.host_mark} compact>
-      <Link to={`/e/${slug}/pass`} className="ev-backlink"><ArrowLeft className="h-4 w-4" /> My event</Link>
+    <EventShell title={ev.title} host={host} visual={ev.visual_key} accent={ev.accent} cover={ev.cover_url} brand={ev.brand_color} mark={ev.host_mark} compact bare>
+      <div className="ev-cardbar">
+        <Link to={`/e/${slug}/pass`} className="ev-tool is-quiet"><ArrowLeft className="h-4 w-4" /> Back to my pass</Link>
+        <span className="ev-scanbar-title">{ev.title}</span>
+      </div>
       {!session?.user ? <div className="ev-card"><p className="ev-lead">Sign in to save connections.</p><Link className="ev-next" to={`/e/${slug}`}>Continue</Link></div>
         : token ? <SaveContact token={token} method="scan" onDone={() => setToken(null)} />
         : <div className="ev-card">

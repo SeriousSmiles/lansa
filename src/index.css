@@ -1033,6 +1033,7 @@
 .ev-backlink { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: hsl(0 0% 100% / .92); color: hsl(var(--ev-navy)); font: 700 14px/1 'Urbanist', sans-serif; text-decoration: none; }
 /* Card page toolbar: back stays quiet, edit is the clear primary action */
 .ev-cardbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ev-scanbar-title { font: 700 13px/1.2 'Urbanist', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--ev-navy) / .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ev-tool { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 999px; font: 700 15px/1 'Urbanist', sans-serif; text-decoration: none; transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, filter .15s ease; }
 .ev-tool:disabled { opacity: .6; }
 .ev-tool:active { transform: scale(.985); }
