@@ -1,3 +1,4 @@
+import { ProgramEditor } from '@/components/events/ProgramEditor';
 import { useAuthUid } from '@/hooks/useAuthUid';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -96,8 +97,8 @@ export default function OrganizerEventDetail() {
                 <select className="h-10 rounded-md border border-input bg-background px-3" value={form.timezone || 'America/Curacao'} onChange={(e) => set({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}</select></label>
             </div>
             <p className="text-xs text-muted-foreground -mt-2">Guests see: {(() => { const { starts_at, ends_at } = eventInstants(form.event_date, form.start_time, endTime || null, form.timezone || 'America/Curacao'); const sch = eventSchedule({ ...form, start_time: form.start_time, starts_at, ends_at }); return sch.date ? `${sch.date} · ${sch.time}` : 'Date to be announced'; })()}</p>
-            <label className="grid gap-2 text-sm font-medium">Program (optional)<Textarea rows={4} maxLength={1500} placeholder="One item per line, e.g. 18:00 Welcome. Leave empty until it is final." value={form.program || ''} onChange={(e) => set({ program: e.target.value })} />
-              <span className="text-xs font-normal text-muted-foreground">Until filled in, guests see that the program is being finalised.</span></label>
+            <div className="grid gap-2 text-sm font-medium"><span>Program (optional)</span><ProgramEditor value={form.program || ''} onChange={(v) => set({ program: v || null })} />
+              <span className="text-xs font-normal text-muted-foreground">Until filled in, guests see that the program is being finalised.</span></div>
             <div className="grid gap-2"><span className="text-sm font-medium">Sponsors (only confirmed, approved logos)</span>
               {(form.sponsors || []).length > 0 && <ul className="grid gap-2">{form.sponsors!.map((sp, i) => (
                 <li key={i} className="flex items-center gap-3 rounded-xl border border-border p-2">{!(sp.logo_url && sp.approved) && <span className="text-xs text-muted-foreground">Hidden: needs an approved logo</span>}{sp.logo_url && <img src={sp.logo_url} alt="" className="h-10 w-20 rounded bg-white object-contain" />}<span className="flex-1 text-sm">{sp.name}</span>

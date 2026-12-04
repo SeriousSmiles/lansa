@@ -966,7 +966,7 @@
 .ev-head-facts { margin-top: 10px; max-width: 46ch; line-height: 1.5; font-size: 13px; font-weight: 600; color: hsl(0 0% 100% / .92); }
 .ev-fieldset { border: 0; margin: 14px 0 0; padding: 0; min-width: 0; }
 .ev-legend { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: hsl(var(--ev-navy) / .8); }
-.ev-choices.is-pair { grid-template-columns: 1fr 1fr; }
+.ev-choices.is-pair { grid-template-columns: 1fr; }
 .ev-field input.ev-pw { padding-right: 3.5rem; }
 @media (min-width: 420px) { .ev-row { grid-template-columns: 1fr 1fr; } }
 .ev-field { display: grid; gap: 7px; min-width: 0; border: 0; padding: 0; margin: 0; }
@@ -1529,3 +1529,15 @@
 .ev-org-form input, .ev-org-form select, .ev-org-form textarea { max-width: 100%; width: 100%; }
 .ev-org-form input[type="checkbox"], .ev-org-form input[type="radio"], .ev-org-form input[type="color"] { width: auto; }
 .ev-org-form input[type="date"], .ev-org-form input[type="time"] { -webkit-appearance: none; appearance: none; display: block; }
+
+/* RSVP program timeline */
+.ev-timeline { list-style: none; margin: 0; padding: 0; display: grid; }
+.ev-timeline li { position: relative; display: grid; grid-template-columns: 62px minmax(0,1fr); gap: 14px; padding: 0 0 16px; }
+.ev-timeline li:last-child { padding-bottom: 0; }
+.ev-timeline li::before { content: ""; position: absolute; left: 75px; top: 8px; bottom: -8px; width: 2px; background: currentColor; opacity: .12; }
+.ev-timeline li:last-child::before { display: none; }
+.ev-tl-time { font: 800 15px/1.4 'Urbanist', sans-serif; font-variant-numeric: tabular-nums; opacity: .85; }
+.ev-tl-body { position: relative; display: grid; gap: 2px; padding-left: 14px; font-size: 15px; line-height: 1.4; }
+.ev-tl-body::before { content: ""; position: absolute; left: -5px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--ll-purple, hsl(215 85% 55%)); box-shadow: 0 0 0 3px hsl(0 0% 100%); }
+.ev-tl-body small { font-size: 13px; opacity: .7; }
+.ev-org-form .ev-prog-row input[type="time"] { width: 7rem; flex: none; }

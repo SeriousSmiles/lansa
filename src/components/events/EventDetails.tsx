@@ -1,5 +1,6 @@
 import { CalendarDays, Clock, MapPin } from 'lucide-react';
 import { eventSchedule } from '@/lib/events/contactCard';
+import { parseProgram } from '@/lib/events/programModel';
 import { publicSponsors, type EventCampaign } from '@/lib/events/eventModel';
 
 /** Date, time and place exactly as the host set them; never invents a start hour. */
@@ -33,7 +34,7 @@ export function EventProgram({ ev }: { ev: EventCampaign }) {
       <section className="ev-card ev-program" aria-labelledby="ev-program-h">
         <h2 id="ev-program-h" className="ev-section-title">Program</h2>
         {program
-          ? <div className="ev-program-text">{program.split(/\n+/).map((l, i) => <p key={i}>{l}</p>)}</div>
+          ? <ol className="ev-timeline">{parseProgram(program).map((it, i) => <li key={i}><span className="ev-tl-time">{it.time || '•'}</span><span className="ev-tl-body"><strong>{it.title}</strong>{it.details && <small>{it.details}</small>}</span></li>)}</ol>
           : <p className="ev-hint">The student organizers will post the program here once it’s confirmed.</p>}
       </section>
       {sponsors.length > 0 && (
