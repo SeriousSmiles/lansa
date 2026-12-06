@@ -115,6 +115,22 @@ export async function fetchMyCard(registrationId: string): Promise<MyCard | null
   return (data as any) ?? null;
 }
 
+/** The signed-in user's most recently updated card on any event, used to reuse one design across events. */
+export async function fetchLatestCard(userId: string): Promise<MyCard | null> {
+  const { data, error } = await supabase.from('event_contact_cards' as any)
+    .select('id, share_token, headline, phone, email, photo_url, share_phone, share_email, share_org, share_photo, is_shared')
+    .eq('user_id', userId).order('updated_at', { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  return (data as any) ?? null;
+}
+
+/** Campaign IDs of every event the signed-in user is registered for. */
+export async function fetchMyCampaignIds(userId: string): Promise<string[]> {
+  const { data, error } = await supabase.from('event_registrations').select('campaign_id').eq('user_id', userId);
+  if (error) throw error;
+  return (data || []).map((r: any) => r.campaign_id);
+}
+
 export async function saveMyCard(campaignId: string, c: { headline: string; phone: string | null; photo_url: string | null; share_phone: boolean; share_email: boolean; share_org: boolean; share_photo: boolean; is_shared: boolean }) {
   const { data, error } = await supabase.rpc('save_event_card' as any, {
     p_campaign_id: campaignId, p_headline: c.headline, p_phone: c.phone, p_photo_url: c.photo_url,

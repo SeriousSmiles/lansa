@@ -27,3 +27,4 @@
 - Sponsors are public only when approved === true with an uploaded event-folder logo (publicSponsors); the editor requires an approval checkbox before upload. Host-mark events show "student organizers will post the program" until written.
 - Shown times always carry the event zone label (tzLabel, mirrored in eventPassEmail); pass emails use the event brand_color for header, CTA and QR, otherwise LANSA navy.
 - Post-event guidance is owned by eventJourneyModel (tested): steps derive only from real account data, track comes from the account type (never RSVP role), and EventJourneyCard is always optional with per-user progress in event_journey_progress.
+- Connection cards are designed once: a new event's card editor reuses (and saves) the latest card, and saving updates every event the person is registered for, via save_event_card only.

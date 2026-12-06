@@ -7,7 +7,7 @@ import { EventShell } from '@/components/events/EventShell';
 import { ConnectionCard } from '@/components/events/ConnectionCard';
 import { EventUnavailable, useSession } from './EventCampaign';
 import { isOwnPortraitUrl } from '@/lib/events/contactCard';
-import { fetchCampaignBySlug, fetchHostName, fetchMyCard, fetchMyRegistration, saveMyCard } from '@/lib/events/eventService';
+import { fetchCampaignBySlug, fetchHostName, fetchMyCard, fetchMyRegistration, saveMyCard, fetchLatestCard, fetchMyCampaignIds } from '@/lib/events/eventService';
 import { CURACAO_PREFIX, formatPhone, normalizePhone } from '@/lib/events/contactCard';
 import { useProfileImage } from '@/hooks/profile/useProfileImage';
 import { validateProfilePhoto } from '@/components/onboarding/carousel/onboardingFlowModel';
@@ -25,6 +25,8 @@ export default function EventCard() {
   const { data: reg, isLoading: regLoading } = useQuery({ queryKey: ['event-reg', ev?.id, user?.id], queryFn: () => fetchMyRegistration(ev!.id, user!.id), enabled: !!ev && !!user });
   const { data: card, isLoading: cardLoading } = useQuery({ queryKey: ['event-card', user?.id, reg?.id], queryFn: () => fetchMyCard(reg!.id), enabled: !!reg });
 
+  const { data: previous, isLoading: prevLoading } = useQuery({ queryKey: ['event-card', user?.id, 'latest'], queryFn: () => fetchLatestCard(user!.id), enabled: !!reg && !cardLoading && !card });
+  const [reused, setReused] = useState(false);
   const [f, setF] = useState({ headline: '', phone: CURACAO_PREFIX + ' ', photo: '' as string, share_phone: true, share_email: true, share_org: true, share_photo: true });
   const [loaded, setLoaded] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -39,8 +41,10 @@ export default function EventCard() {
   const { uploadProfileImage } = useProfileImage({ userId: user?.id, updateProfileData: async () => {} });
 
   useEffect(() => {
-    if (loaded || cardLoading || !reg) return;
-    if (card) setF({ headline: card.headline || '', phone: card.phone ? formatPhone(card.phone) : CURACAO_PREFIX + ' ', photo: card.photo_url && isOwnPortraitUrl(card.photo_url, user?.id) ? card.photo_url : '', share_phone: card.share_phone, share_email: card.share_email, share_org: card.share_org, share_photo: card.share_photo });
+    if (loaded || cardLoading || !reg || (!card && prevLoading)) return;
+    const src = card || previous;
+    if (!card && previous) setReused(true);
+    if (src) setF({ headline: card.headline || '', phone: card.phone ? formatPhone(card.phone) : CURACAO_PREFIX + ' ', photo: card.photo_url && isOwnPortraitUrl(card.photo_url, user?.id) ? card.photo_url : '', share_phone: card.share_phone, share_email: card.share_email, share_org: card.share_org, share_photo: card.share_photo });
     setLoaded(true);
   }, [card, cardLoading, reg, loaded]);
 
@@ -66,9 +70,13 @@ export default function EventCard() {
     if (phone.error) return setErr(phone.error);
     setSaving(true);
     try {
-      await saveMyCard(ev.id, { headline: f.headline.trim(), phone: phone.e164, photo_url: f.photo || null, share_phone: f.share_phone, share_email: f.share_email, share_org: f.share_org, share_photo: f.share_photo, is_shared: true });
-      await qc.invalidateQueries({ queryKey: ['event-card', user?.id, reg.id] });
-      setSaved('Card saved. Flip it to show your contact QR.');
+      const design = { headline: f.headline.trim(), phone: phone.e164, photo_url: f.photo || null, share_phone: f.share_phone, share_email: f.share_email, share_org: f.share_org, share_photo: f.share_photo, is_shared: true };
+      await saveMyCard(ev.id, design);
+      // Keep one card across events: the same design updates every event this person is registered for.
+      const others = (await fetchMyCampaignIds(user.id).catch(() => [] as string[])).filter((id) => id !== ev.id);
+      await Promise.allSettled(others.map((id) => saveMyCard(id, design)));
+      await qc.invalidateQueries({ queryKey: ['event-card', user?.id] });
+      setSaved(others.length ? 'Card saved on all your events. Flip it to show your contact QR.' : 'Card saved. Flip it to show your contact QR.');
       setEditing(false);
       requestAnimationFrame(() => editButton.current?.focus());
     } catch (e: any) { setErr(e.message || 'Could not save your card.'); }
