@@ -20,12 +20,6 @@ const COLS = 'id, user_id, pass_code, first_name, email_attempts, campaign_id';
 
 type Row = { id: string; user_id: string; pass_code: string; first_name: string; email_attempts: number; campaign_id: string };
 
-function dueFilter(now: Date) {
-  const stale = new Date(now.getTime() - STALE_MS).toISOString();
-  const n = now.toISOString();
-  return `and(email_status.eq.pending,or(email_next_attempt_at.is.null,email_next_attempt_at.lte.${n})),and(email_status.eq.failed,email_attempts.lt.${MAX_ATTEMPTS},email_next_attempt_at.lte.${n}),and(email_status.eq.sending,email_claimed_at.lt.${stale})`;
-}
-
 async function deliver(admin: SupabaseClient, row: Row, email: string): Promise<'sent' | 'failed'> {
   const attempts = row.email_attempts + 1;
   try {
@@ -57,14 +51,29 @@ async function ownerEmail(admin: SupabaseClient, userId: string) {
   return data?.user?.email && data.user.email_confirmed_at ? data.user.email : null;
 }
 
+// Due rows are chosen in code: nested timestamp filters inside PostgREST or() matched nothing,
+// which silently left every pass email pending.
+function isDue(r: { email_status: string; email_attempts: number; email_next_attempt_at: string | null; email_claimed_at: string | null }, now: number) {
+  const at = (v: string | null) => (v ? Date.parse(v) : 0);
+  if (r.email_status === 'pending') return !r.email_next_attempt_at || at(r.email_next_attempt_at) <= now;
+  if (r.email_status === 'failed') return r.email_attempts < MAX_ATTEMPTS && !!r.email_next_attempt_at && at(r.email_next_attempt_at) <= now;
+  if (r.email_status === 'sending') return !r.email_claimed_at || at(r.email_claimed_at) < now - STALE_MS;
+  return false;
+}
+
 async function drain(admin: SupabaseClient) {
-  const now = new Date();
-  const { data: due } = await admin.from('event_registrations').select('id').or(dueFilter(now)).limit(25);
+  const now = Date.now();
+  const { data: candidates, error: qErr } = await admin.from('event_registrations')
+    .select('id, email_status, email_attempts, email_next_attempt_at, email_claimed_at')
+    .in('email_status', ['pending', 'failed', 'sending']).limit(200);
+  if (qErr) console.error('send-event-pass drain query failed', qErr.message);
+  const due = (candidates || []).filter((r) => isDue(r as any, now)).slice(0, 25);
   let sent = 0, failed = 0;
-  for (const { id } of due || []) {
+  for (const c of due) {
+    const id = c.id;
     const { data: row } = await admin.from('event_registrations')
       .update({ email_status: 'sending', email_claimed_at: new Date().toISOString() })
-      .eq('id', id).or(dueFilter(new Date())).select(COLS).maybeSingle();
+      .eq('id', id).eq('email_status', c.email_status).select(COLS).maybeSingle();
     if (!row) continue; // claimed by someone else
     const email = await ownerEmail(admin, row.user_id);
     if (!email) {
