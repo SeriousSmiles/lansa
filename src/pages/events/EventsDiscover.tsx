@@ -1,3 +1,4 @@
+import { HostedEventsCard } from '@/components/events/HostedEventsCard';
 import { useAuthUid } from '@/hooks/useAuthUid';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -27,6 +28,7 @@ export default function EventsDiscover() {
         <h2 className="flex items-center gap-2 text-lg font-semibold"><ScanLine className="h-5 w-5" /> Connect at an event</h2>
         <p className="text-sm text-muted-foreground">Scanning connection cards and making connections is only available within events. Choose an event you’re registered for, then open its card scanner.</p>
       </aside>}
+      <div className="mb-8"><HostedEventsCard title="Events you organize" max={5} /></div>
       <section className="mb-8 space-y-4" aria-labelledby="your-events-title">
         <h2 id="your-events-title" className="text-xl font-semibold">Your events</h2>
         {mineLoading && <Loader2 aria-label="Loading your events" className="h-6 w-6 animate-spin" />}

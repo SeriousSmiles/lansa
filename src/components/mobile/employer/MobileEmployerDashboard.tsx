@@ -1,3 +1,4 @@
+import { HostedEventsCard } from '@/components/events/HostedEventsCard';
 import { useEffect, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { Bell, Briefcase, BarChart3, MessageCircle, Plus, RefreshCw, UserCheck, Users } from "lucide-react";
@@ -96,6 +97,8 @@ export function MobileEmployerDashboard(p: Props) {
             </button>
           </section>
         )}
+
+        <HostedEventsCard />
 
         <EmployerGroup label="Needs your attention">
           {p.jobsLoading ? (

@@ -1621,3 +1621,19 @@
 
 /* .employer-phone already pads for the status bar; its headers must not add it again. */
 .employer-phone .ee-header { min-height: 56px; padding-top: 0; }
+
+/* Hosted events quick card (organizer shortcut) */
+.hx-card { border: 1px solid hsl(var(--border)); border-radius: 18px; background: linear-gradient(135deg, hsl(var(--lansa-lagoon) / .08), hsl(var(--card)) 60%); padding: 14px 16px; min-width: 0; }
+.hx-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.hx-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+.hx-all { font-size: 13px; font-weight: 600; color: hsl(var(--primary)); }
+.hx-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; min-width: 0; }
+.hx-item + .hx-item { border-top: 1px solid hsl(var(--border)); }
+.hx-text { min-width: 0; flex: 1 1 180px; }
+.hx-title { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hx-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: hsl(var(--muted-foreground)); }
+.hx-pill { border-radius: 999px; padding: 2px 8px; background: hsl(var(--muted)); font-weight: 600; }
+.hx-pill.is-live { background: hsl(var(--primary) / .12); color: hsl(var(--primary)); }
+.hx-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.hx-btn { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); white-space: nowrap; }
+.hx-btn.is-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: transparent; }
