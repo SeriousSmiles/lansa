@@ -1618,3 +1618,6 @@
 .jr-hero-body { font: 500 14px/1.45 'Public Sans', sans-serif; color: rgb(255 255 255 / .9); }
 /* Bare tool pages (card, scan) without host branding: give the top bar breathing room below the photo strip. */
 .ev-root.ev-bare:not(.ev-marked) .ev-cardbar { padding-top: calc(env(safe-area-inset-top) + 18px); }
+
+/* .employer-phone already pads for the status bar; its headers must not add it again. */
+.employer-phone .ee-header { min-height: 56px; padding-top: 0; }
