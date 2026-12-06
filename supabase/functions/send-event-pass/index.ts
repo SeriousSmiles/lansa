@@ -104,12 +104,15 @@ Deno.serve(async (req) => {
   if (!user) return json({ error: 'Sign in required' }, 401);
   if (!user.email || !user.email_confirmed_at) return json({ error: 'Confirm your email first' }, 403);
   const { registration_id } = parsed.data;
-  const stale = new Date(Date.now() - STALE_MS).toISOString();
   // The owner may retry pending/failed (even after automatic retries ran out) or a stale claim.
+  const { data: cur0 } = await admin.from('event_registrations').select('email_status, email_claimed_at').eq('id', registration_id).eq('user_id', user.id).maybeSingle();
+  if (!cur0) return json({ error: 'Pass not found' }, 404);
+  const claimable = cur0.email_status === 'pending' || cur0.email_status === 'failed'
+    || (cur0.email_status === 'sending' && (!cur0.email_claimed_at || Date.parse(cur0.email_claimed_at) < Date.now() - STALE_MS));
+  if (!claimable) return json({ status: cur0.email_status, deduped: true });
   const { data: row, error } = await admin.from('event_registrations')
     .update({ email_status: 'sending', email_claimed_at: new Date().toISOString() })
-    .eq('id', registration_id).eq('user_id', user.id)
-    .or(`email_status.in.(pending,failed),and(email_status.eq.sending,email_claimed_at.lt.${stale})`)
+    .eq('id', registration_id).eq('user_id', user.id).eq('email_status', cur0.email_status)
     .select(COLS).maybeSingle();
   if (error) return json({ error: 'Could not queue the email', details: error.message }, 500);
   if (!row) {
