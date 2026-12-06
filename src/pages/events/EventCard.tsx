@@ -44,9 +44,9 @@ export default function EventCard() {
     if (loaded || cardLoading || !reg || (!card && prevLoading)) return;
     const src = card || previous;
     if (!card && previous) setReused(true);
-    if (src) setF({ headline: card.headline || '', phone: card.phone ? formatPhone(card.phone) : CURACAO_PREFIX + ' ', photo: card.photo_url && isOwnPortraitUrl(card.photo_url, user?.id) ? card.photo_url : '', share_phone: card.share_phone, share_email: card.share_email, share_org: card.share_org, share_photo: card.share_photo });
+    if (src) setF({ headline: src.headline || '', phone: src.phone ? formatPhone(src.phone) : CURACAO_PREFIX + ' ', photo: src.photo_url && isOwnPortraitUrl(src.photo_url, user?.id) ? src.photo_url : '', share_phone: src.share_phone, share_email: src.share_email, share_org: src.share_org, share_photo: src.share_photo });
     setLoaded(true);
-  }, [card, cardLoading, reg, loaded]);
+  }, [card, cardLoading, reg, loaded, previous, prevLoading, user?.id]);
 
   if (isLoading || session === undefined) return <EventShell title="" visual="plain" compact bare><div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div></EventShell>;
   if (!ev || !ev.is_published) return <EventUnavailable slug={slug} />;
