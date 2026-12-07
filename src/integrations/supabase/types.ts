@@ -875,6 +875,39 @@ export type Database = {
         }
         Relationships: []
       }
+      content_video_marks: {
+        Row: {
+          saved: boolean
+          updated_at: string
+          user_id: string
+          video_id: string
+          watched: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          saved?: boolean
+          updated_at?: string
+          user_id: string
+          video_id: string
+          watched?: boolean
+        }
+        Update: {
+          saved?: boolean
+          updated_at?: string
+          user_id?: string
+          video_id?: string
+          watched?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_video_marks_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "content_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       content_videos: {
         Row: {
           category: string | null
