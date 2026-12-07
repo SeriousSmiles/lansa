@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   ShieldCheck,
-  Eye,
   Briefcase,
   BookOpen,
   Video,
@@ -84,7 +83,6 @@ export function PortalRail({ unreadNotifications = 0 }: PortalRailProps) {
       items: [
         { label: "Profile", icon: UserIcon, href: "/profile" },
         { label: "Certification", icon: ShieldCheck, href: "/certification" },
-        { label: "Insights", icon: Eye, panel: "insights" },
       ],
     },
     {
