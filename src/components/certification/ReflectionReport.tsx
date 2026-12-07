@@ -1,10 +1,10 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Award, CheckCircle, XCircle, Loader2 } from "lucide-react";
-import gsap from "gsap";
+import { Award, Loader2 } from "lucide-react";
+import { CertBadgeBurst } from "./CertBadgeBurst";
 import { CategoryCard } from "./CategoryCard";
 import { StrengthsFocusCard } from "./StrengthsFocusCard";
 import { ReviewDrawer } from "./ReviewDrawer";
@@ -23,20 +23,10 @@ export default function ReflectionReport({ resultId, userId }: ReflectionReportP
   const [certification, setCertification] = useState<Certification | null>(null);
   const [showReview, setShowReview] = useState(false);
   const [answers, setAnswers] = useState<any[]>([]);
-  const badgeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     loadResult();
   }, [resultId]);
-
-  useEffect(() => {
-    if (result && badgeRef.current) {
-      gsap.fromTo(badgeRef.current,
-        { scale: 0, rotation: -180, opacity: 0 },
-        { scale: 1, rotation: 0, opacity: 1, duration: 1, ease: 'elastic.out(1, 0.5)', delay: 0.3 }
-      );
-    }
-  }, [result]);
 
   const loadResult = async () => {
     const { data: resultData, error: rError } = await supabase
@@ -125,44 +115,21 @@ export default function ReflectionReport({ resultId, userId }: ReflectionReportP
   const miniReport = (result.insights?.mini_report || {}) as any;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 py-6 px-4">
+    <div className="cz min-h-screen py-6">
       <div className="max-w-4xl mx-auto">
-        {/* Result Badge */}
-        <div ref={badgeRef} className="text-center mb-8">
-          <div className={`inline-flex items-center justify-center w-32 h-32 rounded-full mb-4 ${
-            result.pass_fail 
-              ? 'bg-gradient-to-br from-green-400 to-green-600' 
-              : 'bg-gradient-to-br from-orange-400 to-orange-600'
-          } shadow-2xl`}>
-            {result.pass_fail ? (
-              <CheckCircle className="h-16 w-16 text-white" />
-            ) : (
-              <XCircle className="h-16 w-16 text-white" />
-            )}
-          </div>
-          <h1 className="text-4xl font-bold mb-2">
-            {result.pass_fail ? '✅ CERTIFIED!' : '📊 Results'}
-          </h1>
-          <p className="text-xl text-muted-foreground">
-            {sectorName} Professional Certification
+        {/* Result moment */}
+        <section className="cz-hero cz-result mb-6">
+          {result.pass_fail
+            ? <CertBadgeBurst sector={result.sector} size={230} label={`${sectorName} certification seal`} />
+            : <div className="cz-result-ring" role="img" aria-label={`Score ${result.total_score}%`}><span>{result.total_score}%</span></div>}
+          <p className="cz-eyebrow">{sectorName} Professional Certification</p>
+          <h1 className="cz-display">{result.pass_fail ? <>You're <strong>certified.</strong></> : <>Not yet. <strong>Keep going.</strong></>}</h1>
+          <p className="cz-lead mx-auto">
+            {result.pass_fail ? "You demonstrated professional readiness. Your seal is now on your profile." : "You are closer than you think. Review your answers and try again when you are ready."}
           </p>
-          {result.high_performer && (
-            <div className="inline-block mt-2 px-4 py-2 bg-gradient-to-r from-amber-400 to-amber-600 text-white rounded-full text-sm font-bold shadow-lg">
-              🌟 HIGH PERFORMER
-            </div>
-          )}
-        </div>
-
-        {/* Overall Score Card */}
-        <Card className="p-8 mb-6 text-center">
-          <p className="text-sm font-medium text-muted-foreground mb-2">Total Score</p>
-          <p className="text-6xl font-bold text-primary mb-2">{result.total_score}%</p>
-          <p className="text-lg text-muted-foreground">
-            {result.pass_fail 
-              ? 'You demonstrated professional readiness!' 
-              : 'Keep developing your skills'}
-          </p>
-        </Card>
+          {result.high_performer && <span className="cz-high">High performer</span>}
+          <div className="cz-result-score"><span>Total score</span><strong>{result.total_score}%</strong></div>
+        </section>
 
         {/* Category Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -187,7 +154,7 @@ export default function ReflectionReport({ resultId, userId }: ReflectionReportP
 
         {/* Mini Report */}
         {miniReport.overall && (
-          <Card className="p-8 mb-6">
+          <Card className="cz-card border-0 p-8 mb-6">
             <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
               <Award className="h-5 w-5 text-accent" />
               Professional Readiness Report
@@ -202,8 +169,8 @@ export default function ReflectionReport({ resultId, userId }: ReflectionReportP
 
         {/* Certification Details */}
         {certification && (
-          <Card className="p-6 mb-6 bg-primary/5">
-            <h4 className="font-bold mb-3">🏆 Certification Details</h4>
+          <Card className="cz-card border-0 p-6 mb-6">
+            <h4 className="font-bold mb-3">Certification details</h4>
             <div className="space-y-2 text-sm">
               <p><strong>Level:</strong> {(certification.level as any) === 'high_performer' ? 'High Performer' : 'Standard'}</p>
               <p><strong>Verification Code:</strong> <code className="bg-background px-2 py-1 rounded">{certification.verification_code}</code></p>
@@ -215,8 +182,8 @@ export default function ReflectionReport({ resultId, userId }: ReflectionReportP
         {/* Actions */}
         <div className="flex flex-col sm:flex-row gap-4">
           {answers.length > 0 && (
-            <Button onClick={() => setShowReview(true)} variant="outline" className="flex-1" size="lg">
-              📝 Review Your Answers
+            <Button onClick={() => setShowReview(true)} variant="pill-white" className="flex-1" size="lg">
+              Review your answers
             </Button>
           )}
           {result.pass_fail && certification && (
@@ -228,11 +195,11 @@ export default function ReflectionReport({ resultId, userId }: ReflectionReportP
           )}
           <Button 
             onClick={() => navigate('/certification')}
-            variant="outline"
+            variant="primary"
             className="flex-1"
             size="lg"
           >
-            Back to Dashboard
+            Back to certifications
           </Button>
         </div>
       </div>

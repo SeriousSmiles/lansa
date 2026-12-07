@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import gsap from "gsap";
 import { PaymentModal } from "./PaymentModal";
@@ -9,7 +10,6 @@ import { HubStoryBand } from "./hub/HubStoryBand";
 import { SectorShowcase, SECTORS, SectorProgress } from "./hub/SectorShowcase";
 import { HubOutcomesBand } from "./hub/HubOutcomesBand";
 import { HubClosingCta } from "./hub/HubClosingCta";
-import certHero from "@/assets/certification/cert-hero.jpg";
 import certClosing from "@/assets/certification/cert-closing.jpg";
 
 interface CertificationDashboardProps {
@@ -20,6 +20,11 @@ export default function CertificationDashboard({ userId }: CertificationDashboar
   const navigate = useNavigate();
   const [progress, setProgress] = useState<Record<string, SectorProgress>>({});
   const [loading, setLoading] = useState(true);
+  const { data: profile } = useQuery({
+    queryKey: ["profile-completion", userId, "cert-identity"],
+    queryFn: async () => (await supabase.from("user_profiles").select("name, title, profile_image").eq("user_id", userId).maybeSingle()).data,
+    enabled: !!userId,
+  });
   const [paymentModal, setPaymentModal] = useState<{ open: boolean; sectorId: string; sectorName: string }>({
     open: false,
     sectorId: "",
@@ -105,14 +110,15 @@ export default function CertificationDashboard({ userId }: CertificationDashboar
   };
 
   return (
-    <div className="space-y-12 md:space-y-16 pb-4 pt-8 md:pt-12">
+    <div className="cz space-y-14 md:space-y-20 pb-6 pt-4 md:pt-8">
       <HubHero
         certifiedCount={certifiedCount}
         totalSectors={SECTORS.length}
         highestScore={highestScore}
         onPrimary={() => scrollTo("sectors")}
         onSecondary={() => scrollTo("how-it-works")}
-        src={certHero}
+        profile={profile}
+        earned={Object.values(progress).filter((p) => p.passed).map((p) => p.sector)}
       />
 
       <HubStoryBand />

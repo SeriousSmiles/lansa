@@ -410,7 +410,7 @@ export default function ExamFlow({ sector, userId }: ExamFlowProps) {
   const isWritten = current.question_type === 'written';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 py-4 sm:py-8 px-3 sm:px-4">
+    <div className="cz cz-exam min-h-screen py-4 sm:py-8 px-3 sm:px-4">
       <div className={isWritten ? "max-w-4xl mx-auto" : "max-w-3xl mx-auto"}>
         {/* Progress Bar */}
         <div className="mb-6 sm:mb-8">
@@ -426,12 +426,12 @@ export default function ExamFlow({ sector, userId }: ExamFlowProps) {
         </div>
 
         {/* Question Card */}
-        <Card ref={questionRef} className="p-4 sm:p-6 md:p-8 mb-4 sm:mb-6">
+        <Card ref={questionRef} className="cz-card border-0 p-4 sm:p-6 md:p-8 mb-4 sm:mb-6">
           <div className="mb-4 sm:mb-6">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary mb-4">
-              {current.category.replace(/_/g, ' ').toUpperCase()}
+            <span className="cz-eyebrow block text-center">
+              {current.category.replace(/_/g, ' ')}
             </span>
-            <h2 className="text-lg sm:text-xl md:text-2xl font-bold mb-4 sm:mb-6 max-w-prose mx-auto text-center">
+            <h2 className="cz-question">
               {current.scenario}
             </h2>
           </div>
@@ -456,10 +456,10 @@ export default function ExamFlow({ sector, userId }: ExamFlowProps) {
                   <button
                     key={choice.id}
                     onClick={() => setSelectedAnswer(choice.id)}
-                    className={`text-left p-3 sm:p-4 md:p-5 rounded-lg border-2 transition-all duration-200 min-h-[90px] sm:min-h-[100px] md:min-h-[120px] flex items-center ${
+                    className={`text-left p-3 sm:p-4 md:p-5 rounded-2xl border-2 transition-all duration-200 min-h-[90px] sm:min-h-[100px] md:min-h-[120px] flex items-center ${
                       selectedAnswer === choice.id
-                        ? 'border-primary bg-primary/5 shadow-md ring-2 ring-primary/20'
-                        : 'border-border hover:border-primary/50 hover:bg-muted/50'
+                        ? 'border-[hsl(var(--lansa-blue))] bg-[hsl(var(--lansa-blue)/.08)] shadow-md'
+                        : 'border-border hover:border-[hsl(var(--lansa-blue)/.5)] hover:bg-[hsl(var(--lansa-blue)/.04)]'
                     }`}
                   >
                     <span className="font-medium text-xs sm:text-sm md:text-base">{choice.text}</span>
@@ -490,6 +490,7 @@ export default function ExamFlow({ sector, userId }: ExamFlowProps) {
             onClick={isWritten ? () => handleSubmitWrittenAnswer(writtenAnswer) : handleSubmitAnswer}
             disabled={submitting || (isWritten ? !writtenAnswer.trim() : !selectedAnswer)}
             className="w-full mt-4 sm:mt-6"
+            variant="primary"
             size="lg"
           >
             {submitting ? (

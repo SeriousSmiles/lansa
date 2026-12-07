@@ -1,8 +1,8 @@
 import { sealsLabel, type CertSector } from "./certSealModel";
 
-// A 12-point scalloped seal, drawn once: valleys on the inner radius, rounded bumps pulled out to the outer one.
-const SEAL_PATH = (() => {
-  const n = 12, c = 12, inner = 9.4, outer = 12.4;
+/** A scalloped seal outline in a 24x24 box: valleys on the inner radius, rounded bumps pulled out to the outer one. */
+export function sealPath(n = 12, inner = 9.4, outer = 12.4): string {
+  const c = 12;
   const at = (r: number, a: number) => `${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`;
   const step = (Math.PI * 2) / n;
   let d = `M${at(inner, -Math.PI / 2)}`;
@@ -11,7 +11,8 @@ const SEAL_PATH = (() => {
     d += ` Q${at(outer, a + step / 2)} ${at(inner, a + step)}`;
   }
   return `${d}Z`;
-})();
+}
+const SEAL_PATH = sealPath();
 
 type Seal = CertSector | "general";
 

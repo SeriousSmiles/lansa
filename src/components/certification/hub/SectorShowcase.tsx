@@ -62,71 +62,20 @@ interface SectorShowcaseProps {
 }
 
 export function SectorShowcase({ progress, userId, onStart }: SectorShowcaseProps) {
-  const top = SECTORS.filter((s) => s.large);
-  const bottom = SECTORS.filter((s) => !s.large);
-
   return (
-    <section id="sectors" className="space-y-6">
-      <div className="flex items-end justify-between gap-6 flex-wrap">
-        <div>
-          <div className="flex items-center gap-3 mb-3">
-            <span className="h-px w-8 bg-foreground/25" aria-hidden />
-            <p className="text-[10px] uppercase tracking-[0.32em] font-medium font-public-sans text-foreground/55">
-              Choose your sector
-            </p>
-          </div>
-          <h2 className="font-urbanist font-thin text-[2rem] md:text-[2.6rem] leading-[1.05] tracking-[-0.02em] text-foreground max-w-[24ch]">
-            Four exams. One verified you.
-          </h2>
-        </div>
-        <p className="text-sm font-public-sans font-light text-foreground/60 max-w-[40ch]">
-          Each exam is 40 questions, ~40 seconds each, sector-specific. Free for a limited time, verified for life.
-        </p>
+    <section id="sectors" className="cz-section">
+      <p className="cz-eyebrow">Choose your sector</p>
+      <div className="flex items-end justify-between gap-x-10 gap-y-3 flex-wrap">
+        <h2 className="cz-h2">Four exams. <strong>One verified you.</strong></h2>
+        <p className="cz-section-note">Each exam is 40 questions, ~40 seconds each, sector-specific. Free for a limited time, verified for life. Every exam has its own seal colour, and they stack on your photo.</p>
       </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
-        {top.map((s) => {
+      <div className="cz-sectors">
+        {SECTORS.map((s) => {
           const p = progress[s.id];
           return (
-            <SectorFeatureCard
-              key={s.id}
-              id={s.id}
-              name={s.name}
-              description={s.description}
-              icon={s.icon}
-              accent={s.accent}
-              passed={p?.passed ?? false}
-              lastScore={p?.lastScore ?? null}
-              result={p?.fullResult ?? null}
-              certification={p?.certification ?? null}
-              userId={userId}
-              large
-              onStart={() => onStart(s.id, s.name)}
-              src={s.image}
-            />
-          );
-        })}
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
-        {bottom.map((s) => {
-          const p = progress[s.id];
-          return (
-            <SectorFeatureCard
-              key={s.id}
-              id={s.id}
-              name={s.name}
-              description={s.description}
-              icon={s.icon}
-              accent={s.accent}
-              passed={p?.passed ?? false}
-              lastScore={p?.lastScore ?? null}
-              result={p?.fullResult ?? null}
-              certification={p?.certification ?? null}
-              userId={userId}
-              onStart={() => onStart(s.id, s.name)}
-              src={s.image}
-            />
+            <SectorFeatureCard key={s.id} id={s.id} name={s.name} description={s.description}
+              passed={p?.passed ?? false} lastScore={p?.lastScore ?? null} result={p?.fullResult ?? null}
+              certification={p?.certification ?? null} userId={userId} onStart={() => onStart(s.id, s.name)} src={s.image} />
           );
         })}
       </div>
