@@ -15,6 +15,7 @@ export function MobileJobCreator({
   onComplete, 
   onClose, 
   initialData = {},
+  companyName,
   userId,
   organizationId
 }: MobileJobCreatorProps) {
@@ -24,7 +25,7 @@ export function MobileJobCreator({
         <h1>Post a job</h1>
         <button type="button" className="ee-icon-btn" aria-label="Close job posting" onClick={onClose}><X size={22} /></button>
       </div>
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex-1 min-h-0 flex flex-col">
         <JobPostingWizard
           userId={userId}
           organizationId={organizationId}
@@ -34,6 +35,7 @@ export function MobileJobCreator({
           }}
           onCancel={onClose}
           initialData={initialData}
+          company={{ name: companyName }}
           variant="mobile"
         />
       </div>

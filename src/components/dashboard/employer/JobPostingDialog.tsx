@@ -1,6 +1,7 @@
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -35,6 +36,18 @@ interface JobPostingDialogProps {
   editingJob?: JobListing | null;
 }
 
+/** Frame for the create wizard: wide, fixed height, the wizard scrolls inside it. */
+export const JOB_WIZARD_DIALOG_CLASS = "jw-dialog flex flex-col gap-0 p-0 overflow-hidden border-0 w-[calc(100vw-32px)] max-w-[1080px] h-[calc(100dvh-32px)] max-h-[780px] rounded-[28px] sm:rounded-[28px]";
+
+export function JobWizardDialogHeader({ companyName }: { companyName?: string | null }) {
+  return (
+    <DialogHeader className="jw-dialog-head employer-theme">
+      <p className="jw-dialog-eyebrow">{companyName ? `Hiring at ${companyName}` : "New vacancy"}</p>
+      <DialogTitle className="jw-dialog-title">Post a job</DialogTitle>
+      <DialogDescription className="sr-only">Five short steps to publish a vacancy on LANSA.</DialogDescription>
+    </DialogHeader>
+  );
+}
 
 export function JobPostingDialog({ isOpen, onClose, onJobSaved, editingJob }: JobPostingDialogProps) {
   const { user } = useAuth();
@@ -45,39 +58,41 @@ export function JobPostingDialog({ isOpen, onClose, onJobSaved, editingJob }: Jo
     return null;
   }
 
+  if (!editingJob) {
+    return (
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className={JOB_WIZARD_DIALOG_CLASS} onInteractOutside={(e) => e.preventDefault()} onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}>
+          <JobWizardDialogHeader companyName={activeOrganization.name} />
+          <JobPostingWizard
+            userId={user.id}
+            organizationId={activeOrganization.id}
+            company={{ name: activeOrganization.name, logoUrl: activeOrganization.logo_url }}
+            onComplete={() => { onJobSaved(); onClose(); }}
+            onCancel={onClose}
+            variant="desktop"
+          />
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-hidden">
         <DialogHeader>
-          <DialogTitle>
-            {editingJob ? "Edit Job Listing" : "Post New Job"}
-          </DialogTitle>
+          <DialogTitle>Edit Job Listing</DialogTitle>
         </DialogHeader>
-        
         <div className="overflow-y-auto -mx-6 px-6" style={{ maxHeight: 'calc(85vh - 120px)' }}>
-          {editingJob ? (
-            <div className="employer-theme bg-background py-2">
-              <JobEditForm
-                key={editingJob.id}
-                job={editingJob as any}
-                organizationId={activeOrganization.id}
-                canEdit={canEditJobs}
-                onSaved={() => { onJobSaved(); onClose(); }}
-                onCancel={onClose}
-              />
-            </div>
-          ) : (
-            <JobPostingWizard
-              userId={user.id}
+          <div className="employer-theme bg-background py-2">
+            <JobEditForm
+              key={editingJob.id}
+              job={editingJob as any}
               organizationId={activeOrganization.id}
-              onComplete={() => {
-                onJobSaved();
-                onClose();
-              }}
+              canEdit={canEditJobs}
+              onSaved={() => { onJobSaved(); onClose(); }}
               onCancel={onClose}
-              variant="desktop"
             />
-          )}
+          </div>
         </div>
       </DialogContent>
     </Dialog>
