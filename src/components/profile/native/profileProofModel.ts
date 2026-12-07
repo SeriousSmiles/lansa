@@ -22,5 +22,8 @@ export interface CompletionStepLike { key: string; label: string; cta_route: str
 export function nextEditorRoute(steps: CompletionStepLike[]): string | null {
   const s = steps[0];
   if (!s) return null;
-  return s.cta_route || `/profile?action=${encodeURIComponent(s.key)}`;
+  // Always carry ?action=<key>: a bare "/profile" route is the page the card sits on, so the tap would do nothing.
+  const base = s.cta_route || "/profile";
+  if (/[?&]action=/.test(base)) return base;
+  return `${base}${base.includes("?") ? "&" : "?"}action=${encodeURIComponent(s.key)}`;
 }

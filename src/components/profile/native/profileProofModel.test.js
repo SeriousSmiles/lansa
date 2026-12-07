@@ -11,5 +11,7 @@ test("proof only includes safe https links, deduplicated", () => {
 });
 test("next missing section opens its editor", () => {
   expect(nextEditorRoute([{ key: "education", label: "Add education", cta_route: "" }])).toBe("/profile?action=education");
+  expect(nextEditorRoute([{ key: "about_text", label: "Write your About section", cta_route: "/profile" }])).toBe("/profile?action=about_text");
+  expect(nextEditorRoute([{ key: "onboarding_done", label: "Finish onboarding", cta_route: "/onboarding" }])).toBe("/onboarding?action=onboarding_done");
   expect(nextEditorRoute([])).toBe(null);
 });

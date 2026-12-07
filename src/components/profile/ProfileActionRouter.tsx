@@ -24,7 +24,8 @@ export function ProfileActionRouter() {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const action = params.get("action");
-    if (!action) return;
+    // Forget the last handled action once the URL is clean, so tapping the same step again reopens its editor.
+    if (!action) { handled.current = null; return; }
     // QR sharing owns its URL until dismissed; do not treat it as a content editor.
     if (action === PROFILE_QR_ACTION) return;
     if (handled.current === action) return;
