@@ -1774,3 +1774,12 @@
 .cz-result-score strong { font: 200 56px/1.05 'Urbanist', sans-serif; color: hsl(var(--cz-ink)); }
 .cz-exam { background: linear-gradient(180deg, hsl(var(--cz-sky)), hsl(var(--background)) 60%); }
 .cz-question { font: 800 clamp(19px, 2.6vw, 26px)/1.3 'Urbanist', sans-serif; color: hsl(var(--cz-ink)); max-width: 60ch; margin: 0 auto 22px; text-align: center; }
+
+/* Dashboard "next step" band: deep navy that blends into LANSA blue and fades out in a soft teal glow. */
+.dash-band { position: relative; overflow: hidden; border-radius: 28px; background:
+  radial-gradient(60% 140% at 100% 0%, hsl(var(--lansa-lagoon) / .38), transparent 62%),
+  radial-gradient(45% 120% at 72% 110%, hsl(var(--lansa-blue) / .55), transparent 70%),
+  linear-gradient(100deg, hsl(var(--dashboard-ink)) 0%, hsl(var(--dashboard-ink)) 34%, hsl(var(--lansa-blue) / .92) 100%), hsl(var(--dashboard-ink));
+  box-shadow: 0 28px 60px -34px hsl(var(--dashboard-ink) / .7); }
+.dash-band::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(180deg, hsl(0 0% 100% / .09), transparent 42%); box-shadow: inset 0 0 0 1px hsl(0 0% 100% / .08); }
