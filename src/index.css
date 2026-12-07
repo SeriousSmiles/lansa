@@ -734,6 +734,8 @@
 .sk-seg button[aria-pressed="true"], .sk-seg button[aria-selected="true"] { background: hsl(var(--foreground)); color: hsl(var(--background)); }
 .sk-portrait { width: 112px; height: 112px; border-radius: 36px; overflow: hidden; display: grid; place-items: center; background: hsl(var(--card)); box-shadow: 0 8px 22px hsl(var(--foreground) / .12); font: 800 40px/1 'Urbanist', sans-serif; color: hsl(var(--primary)); }
 .sk-portrait img { width: 100%; height: 100%; object-fit: cover; }
+.sk-portrait-wrap { position: relative; display: inline-block; }
+.cert-seals.sk-portrait-seals { position: absolute; left: 68%; bottom: -8px; }
 .sk-progress { height: 8px; border-radius: 999px; background: hsl(var(--muted)); overflow: hidden; }
 .sk-progress > span { display: block; height: 100%; border-radius: inherit; background: hsl(var(--secondary)); transition: width .3s ease; }
 .sk-next { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }

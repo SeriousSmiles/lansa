@@ -1,4 +1,7 @@
 import { EyeOff, MapPin } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { CertSeals } from "@/components/common/CertSeals";
+import { fetchCertSectors } from "@/services/certSealService";
 import type { ProfileDataReturn } from "@/hooks/profile/profileTypes";
 import { initials } from "@/components/feed/careerFeedModel";
 import { ProofOfWork } from "./ProofOfWork";
@@ -8,7 +11,13 @@ import type { VisibilityState } from "./ProfileVisibilityGroup";
 const years = (a?: number, b?: number | null) => (a ? `${a} – ${b === null || b === undefined ? "Present" : b}` : "");
 
 /** Read-only employer view of the seeker's own profile, built from the same saved data as the editor. */
-export function SeekerProfilePreview({ profile, proof, visibility }: { profile: ProfileDataReturn; proof: ProofItem[]; visibility: VisibilityState | null }) {
+export function SeekerProfilePreview({ profile, proof, visibility, userId }: { profile: ProfileDataReturn; proof: ProofItem[]; visibility: VisibilityState | null; userId?: string }) {
+  // One seal per passed exam; people without a certification get none.
+  const { data: seals = [] } = useQuery({
+    queryKey: ["profile-completion", userId, "cert-seals"],
+    queryFn: async () => (await fetchCertSectors([userId!])).get(userId!) ?? [],
+    enabled: !!userId,
+  });
   const hidden = visibility && !visibility.visibleToEmployers && !visibility.isPublic;
   const sections: { title: string; body: React.ReactNode; show: boolean }[] = [
     { title: "About", show: !!profile.aboutText, body: <p className="text-[15px] leading-relaxed whitespace-pre-line">{profile.aboutText}</p> },
@@ -29,7 +38,7 @@ export function SeekerProfilePreview({ profile, proof, visibility }: { profile: 
         </p>
       )}
       <div className="ee-identity !pb-2">
-        <div className="sk-portrait">{profile.profileImage ? <img src={profile.profileImage} alt="" /> : initials(profile.userName)}</div>
+        <div className="sk-portrait-wrap"><div className="sk-portrait">{profile.profileImage ? <img src={profile.profileImage} alt="" /> : initials(profile.userName)}</div><CertSeals seals={seals} size={32} className="sk-portrait-seals" /></div>
         <h2>{profile.userName || "Your name"}</h2>
         {profile.userTitle && <p className="font-semibold">{profile.userTitle}</p>}
         {profile.location && <p className="text-sm text-muted-foreground inline-flex items-center gap-1"><MapPin size={14} />{profile.location}</p>}

@@ -52,7 +52,7 @@ export function NativeProfileLayout({ profile, userId, headerActions, children }
         <ResumeBuilderButton className="w-full" />
 
         {view === "preview" ? (
-          <SeekerProfilePreview profile={profile} proof={proof} visibility={visibility} />
+          <SeekerProfilePreview profile={profile} proof={proof} visibility={visibility} userId={userId} />
         ) : (
           <>
             {!completion.loading && next && nextRoute && (
