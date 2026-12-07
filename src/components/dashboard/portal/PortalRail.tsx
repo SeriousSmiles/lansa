@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
-  Sparkles,
   ShieldCheck,
   Eye,
   Briefcase,
@@ -14,7 +13,6 @@ import {
   ChevronRight,
   LogOut,
   User as UserIcon,
-  Brain,
   Newspaper,
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -79,8 +77,6 @@ export function PortalRail({ unreadNotifications = 0 }: PortalRailProps) {
       label: "Workspace",
       items: [
         { label: "Overview", icon: LayoutDashboard, href: "/dashboard" },
-        { label: "AI Coach", icon: Brain, panel: "ai" },
-        { label: "Career Plan", icon: Sparkles, href: "/dashboard?focus=plan" },
       ],
     },
     {
