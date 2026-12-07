@@ -75,8 +75,8 @@
 
 # Profile QR sharing
 - Digital card entries use PROFILE_QR_DESTINATION or open QRCodeModal directly, never /card (career blueprint); the shared generator uses primary-domain profile URLs and a bottom drawer so phone and desktop exports stay aligned.
-- Notification history: user-scoped notification-history queries, one page scroll.
+- Notification history: user-scoped queries, one page scroll.
 
 # Certification seals
 - Show certification only via common/CertSeals + certSealModel (tested): one seal per passed exam, none otherwise.
-- Employer desktop nav/header rules: src/components/dashboard/employer/AGENTS.md.
+- More rules: AGENTS.md in dashboard/employer and components/resources.

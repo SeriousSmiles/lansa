@@ -35,6 +35,7 @@ import BrowseCandidates from "./pages/BrowseCandidates";
 import EmployerDashboard from "./pages/EmployerDashboard";
 import OrganizationSettings from "./pages/OrganizationSettings";
 import Resources from "./pages/Resources";
+import ResourceDetail from "./pages/ResourceDetail";
 import ContentLibrary from "./pages/ContentLibrary";
 import MentorDashboard from "./pages/MentorDashboard";
 import Card from "./pages/Card";
@@ -185,6 +186,9 @@ const App: React.FC = () => {
                 <Route path="/opportunity-discovery" element={<Navigate to="/jobs" replace />} />
                 <Route path="/resources" element={
                   <Guard auth types={['job_seeker']}><Resources /></Guard>
+                } />
+                <Route path="/resources/:slug" element={
+                  <Guard auth types={['job_seeker']}><ResourceDetail /></Guard>
                 } />
                 <Route path="/content" element={
                   <Guard auth types={['job_seeker', 'mentor']}><ContentLibrary /></Guard>

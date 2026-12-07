@@ -2327,6 +2327,43 @@ export type Database = {
         }
         Relationships: []
       }
+      resource_progress: {
+        Row: {
+          best_score: number
+          completed_at: string | null
+          created_at: string
+          id: string
+          passed: boolean
+          resource_slug: string
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          best_score?: number
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          passed?: boolean
+          resource_slug: string
+          total?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          best_score?: number
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          passed?: boolean
+          resource_slug?: string
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       resume_designs: {
         Row: {
           created_at: string | null
