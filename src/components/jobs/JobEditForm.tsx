@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
-import { Loader2, X } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { LansaIcon } from "@/components/common/LansaIcon";
 import { jobPostingService, type JobListing } from "@/services/jobPostingService";
 import { JOB_CATEGORIES, JOB_TYPES, buildJobPatch, toEditForm, validateJobEdit, type EditableJob } from "./jobEditModel";
 
@@ -48,79 +49,78 @@ export function JobEditForm({ job, organizationId, canEdit, onSaved, onCancel }:
     if (s && !f.skills.some((x) => x.toLowerCase() === s.toLowerCase())) set("skills", [...f.skills, s]);
     setSkill("");
   };
-  const input = "w-full min-h-[48px] rounded-2xl border border-input bg-card px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-60";
-  const err = (k: string) => errors[k] ? <p id={`je-${k}-err`} role="alert" className="text-sm font-semibold text-destructive">{errors[k]}</p> : null;
+  const err = (k: string) => errors[k] ? <p id={`je-${k}-err`} role="alert" className="jw-error">{errors[k]}</p> : null;
 
   if (readOnly) {
     return (
-      <div className="flex flex-col gap-4 p-1">
+      <div className="jw-edit flex flex-col gap-4 p-1">
         <p role="alert" className="text-sm">{otherOrg ? "This job belongs to another company, so it can't be edited here." : "Your role can view this job but not edit it."}</p>
-        <button type="button" className="ee-secondary" onClick={onCancel}>Close</button>
+        <button type="button" className="jw-btn jw-btn-ghost self-start" onClick={onCancel}>Close</button>
       </div>
     );
   }
 
   return (
-    <form className="flex flex-col gap-4" noValidate onSubmit={(e) => { e.preventDefault(); save(); }} aria-busy={saving}>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="je-title" className="text-sm font-bold">Job title</label>
-        <input id="je-title" className={input} value={f.title} maxLength={150} aria-invalid={!!errors.title} onChange={(e) => set("title", e.target.value)} disabled={saving} />
+    <form className="jw-edit" noValidate onSubmit={(e) => { e.preventDefault(); save(); }} aria-busy={saving}>
+      <div className="jw-field">
+        <label htmlFor="je-title" className="jw-label">Job title</label>
+        <input id="je-title" className="jw-input" value={f.title} maxLength={150} aria-invalid={!!errors.title} onChange={(e) => set("title", e.target.value)} disabled={saving} />
         {err("title")}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="je-cat" className="text-sm font-bold">Category</label>
-          <select id="je-cat" className={input} value={f.category} aria-invalid={!!errors.category} onChange={(e) => set("category", e.target.value)} disabled={saving}>
-            <option value="">Choose…</option>
-            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-          {err("category")}
+      <div className="jw-field" role="group" aria-labelledby="je-cat-label">
+        <p className="jw-label" id="je-cat-label">Category</p>
+        <div className="jw-choices">
+          {categories.map((c) => <button key={c} type="button" className="jw-choice" aria-pressed={f.category === c} onClick={() => set("category", c)} disabled={saving}>{c}</button>)}
         </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="je-type" className="text-sm font-bold">Job type</label>
-          <select id="je-type" className={input} value={f.job_type} aria-invalid={!!errors.job_type} onChange={(e) => set("job_type", e.target.value)} disabled={saving}>
-            <option value="">Choose…</option>
-            {JOB_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </select>
-          {err("job_type")}
+        {err("category")}
+      </div>
+      <div className="jw-field" role="group" aria-labelledby="je-type-label">
+        <p className="jw-label" id="je-type-label">Job type</p>
+        <div className="jw-choices">
+          {JOB_TYPES.map(([v, l]) => <button key={v} type="button" className="jw-choice" aria-pressed={f.job_type === v} onClick={() => set("job_type", v)} disabled={saving}>{l}</button>)}
+        </div>
+        {err("job_type")}
+      </div>
+      <div className="jw-edit-two">
+        <div className="jw-field">
+          <label htmlFor="je-loc" className="jw-label">Location</label>
+          <input id="je-loc" className="jw-input" value={f.location} aria-invalid={!!errors.location} onChange={(e) => set("location", e.target.value)} disabled={saving} />
+          {err("location")}
+        </div>
+        <div className="jw-field">
+          <label htmlFor="je-sal" className="jw-label">Pay<span>Optional</span></label>
+          <input id="je-sal" className="jw-input" placeholder="XCG 1500 - 2000" value={f.salary_range} onChange={(e) => set("salary_range", e.target.value)} disabled={saving} />
         </div>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="je-loc" className="text-sm font-bold">Location</label>
-        <input id="je-loc" className={input} value={f.location} aria-invalid={!!errors.location} onChange={(e) => set("location", e.target.value)} disabled={saving} />
-        {err("location")}
-      </div>
-      <label className="flex items-center gap-3 min-h-[44px] text-sm font-semibold">
-        <input type="checkbox" className="h-5 w-5 accent-[hsl(var(--primary))]" checked={f.is_remote} onChange={(e) => set("is_remote", e.target.checked)} disabled={saving} /> Remote work possible
+      <label className="jw-check">
+        <input type="checkbox" checked={f.is_remote} onChange={(e) => set("is_remote", e.target.checked)} disabled={saving} />
+        <span><strong>Remote work possible</strong><span>Candidates can do this job from home some or all of the time.</span></span>
       </label>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="je-sal" className="text-sm font-bold">Compensation (optional)</label>
-        <input id="je-sal" className={input} placeholder="XCG 1500 - 2000" value={f.salary_range} onChange={(e) => set("salary_range", e.target.value)} disabled={saving} />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="je-desc" className="text-sm font-bold">Description</label>
-        <textarea id="je-desc" className={`${input} min-h-[180px] leading-relaxed`} value={f.description} aria-invalid={!!errors.description} onChange={(e) => set("description", e.target.value)} disabled={saving} />
+      <div className="jw-field">
+        <label htmlFor="je-desc" className="jw-label">Description</label>
+        <textarea id="je-desc" className="jw-input jw-textarea" value={f.description} aria-invalid={!!errors.description} onChange={(e) => set("description", e.target.value)} disabled={saving} />
         {err("description")}
       </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="je-skill" className="text-sm font-bold">Skills</label>
-        {f.skills.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {f.skills.map((s) => (
-              <button key={s} type="button" className="ee-chip" aria-selected="true" aria-label={`Remove ${s}`} onClick={() => set("skills", f.skills.filter((x) => x !== s))} disabled={saving}>{s} <X size={14} /></button>
-            ))}
-          </div>
-        )}
-        <div className="flex gap-2">
-          <input id="je-skill" className={input} value={skill} placeholder="Add a skill" onChange={(e) => setSkill(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(); } }} disabled={saving} />
-          <button type="button" className="ee-secondary shrink-0" onClick={addSkill} disabled={saving || !skill.trim()}>Add</button>
+      <div className="jw-field">
+        <label htmlFor="je-skill" className="jw-label">Skills</label>
+        <div className="jw-tag-row">
+          <input id="je-skill" className="jw-input" value={skill} placeholder="Add a skill" onChange={(e) => setSkill(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(); } }} disabled={saving} />
+          <button type="button" className="jw-add" onClick={addSkill} disabled={saving || !skill.trim()}><LansaIcon name="plus" size={18} />Add</button>
         </div>
+        {f.skills.length > 0 && (
+          <ul className="jw-tags" aria-label="Skills">
+            {f.skills.map((s) => (
+              <li key={s}><span>{s}</span><button type="button" aria-label={`Remove ${s}`} onClick={() => set("skills", f.skills.filter((x) => x !== s))} disabled={saving}><LansaIcon name="close" size={13} strokeWidth={2.6} /></button></li>
+            ))}
+          </ul>
+        )}
         {err("skills")}
       </div>
-      <div className="sticky bottom-0 flex flex-wrap gap-3 bg-background pt-2 pb-[env(safe-area-inset-bottom)]">
-        {saveError && <p role="alert" className="w-full rounded-2xl bg-destructive/10 px-3 py-2.5 text-sm font-semibold text-destructive">{saveError}</p>}
-        <button type="button" className="ee-secondary flex-1" onClick={onCancel} disabled={saving}>Cancel</button>
-        <button type="submit" className="ee-primary flex-1" disabled={saving || !dirty}>
+      <div className="jw-edit-foot">
+        {saveError && <p role="alert" className="jw-foot-error">{saveError}</p>}
+        <button type="button" className="jw-btn jw-btn-ghost" onClick={onCancel} disabled={saving}>Cancel</button>
+        <p className="jw-foot-note">{dirty ? "You have unsaved changes" : "No changes yet"}</p>
+        <button type="submit" className="jw-btn jw-btn-primary" disabled={saving || !dirty}>
           {saving && <Loader2 size={16} className="animate-spin" />}{saving ? "Saving…" : "Save changes"}
         </button>
       </div>

@@ -45,7 +45,7 @@ export function AddSectionModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="max-w-[48rem] max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add Section</DialogTitle>
           <DialogDescription>

@@ -39,12 +39,15 @@ interface JobPostingDialogProps {
 /** Frame for the create wizard: wide, fixed height, the wizard scrolls inside it. */
 export const JOB_WIZARD_DIALOG_CLASS = "jw-dialog flex flex-col gap-0 p-0 overflow-hidden border-0 w-[calc(100vw-32px)] max-w-[1080px] h-[calc(100dvh-32px)] max-h-[780px] rounded-[28px] sm:rounded-[28px]";
 
-export function JobWizardDialogHeader({ companyName }: { companyName?: string | null }) {
+/** Same frame for editing: narrower, as tall as its content up to the screen. */
+export const JOB_EDIT_DIALOG_CLASS = "jw-dialog flex flex-col gap-0 p-0 overflow-hidden border-0 w-[calc(100vw-32px)] max-w-[760px] max-h-[calc(100dvh-32px)] rounded-[28px] sm:rounded-[28px]";
+
+export function JobWizardDialogHeader({ companyName, title = "Post a job", description = "Five short steps to publish a vacancy on LANSA." }: { companyName?: string | null; title?: string; description?: string }) {
   return (
     <DialogHeader className="jw-dialog-head employer-theme">
       <p className="jw-dialog-eyebrow">{companyName ? `Hiring at ${companyName}` : "New vacancy"}</p>
-      <DialogTitle className="jw-dialog-title">Post a job</DialogTitle>
-      <DialogDescription className="sr-only">Five short steps to publish a vacancy on LANSA.</DialogDescription>
+      <DialogTitle className="jw-dialog-title">{title}</DialogTitle>
+      <DialogDescription className="sr-only">{description}</DialogDescription>
     </DialogHeader>
   );
 }
@@ -78,21 +81,17 @@ export function JobPostingDialog({ isOpen, onClose, onJobSaved, editingJob }: Jo
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-hidden">
-        <DialogHeader>
-          <DialogTitle>Edit Job Listing</DialogTitle>
-        </DialogHeader>
-        <div className="overflow-y-auto -mx-6 px-6" style={{ maxHeight: 'calc(85vh - 120px)' }}>
-          <div className="employer-theme bg-background py-2">
-            <JobEditForm
-              key={editingJob.id}
-              job={editingJob as any}
-              organizationId={activeOrganization.id}
-              canEdit={canEditJobs}
-              onSaved={() => { onJobSaved(); onClose(); }}
-              onCancel={onClose}
-            />
-          </div>
+      <DialogContent className={JOB_EDIT_DIALOG_CLASS} onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}>
+        <JobWizardDialogHeader companyName={activeOrganization.name} title="Edit job" description={`Change the details of ${editingJob.title}`} />
+        <div className="jw-edit-scroll employer-theme">
+          <JobEditForm
+            key={editingJob.id}
+            job={editingJob as any}
+            organizationId={activeOrganization.id}
+            canEdit={canEditJobs}
+            onSaved={() => { onJobSaved(); onClose(); }}
+            onCancel={onClose}
+          />
         </div>
       </DialogContent>
     </Dialog>

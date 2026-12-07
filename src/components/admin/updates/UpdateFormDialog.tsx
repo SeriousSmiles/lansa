@@ -123,7 +123,7 @@ export function UpdateFormDialog({ open, onClose, onSuccess, update }: UpdateFor
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-[42rem] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{update ? 'Edit Update' : 'Create New Update'}</DialogTitle>
         </DialogHeader>

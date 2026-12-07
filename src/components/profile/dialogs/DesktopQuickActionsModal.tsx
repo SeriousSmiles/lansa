@@ -130,7 +130,7 @@ export function DesktopQuickActionsModal({
                   exit={{ opacity: 0, y: 80 }}
                   transition={{ type: 'spring', damping: 24, stiffness: 250, mass: 0.6 }}
                   className="
-                    pointer-events-auto w-full max-w-2xl 
+                    pointer-events-auto w-full max-w-[42rem] 
                     bg-card rounded-t-3xl md:rounded-3xl p-8 shadow-2xl
                     max-h-[90vh] overflow-y-auto
                   "

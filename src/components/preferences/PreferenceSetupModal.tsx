@@ -103,7 +103,7 @@ export function PreferenceSetupModal({ open, onClose, userId }: PreferenceSetupM
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="max-w-[42rem] max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Set Your Job Preferences</DialogTitle>
           <DialogDescription>

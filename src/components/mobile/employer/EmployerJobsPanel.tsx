@@ -134,8 +134,8 @@ export function EmployerJobsPanel(p: Props) {
       <Sheet open={!!editing} onOpenChange={(o) => !o && setEditId(null)}>
         <SheetContent side="bottom" className="employer-theme ee-sheet h-[94dvh] overflow-y-auto">
           {editing && p.organizationId && (
-            <div className="px-5 pt-6 flex flex-col gap-4">
-              <SheetTitle className="ee-title text-[26px] font-extrabold leading-tight">Edit job</SheetTitle>
+            <div className="px-4 pt-6 flex flex-col gap-5">
+              <SheetTitle className="jw-dialog-title">Edit job</SheetTitle>
               <SheetDescription className="sr-only">Change the details of {editing.title}</SheetDescription>
               <JobEditForm key={editing.id} job={editing as any} organizationId={p.organizationId} canEdit={p.canEdit}
                 onCancel={() => setEditId(null)}

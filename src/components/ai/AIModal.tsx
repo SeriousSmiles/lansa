@@ -85,7 +85,7 @@ export function AIModal({
           type: 'spring',
           damping: 25,
           stiffness: 300
-        }} className="pointer-events-auto w-full max-w-5xl max-h-[90vh] overflow-hidden bg-background rounded-2xl shadow-2xl border border-border flex flex-col">
+        }} className="pointer-events-auto w-full max-w-[64rem] max-h-[90vh] overflow-hidden bg-background rounded-2xl shadow-2xl border border-border flex flex-col">
                 {/* Header */}
                 <div className="flex justify-between items-center px-6 py-4 border-b border-border">
                   <div className="flex items-center gap-3">

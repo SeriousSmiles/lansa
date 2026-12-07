@@ -287,7 +287,7 @@ export function UserDrawer({ userId, open, onClose, onUpdate }: UserDrawerProps)
   if (isLoading) {
     return (
       <Sheet open={open} onOpenChange={onClose}>
-        <SheetContent className="overflow-y-auto w-full sm:max-w-2xl">
+        <SheetContent className="overflow-y-auto w-full sm:max-w-[42rem]">
           <div className="flex items-center justify-center h-64">
             <LoadingSpinner />
           </div>
@@ -320,7 +320,7 @@ export function UserDrawer({ userId, open, onClose, onUpdate }: UserDrawerProps)
   return (
     <TooltipProvider delayDuration={150}>
       <Sheet open={open} onOpenChange={onClose}>
-        <SheetContent className="overflow-y-auto w-full sm:max-w-2xl">
+        <SheetContent className="overflow-y-auto w-full sm:max-w-[42rem]">
           <SheetHeader>
             <SheetTitle>User Signal Profile</SheetTitle>
           </SheetHeader>
