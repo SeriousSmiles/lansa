@@ -71,7 +71,7 @@
 - Per-user screen data (e.g. profile-completion) goes through TanStack Query with a user-scoped key listed in PRIVATE_EVENT_QUERY_ROOTS so revisits are instant and account switches clear it.
 
 # Avatars
-- Wherever a person or company appears, show their photo/logo when the data has one and fall back to initials or an icon only when it is missing or fails to load; notification surfaces resolve the sender through hooks/useNotificationPerson so Notifications and Recent activity always match.
+- Show a person's photo or company logo when one exists; initials or an icon only when missing or failed. Notification surfaces resolve senders via hooks/useNotificationPerson.
 
 # Profile QR sharing
 - Digital card entries use PROFILE_QR_DESTINATION or open QRCodeModal directly, never /card (career blueprint); the shared generator uses primary-domain profile URLs and a bottom drawer so phone and desktop exports stay aligned.
