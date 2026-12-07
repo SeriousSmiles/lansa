@@ -53,8 +53,9 @@ export function HubHero({ certifiedCount, totalSectors, highestScore, onPrimary,
               </span>
               <CertBadgeBurst sector={seals[0] ?? "office"} size={150} className="cz-pcard-burst" label={seals.length ? "Your LANSA certification seal" : "Preview of the LANSA certification seal"} />
             </div>
-            <p className="cz-pcard-name">{name}{seals.length > 1 && <CertSeals seals={seals} size={20} />}</p>
+            <p className="cz-pcard-name">{name}</p>
             <p className="cz-pcard-meta">{profile?.title?.trim() || "Your professional title"}</p>
+            {seals.length > 1 && <CertSeals seals={seals} size={22} className="mt-3" />}
             <div className="cz-pcard-lines" aria-hidden="true"><span /><span /><span /></div>
           </div>
         </div>
