@@ -29,6 +29,10 @@ export default {
 			'fraunces': ['Fraunces', 'ui-serif', 'Georgia', 'serif'],
 		},
 			colors: {
+				'action-ink': 'hsl(var(--action-ink))',
+				'action-paper': 'hsl(var(--action-paper))',
+				'action-blue': 'hsl(var(--action-blue))',
+				'action-on-blue': 'hsl(var(--action-on-blue))',
 				mango: 'hsl(var(--lansa-mango))',
 				coral: 'hsl(var(--lansa-coral))',
 				lagoon: 'hsl(var(--lansa-lagoon))',

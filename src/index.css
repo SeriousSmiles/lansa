@@ -44,6 +44,10 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
     --radius: 0.5rem;
+    --action-ink: 230 30% 8%;
+    --action-paper: 0 0% 100%;
+    --action-blue: 215 85% 42%;
+    --action-on-blue: 0 0% 100%;
     --dashboard-ink: 236 64% 27%;
     --resume-canvas: 0 0% 92%;
     --dashboard-on-ink: 0 0% 100%;
@@ -75,6 +79,8 @@
   }
 
   .dark {
+    --action-ink: 0 0% 98%;
+    --action-paper: 230 30% 8%;
     --dashboard-blue-surface: 215 45% 16%;
     --dashboard-orange-surface: 14 40% 16%;
     --dashboard-blue-text: 215 85% 78%;

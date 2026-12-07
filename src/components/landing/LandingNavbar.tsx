@@ -64,7 +64,7 @@ export const LandingNavbar = ({ tone = "dark" }: LandingNavbarProps = {}) => {
               key={l.label}
               onClick={() => scrollOrNavigate(l.href)}
               className={`text-sm font-public-sans transition-colors duration-300 ${focus} ${
-                ink ? "text-foreground/70 hover:text-foreground" : "text-white/80 hover:text-white"
+                ink ? "text-foreground/70 hover:text-foreground" : "text-action-paper/80 hover:text-action-paper"
               }`}
             >
               {l.label}
@@ -75,23 +75,20 @@ export const LandingNavbar = ({ tone = "dark" }: LandingNavbarProps = {}) => {
         {/* Desktop actions */}
         <div className="hidden md:flex items-center gap-3">
           <Button
-            variant="ghost"
-            size="sm"
+            variant="pill-white"
             onClick={() => navigate("/login")}
-            className={`font-urbanist transition-colors duration-300 ${
-              ink ? "" : "text-white hover:text-white hover:bg-white/10"
-            }`}
+            className="min-w-[96px]"
           >
             Sign In
           </Button>
-          <Button variant="primary" size="sm" onClick={() => navigate("/signup")} className="font-urbanist">
+          <Button variant="primary" onClick={() => navigate("/signup")} className="min-w-[124px]">
             Get Started
           </Button>
         </div>
 
         {/* Mobile hamburger */}
         <button
-          className={`md:hidden p-2 transition-colors duration-300 ${focus} ${ink ? "text-foreground" : "text-white"}`}
+          className={`md:hidden p-2 transition-colors duration-300 ${focus} ${ink ? "text-foreground" : "text-action-paper"}`}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen(!mobileOpen)}
@@ -121,10 +118,10 @@ export const LandingNavbar = ({ tone = "dark" }: LandingNavbarProps = {}) => {
                 </button>
               ))}
               <hr className="border-border" />
-              <Button variant="ghost" size="sm" onClick={() => { setMobileOpen(false); navigate("/login"); }} className="justify-start font-urbanist">
+              <Button variant="pill-white" onClick={() => { setMobileOpen(false); navigate("/login"); }} className="min-h-11">
                 Sign In
               </Button>
-              <Button variant="primary" size="sm" onClick={() => { setMobileOpen(false); navigate("/signup"); }} className="font-urbanist">
+              <Button variant="primary" onClick={() => { setMobileOpen(false); navigate("/signup"); }} className="min-h-11">
                 Get Started
               </Button>
             </div>

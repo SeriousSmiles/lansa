@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Replace the older shared beveled buttons and header actions with theme-aware black/white pills and an optional blue treatment.
+- [x] Verify updated header buttons on desktop and phone, including signup and sign-in navigation.
 - [x] Modernize notifications with a compact phone header, activity/unread/update filters, grouped history, and working read/delete actions.
 - [x] Verify notification presentation and actions with isolated phone/desktop data and regression tests.
 - [ ] Verify notification history with live signed-in data (blocked: user-managed Supabase cannot provide a sandbox session).
