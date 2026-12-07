@@ -16,7 +16,7 @@ export function SEOHead({
   description = "Find jobs in Curaçao and build a professional CV for free with Lansa.",
   keywords = "professional profile, career development, AI career coach, resume builder, job search, professional networking, career insights, profile optimization",
   canonical,
-  ogImage = "https://lansa.online/lovable-uploads/2bc2aac1-3d99-47c5-a884-0800b05c0f76.png",
+  ogImage = "https://lansa.online/lovable-uploads/lansa-link-preview.jpg",
   ogType = "website",
   noindex = false,
   jsonLd,
