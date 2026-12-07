@@ -1026,7 +1026,8 @@
 .ev-powered img { width: 16px; height: 16px; }
 @media (min-width: 1024px) {
   .ev-root { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: 1fr auto; }
-  .ev-visual { position: sticky; top: 0; inset: auto; height: 100dvh; grid-column: 1; grid-row: 1 / span 2; }
+  /* Fixed, not sticky: sticky lets the photo scroll away under the fixed title on long pages. Width matches the first grid column (1.05 / 2.05). */
+  .ev-visual { position: fixed; inset: 0 auto 0 0; width: calc(100% * 1.05 / 2.05); height: 100dvh; }
   .ev-visual::after { background: linear-gradient(180deg, hsl(var(--ev-navy) / .2) 0%, hsl(var(--ev-navy) / .45) 50%, hsl(var(--ev-navy) / .94) 100%); }
   .ev-head, .ev-head.is-compact { position: fixed; left: 0; bottom: 0; width: 51%; min-height: 0; padding: 56px 56px 64px; }
   .ev-title { font-size: clamp(64px, 6.4vw, 108px); }
