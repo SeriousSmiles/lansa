@@ -16,9 +16,9 @@ interface CommitmentPlan {
 }
 
 const COMMITMENT_PLANS: CommitmentPlan[] = [
-  { key: "3mo", label: "3 Months", months: 3, monthly: 150, total: 450, savings: 0 },
-  { key: "6mo", label: "6 Months", months: 6, monthly: 125, total: 750, savings: 17, badge: "Save 17%" },
-  { key: "12mo", label: "12 Months", months: 12, monthly: 100, total: 1200, savings: 33, badge: "Best Value" },
+  { key: "3mo", label: "3 months", months: 3, monthly: 150, total: 450, savings: 0 },
+  { key: "6mo", label: "6 months", months: 6, monthly: 125, total: 750, savings: 17, badge: "Save 17%" },
+  { key: "12mo", label: "12 months", months: 12, monthly: 100, total: 1200, savings: 33, badge: "Best value" },
 ];
 
 const FEATURES = [
@@ -47,13 +47,6 @@ export function EmployerSubscriptionPanel() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold">Subscription Plan</h2>
-        <p className="text-sm text-muted-foreground">
-          Choose your commitment, the longer the term, the more you save.
-        </p>
-      </div>
-
       {/* Commitment selector */}
       <div className="grid grid-cols-3 gap-3 max-w-xl">
         {COMMITMENT_PLANS.map((cp) => (
@@ -61,7 +54,7 @@ export function EmployerSubscriptionPanel() {
             key={cp.key}
             onClick={() => setSelected(cp.key)}
             className={cn(
-              "relative rounded-xl border-2 px-3 py-4 text-center transition-all",
+              "relative rounded-2xl border-2 px-3 py-4 text-center transition-all",
               selected === cp.key
                 ? "border-primary bg-primary/5 shadow-md"
                 : "border-border hover:border-border/80"
@@ -88,9 +81,9 @@ export function EmployerSubscriptionPanel() {
       </div>
 
       {/* Plan card */}
-      <Card className="max-w-xl relative ring-2 ring-primary shadow-lg">
+      <Card className="max-w-xl relative rounded-3xl border-primary/20 shadow-[0_24px_48px_-32px_hsl(var(--primary)/.5)]">
         <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs px-3 py-0.5 rounded-full font-medium">
-          Full Access
+          Full access
         </div>
         <CardHeader className="pb-2">
           <CardTitle className="text-lg">Lansa for Business</CardTitle>
@@ -114,7 +107,7 @@ export function EmployerSubscriptionPanel() {
           ))}
 
           <Button className="w-full mt-4" onClick={handleUpgrade}>
-            Subscribe, {plan.label}
+            Subscribe for {plan.label.toLowerCase()}
           </Button>
         </CardContent>
       </Card>

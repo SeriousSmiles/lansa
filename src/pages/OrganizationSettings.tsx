@@ -19,6 +19,7 @@ import { useOrgPermissions } from "@/contexts/OrganizationContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { EmployerCompanyHub, type CompanySection } from "@/components/mobile/employer/EmployerCompanyHub";
 import { EmployerHeader } from "@/components/mobile/employer/employerUi";
+import { EmployerPageHeader } from "@/components/dashboard/employer/EmployerPageHeader";
 
 const SECTIONS: Array<{ id: CompanySection; label: string; icon: typeof Building2; Panel: () => JSX.Element }> = [
   { id: "general", label: "Company details", icon: Building2, Panel: GeneralSettings },
@@ -79,17 +80,14 @@ export default function OrganizationSettings() {
   return (
     <div className="employer-theme">
       <DashboardLayout userName={user?.displayName || "User"} email={user?.email || ""}>
-        <div className="py-4 md:py-6 ee-desktop-wide">
-          <div className="mb-6">
-            <h1 className="text-4xl font-extrabold">Company settings</h1>
-            <p className="text-muted-foreground mt-1">{activeOrganization.name}</p>
-          </div>
+        <div className="ew-page">
+          <EmployerPageHeader eyebrow={activeOrganization.name} title="Company settings" subtitle="Your company details, team members and invitations." />
           {limited}
           <div className="ee-desktop-settings">
             <nav aria-label="Settings sections" className="ee-group p-2 flex flex-col gap-1">
               {SECTIONS.map((s) => (
                 <button key={s.id} type="button" aria-current={Active.id === s.id ? "page" : undefined} onClick={() => open(s.id)}
-                  className={`ee-row rounded-xl !border-0 ${Active.id === s.id ? "bg-foreground text-background [&_.ee-row-label]:text-background" : ""}`}>
+                  className={`ee-row rounded-2xl !border-0 ${Active.id === s.id ? "bg-primary text-primary-foreground [&_.ee-row-label]:text-primary-foreground" : ""}`}>
                   <span className="ee-row-icon"><s.icon size={18} aria-hidden="true" /></span>
                   <span className="ee-row-text"><span className="ee-row-label">{s.label}</span></span>
                 </button>

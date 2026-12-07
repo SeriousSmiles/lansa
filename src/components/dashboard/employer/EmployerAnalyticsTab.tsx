@@ -1,4 +1,3 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrendingUp, Users, FileText, Target, Handshake, ClipboardList } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -99,115 +98,102 @@ export function EmployerAnalyticsTab() {
 
   const analyticsCards = [
     {
-      title: "Total Job Listings",
+      title: "Jobs posted",
       value: analytics.totalJobs.toString(),
       icon: FileText,
-      description: "All-time job postings"
+      description: "Every role you have posted"
     },
     {
-      title: "Active Jobs",
+      title: "Open jobs",
       value: analytics.activeJobs.toString(),
       icon: Target,
-      description: "Currently recruiting"
+      description: "Accepting applications now"
     },
     {
-      title: "Candidates Viewed",
+      title: "Candidates reviewed",
       value: analytics.candidatesViewed.toString(),
       icon: Users,
-      description: "Total profiles reviewed"
+      description: "Profiles you looked at"
     },
     {
-      title: "Interested In",
+      title: "Interest sent",
       value: analytics.rightSwipes.toString(),
       icon: Handshake,
-      description: "Right swipes sent"
+      description: "Candidates you said yes to"
     },
     {
-      title: "Mutual Matches",
+      title: "Mutual matches",
       value: analytics.mutualMatches.toString(),
       icon: TrendingUp,
-      description: "Confirmed connections"
+      description: "Interested in each other"
     },
     {
-      title: "Applications Received",
+      title: "Applications received",
       value: analytics.applicationsReceived.toString(),
       icon: ClipboardList,
-      description: "Direct job applications"
+      description: "People who applied to your roles"
     },
   ];
 
+  const tones = ["blue", "mango", "lagoon", "coral"];
+  const funnel = [
+    { label: "Jobs posted", value: analytics.totalJobs },
+    { label: "Candidates reviewed", value: analytics.candidatesViewed },
+    { label: "Interest sent", value: analytics.rightSwipes },
+    { label: "Mutual matches", value: analytics.mutualMatches },
+    { label: "Applications received", value: analytics.applicationsReceived },
+  ];
+  const peak = Math.max(1, ...funnel.map((f) => f.value));
+
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-lg text-muted-foreground animate-pulse">Loading analytics...</div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading insights">
+        {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="h-32 animate-pulse rounded-[22px] bg-muted" />)}
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold text-foreground">Analytics Dashboard</h2>
-        <p className="text-muted-foreground">Track your hiring performance and candidate engagement</p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div className="space-y-8">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {analyticsCards.map((card, index) => (
-          <Card key={index}>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div className="space-y-2">
-                  <p className="text-sm font-medium text-muted-foreground">{card.title}</p>
-                  <p className="text-2xl font-bold text-foreground">{card.value}</p>
-                  <p className="text-xs text-muted-foreground">{card.description}</p>
-                </div>
-                <card.icon className="h-8 w-8 text-primary" />
-              </div>
-            </CardContent>
-          </Card>
+          <div key={card.title} data-tone={tones[index % tones.length]} className="dash-tint pg-tile ew-stat">
+            <div className="flex items-start justify-between gap-3">
+              <p className="pg-tile-value">{card.value}</p>
+              <span className="dash-tint-icon grid h-10 w-10 place-items-center"><card.icon className="h-5 w-5" /></span>
+            </div>
+            <p className="pg-tile-label">{card.title}</p>
+            <p className="pg-tile-hint">{card.description}</p>
+          </div>
         ))}
       </div>
 
-      {/* Hiring Funnel */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Hiring Funnel</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            {[
-              { label: "Job Postings", value: analytics.totalJobs, color: "bg-primary" },
-              { label: "Candidates Reviewed", value: analytics.candidatesViewed, color: "bg-primary/70" },
-              { label: "Interest Sent (Right Swipes)", value: analytics.rightSwipes, color: "bg-primary/50" },
-              { label: "Mutual Matches", value: analytics.mutualMatches, color: "bg-primary/30" },
-              { label: "Applications Received", value: analytics.applicationsReceived, color: "bg-secondary" },
-            ].map((row, i) => (
-              <div key={i} className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
-                <div className="flex items-center gap-3">
-                  <div className={`w-3 h-3 rounded-full ${row.color}`} />
-                  <span className="font-medium text-foreground">{row.label}</span>
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
+        <section className="min-w-0 xl:col-span-7">
+          <h2 className="ew-section">Hiring funnel</h2>
+          <div className="ee-group space-y-4 p-5">
+            {funnel.map((row) => (
+              <div key={row.label}>
+                <div className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="font-semibold text-foreground">{row.label}</span>
+                  <span className="font-bold tabular-nums text-foreground">{row.value}</span>
                 </div>
-                <span className="text-lg font-bold text-foreground">{row.value}</span>
+                <div className="ew-bar"><span style={{ width: `${Math.round((row.value / peak) * 100)}%` }} /></div>
               </div>
             ))}
           </div>
-        </CardContent>
-      </Card>
+        </section>
 
-      {/* Performance Insights */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Performance Insights</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3 text-muted-foreground text-sm">
-            <p>• Your match rate is <span className="font-semibold text-foreground">{analytics.matchRate}</span>, based on mutual interests vs total candidates reviewed</p>
-            <p>• You've reviewed <span className="font-semibold text-foreground">{analytics.candidatesViewed}</span> candidate profiles and expressed interest in <span className="font-semibold text-foreground">{analytics.rightSwipes}</span></p>
-            <p>• <span className="font-semibold text-foreground">{analytics.mutualMatches}</span> mutual match{analytics.mutualMatches !== 1 ? 'es' : ''} confirmed, candidates who are interested back</p>
-            <p>• <span className="font-semibold text-foreground">{analytics.activeJobs}</span> active job{analytics.activeJobs !== 1 ? 's are' : ' is'} currently accepting applications</p>
-          </div>
-        </CardContent>
-      </Card>
+        <section className="min-w-0 xl:col-span-5">
+          <h2 className="ew-section">What this means</h2>
+          <ul className="ee-group divide-y divide-border/60 text-sm text-muted-foreground">
+            <li className="p-4">Your match rate is <span className="font-semibold text-foreground">{analytics.matchRate}</span>: mutual matches out of all candidates you reviewed.</li>
+            <li className="p-4">You reviewed <span className="font-semibold text-foreground">{analytics.candidatesViewed}</span> candidate profile{analytics.candidatesViewed !== 1 ? 's' : ''} and showed interest in <span className="font-semibold text-foreground">{analytics.rightSwipes}</span>.</li>
+            <li className="p-4"><span className="font-semibold text-foreground">{analytics.mutualMatches}</span> candidate{analytics.mutualMatches !== 1 ? 's were' : ' was'} interested back.</li>
+            <li className="p-4"><span className="font-semibold text-foreground">{analytics.activeJobs}</span> job{analytics.activeJobs !== 1 ? 's are' : ' is'} open for applications now.</li>
+          </ul>
+        </section>
+      </div>
     </div>
   );
 }

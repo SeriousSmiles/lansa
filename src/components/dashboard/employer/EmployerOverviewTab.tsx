@@ -1,7 +1,6 @@
 import { EmployerWorkspace } from "../EmployerWorkspace";
-import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Building2, CalendarDays } from "lucide-react";
+import { Building2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -18,7 +17,6 @@ interface BusinessData {
 
 interface EmployerOverviewTabProps {
   businessData: BusinessData | null;
-  onTabChange?: (tab: string) => void;
 }
 
 interface EmployerStats {
@@ -27,13 +25,14 @@ interface EmployerStats {
   candidatesViewed: number;
 }
 
-export function EmployerOverviewTab({ businessData, onTabChange }: EmployerOverviewTabProps) {
+export function EmployerOverviewTab({ businessData: _businessData }: EmployerOverviewTabProps) {
   const [stats, setStats] = useState<EmployerStats>({
     activeJobs: 0,
     totalApplications: 0,
     candidatesViewed: 0
   });
   const [userRole, setUserRole] = useState<string>('member');
+  const [loaded, setLoaded] = useState(false);
   const { user } = useAuth();
   const { activeOrganization } = useOrganization();
   const { canManageOrgSettings } = useOrgPermissions();
@@ -81,6 +80,7 @@ export function EmployerOverviewTab({ businessData, onTabChange }: EmployerOverv
           totalApplications: appCount || 0,
           candidatesViewed: swipeCount || 0
         });
+        setLoaded(true);
       } catch (error) {
         console.error('Error loading employer stats:', error);
       }
@@ -89,43 +89,27 @@ export function EmployerOverviewTab({ businessData, onTabChange }: EmployerOverv
     loadStats();
   }, [activeOrganization?.id, user?.id]);
 
-  const handlePostJob = () => {
-    if (onTabChange) {
-      onTabChange('jobs');
-    } else {
-      navigate('/employer-dashboard?tab=jobs');
-    }
-  };
-
-  const handleBrowseCandidates = () => {
-    navigate('/browse-candidates');
-  };
+  const go = (path: string) => navigate(path);
 
   return (
-    <EmployerWorkspace stats={stats} onPostJob={handlePostJob} onBrowseCandidates={handleBrowseCandidates} onManageJobs={handlePostJob} onViewAnalytics={() => onTabChange?.("analytics")} onSettings={canManageOrgSettings ? () => navigate("/organization/settings") : undefined}>
-      <section className="border-t border-border pt-5">
-        <h2 className="text-lg font-bold mb-3">Your team</h2>
-        <div className="flex min-w-0 items-center gap-3">
-          <Avatar className="h-11 w-11 shrink-0"><AvatarImage src={activeOrganization?.logo_url || undefined} alt={activeOrganization?.name || "Organization"} /><AvatarFallback className="bg-accent text-primary"><Building2 className="h-5 w-5" /></AvatarFallback></Avatar>
-          <div className="min-w-0"><p className="font-semibold break-words">{activeOrganization?.name}</p><p className="text-xs text-muted-foreground mt-1">{[activeOrganization?.industry, activeOrganization?.size_range].filter(Boolean).join(" · ")}</p></div>
-          <Badge variant="outline" className="ml-auto capitalize shrink-0">{userRole}</Badge>
+    <EmployerWorkspace
+      stats={stats}
+      loading={!loaded}
+      onPostJob={() => go("/employer-dashboard?tab=jobs&new=1")}
+      onManageJobs={() => go("/employer-dashboard?tab=jobs")}
+      onBrowseCandidates={() => go("/browse-candidates")}
+      onViewAnalytics={() => go("/employer-dashboard?tab=analytics")}
+      onViewPlan={() => go("/employer-dashboard?tab=subscription")}
+      onSettings={canManageOrgSettings ? () => go("/organization/settings") : undefined}
+      onOpen={go}
+    >
+      <section>
+        <h2 className="ew-section">Your team</h2>
+        <div className="ee-group flex min-w-0 items-center gap-3 p-4">
+          <Avatar className="h-12 w-12 shrink-0 rounded-2xl"><AvatarImage src={activeOrganization?.logo_url || undefined} alt={activeOrganization?.name || "Organization"} className="object-cover" /><AvatarFallback className="rounded-2xl bg-accent text-primary"><Building2 className="h-5 w-5" /></AvatarFallback></Avatar>
+          <div className="min-w-0 flex-1"><p className="font-bold break-words">{activeOrganization?.name}</p><p className="mt-1 text-xs text-muted-foreground">{[activeOrganization?.industry, activeOrganization?.size_range].filter(Boolean).join(" · ")}</p></div>
+          <span className="ew-chip capitalize">{userRole}</span>
         </div>
-      </section>
-      <section className="border-t border-border pt-5">
-<div className="grid min-w-0 gap-3 sm:grid-cols-3">
-        <button type="button" onClick={() => navigate("/events")} className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-border p-4 text-left transition-colors hover:bg-accent">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent text-primary"><CalendarDays className="h-5 w-5" /></span>
-          <span className="min-w-0"><span className="block font-semibold">Find events</span><span className="block text-xs text-muted-foreground mt-1">Your passes and open events</span></span>
-        </button>
-        <button type="button" onClick={() => navigate("/connections")} className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-border p-4 text-left transition-colors hover:bg-accent">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent text-primary"><CalendarDays className="h-5 w-5" /></span>
-          <span className="min-w-0"><span className="block font-semibold">My connections</span><span className="block text-xs text-muted-foreground mt-1">People you met at events</span></span>
-        </button>
-        <button type="button" onClick={() => navigate("/organizer/events")} className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-border p-4 text-left transition-colors hover:bg-accent">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent text-primary"><CalendarDays className="h-5 w-5" /></span>
-          <span className="min-w-0"><span className="block font-semibold">Organize events</span><span className="block text-xs text-muted-foreground mt-1">Edit event pages, see guests and check people in</span></span>
-        </button>
-</div>
       </section>
     </EmployerWorkspace>
   );

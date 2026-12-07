@@ -1,9 +1,9 @@
 import { Illustration } from "@/components/common/Illustration";
 import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Plus, Edit2, Eye, MoreHorizontal, Trash2, RefreshCw } from "lucide-react";
+import { LansaIcon } from "@/components/common/LansaIcon";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { JobPostingDialog } from "./JobPostingDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -40,6 +40,18 @@ export function JobManagementTab({ openJobId }: { openJobId?: string }) {
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [selectedJobTitle, setSelectedJobTitle] = useState<string>("");
   const [showApplicationsSheet, setShowApplicationsSheet] = useState(false);
+  const [filter, setFilter] = useState<"all" | "open" | "closed">("all");
+  const [deleting, setDeleting] = useState<JobListing | null>(null);
+  /** Applications per job; null until loaded or when the read fails, so an unknown count never shows as 0. */
+  const [appCounts, setAppCounts] = useState<Record<string, number> | null>(null);
+  const [params, setParams] = useSearchParams();
+
+  // "Post a job" anywhere in the employer area lands here with ?new=1 and opens the create dialog once.
+  useEffect(() => {
+    if (params.get("new") !== "1") return;
+    if (canCreateJobs) { setEditingJob(null); setIsDialogOpen(true); }
+    setParams((prev) => { const next = new URLSearchParams(prev); next.delete("new"); return next; }, { replace: true });
+  }, [params, canCreateJobs, setParams]);
 
   const loadJobListings = async () => {
     if (!activeOrganization?.id) return;
@@ -57,6 +69,16 @@ export function JobManagementTab({ openJobId }: { openJobId?: string }) {
         toast.error('Failed to load job listings');
       } else {
         setJobListings(jobs || []);
+        const { data: apps, error: appsError } = await supabase
+          .from('job_applications_v2')
+          .select('job_id')
+          .eq('organization_id', activeOrganization.id);
+        if (appsError) setAppCounts(null);
+        else {
+          const counts: Record<string, number> = {};
+          (apps || []).forEach((a: any) => { counts[a.job_id] = (counts[a.job_id] || 0) + 1; });
+          setAppCounts(counts);
+        }
       }
     } catch (error) {
       console.error('Error loading job listings:', error);
@@ -106,7 +128,7 @@ export function JobManagementTab({ openJobId }: { openJobId?: string }) {
 
       if (error) throw error;
 
-      toast.success(`Job ${!currentStatus ? 'activated' : 'deactivated'} successfully`);
+      toast.success(!currentStatus ? 'Job reopened' : 'Job closed');
       loadJobListings();
     } catch (error) {
       console.error('Error updating job status:', error);
@@ -114,11 +136,7 @@ export function JobManagementTab({ openJobId }: { openJobId?: string }) {
     }
   };
 
-  const handleDeleteJob = async (jobId: string, jobTitle: string) => {
-    if (!window.confirm(`Are you sure you want to delete "${jobTitle}"? This action cannot be undone.`)) {
-      return;
-    }
-
+  const handleDeleteJob = async (jobId: string) => {
     try {
       const success = await jobPostingService.deleteJobListing(jobId);
       if (success) {
@@ -132,149 +150,111 @@ export function JobManagementTab({ openJobId }: { openJobId?: string }) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-lg text-[#666666] animate-pulse">Loading job listings...</div>
+      <div className="grid gap-3" aria-busy="true" aria-label="Loading jobs">
+        {[0, 1, 2].map((i) => <div key={i} className="ew-job h-36 animate-pulse bg-muted" />)}
       </div>
     );
   }
 
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-semibold text-[#2E2E2E]">Job Listings</h2>
-          <p className="text-[#666666]">Manage your organization's job postings</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={loadJobListings}
-            disabled={isLoading}
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
-          {canCreateJobs && (
-            <Button onClick={handleCreateJob} >
-              <Plus className="h-4 w-4 mr-2" />
-              Post New Job
-            </Button>
-          )}
-        </div>
-      </div>
+  const openCount = jobListings.filter((j) => j.is_active).length;
+  const filters: Array<{ id: typeof filter; label: string; count: number }> = [
+    { id: "all", label: "All", count: jobListings.length },
+    { id: "open", label: "Open", count: openCount },
+    { id: "closed", label: "Closed", count: jobListings.length - openCount },
+  ];
+  const shown = jobListings.filter((j) => filter === "all" || (filter === "open" ? j.is_active : !j.is_active));
+  const openApplications = (job: JobListing) => { setSelectedJobId(job.id); setSelectedJobTitle(job.title); setShowApplicationsSheet(true); };
 
+  return (
+    <div className="space-y-5">
       {jobListings.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <div className="text-center space-y-4">
-              <Illustration name="hiring" size={160} className="mx-auto" />
-              <div>
-                <h3 className="text-lg font-semibold text-foreground">No job listings yet</h3>
-                <p className="text-muted-foreground">Create your first job posting to start attracting candidates</p>
-              </div>
-              <Button onClick={handleCreateJob} >
-                <Plus className="h-4 w-4 mr-2" />
-                Post Your First Job
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="ee-empty">
+          <Illustration name="hiring" size={160} className="mx-auto" />
+          <h3>No jobs posted yet</h3>
+          <p>Post your first role so people can see the opportunity and apply.</p>
+          {canCreateJobs && <Button onClick={handleCreateJob} className="gap-2"><LansaIcon name="plus" size={18} />Post your first job</Button>}
+        </div>
       ) : (
-        <div className="grid gap-4">
-          {jobListings.map((job) => (
-            <Card key={job.id}>
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <CardTitle className="text-lg">{job.title}</CardTitle>
-                      <Badge variant={job.is_active ? "default" : "secondary"}>
-                        {job.is_active ? "Active" : "Inactive"}
-                      </Badge>
+        <>
+          <div className="ew-filters" role="tablist" aria-label="Filter jobs">
+            {filters.map((f) => (
+              <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} className="ew-filter" onClick={() => setFilter(f.id)}>
+                {f.label}<span>{f.count}</span>
+              </button>
+            ))}
+          </div>
+          {shown.length === 0 && <p className="ew-note">No {filter} jobs right now.</p>}
+          <div className="grid gap-3">
+            {shown.map((job) => {
+              const count = appCounts === null ? null : appCounts[job.id] ?? 0;
+              return (
+                <article key={job.id} className="ew-job">
+                  <div className="flex min-w-0 flex-wrap items-start justify-between gap-4">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-lg font-bold text-foreground">{job.title}</h3>
+                        <span className={`ew-status ${job.is_active ? "is-open" : ""}`}>{job.is_active ? "Open" : "Closed"}</span>
+                      </div>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {[job.location, job.job_type ? job.job_type.replace(/_/g, " ") : null, `Posted ${new Date(job.posted_at).toLocaleDateString()}`].filter(Boolean).join(" · ")}
+                      </p>
                     </div>
-                    <div className="flex items-center gap-4 text-sm text-[#666666]">
-                      <span>{job.location}</span>
-                      {job.job_type && (
-                        <>
-                          <span>•</span>
-                          <span className="capitalize">{job.job_type.replace('_', ' ')}</span>
-                        </>
-                      )}
-                      <span>•</span>
-                      <span>Posted {new Date(job.posted_at).toLocaleDateString()}</span>
-                    </div>
+                    <button type="button" className="ew-apps" onClick={() => openApplications(job)} aria-label={`View applications for ${job.title}`}>
+                      <strong>{count === null ? "–" : count}</strong>
+                      <span>{count === 1 ? "application" : "applications"}</span>
+                    </button>
                   </div>
-                  <Button variant="ghost" size="sm">
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <div className="space-y-4">
-                  <p className="text-[#666666] line-clamp-2">{job.description}</p>
-                  
-                  {job.skills_required && Array.isArray(job.skills_required) && job.skills_required.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {job.skills_required.slice(0, 5).map((skill, index) => (
-                        <Badge key={index} variant="outline" className="text-xs">
-                          {typeof skill === 'string' ? skill : skill.name || skill}
-                        </Badge>
+
+                  {job.description && <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{job.description}</p>}
+
+                  {Array.isArray(job.skills_required) && job.skills_required.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {job.skills_required.slice(0, 5).map((skill: any, index: number) => (
+                        <span key={index} className="ew-skill">{typeof skill === "string" ? skill : skill.name || String(skill)}</span>
                       ))}
-                      {job.skills_required.length > 5 && (
-                        <Badge variant="outline" className="text-xs">
-                          +{job.skills_required.length - 5} more
-                        </Badge>
-                      )}
+                      {job.skills_required.length > 5 && <span className="ew-skill">+{job.skills_required.length - 5} more</span>}
                     </div>
                   )}
-                  
-                  <div className="flex items-center gap-2 pt-2">
-                    {canEditJobs && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEditJob(job)}
-                      >
-                        <Edit2 className="h-4 w-4 mr-1" />
-                        Edit
-                      </Button>
-                    )}
-                    <Button variant="outline" size="sm" onClick={() => {
-                      setSelectedJobId(job.id);
-                      setSelectedJobTitle(job.title);
-                      setShowApplicationsSheet(true);
-                    }}>
-                      <Eye className="h-4 w-4 mr-1" />
-                      View Applications
+
+                  <div className="ew-job-actions">
+                    <Button variant="primary" size="sm" className="gap-2 px-4" onClick={() => openApplications(job)}>
+                      <LansaIcon name="connections" size={16} />View applications
                     </Button>
                     {canEditJobs && (
-                      <Button
-                        variant={job.is_active ? "outline" : "primary"}
-                        size="sm"
-                        onClick={() => toggleJobStatus(job.id, job.is_active)}
-                      >
-                        {job.is_active ? "Deactivate" : "Activate"}
+                      <Button variant="outline" size="sm" className="gap-2 px-4" onClick={() => handleEditJob(job)}>
+                        <LansaIcon name="edit" size={16} />Edit
+                      </Button>
+                    )}
+                    {canEditJobs && (
+                      <Button variant="outline" size="sm" className="px-4" onClick={() => toggleJobStatus(job.id, job.is_active)}>
+                        {job.is_active ? "Close job" : "Reopen job"}
                       </Button>
                     )}
                     {canDeleteJobs && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleDeleteJob(job.id, job.title)}
-                        className="text-destructive hover:text-destructive"
-                      >
-                        <Trash2 className="h-4 w-4 mr-1" />
-                        Delete
+                      <Button variant="ghost" size="sm" className="ml-auto gap-2 rounded-full px-4 text-destructive hover:text-destructive" onClick={() => setDeleting(job)}>
+                        <LansaIcon name="delete" size={16} />Delete
                       </Button>
                     )}
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                </article>
+              );
+            })}
+          </div>
+        </>
       )}
+
+      <AlertDialog open={!!deleting} onOpenChange={(o) => { if (!o) setDeleting(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this job?</AlertDialogTitle>
+            <AlertDialogDescription>"{deleting?.title}" will be removed for good. This cannot be undone.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full">Keep job</AlertDialogCancel>
+            <AlertDialogAction className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { const j = deleting; setDeleting(null); if (j) handleDeleteJob(j.id); }}>Delete job</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <JobPostingDialog
         isOpen={isDialogOpen}

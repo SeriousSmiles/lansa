@@ -3,18 +3,18 @@ import { SwipeDeck } from "@/components/discovery/SwipeDeck";
 import { SplitPanelBrowser } from "@/components/discovery/desktop/SplitPanelBrowser";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { HelpCircle, ArrowLeft } from "lucide-react";
+import { Heart, X, Zap } from "lucide-react";
+import { LansaIcon } from "@/components/common/LansaIcon";
+import { EmployerPageHeader } from "./EmployerPageHeader";
 import { discoveryService, DiscoveryProfile } from "@/services/discoveryService";
 import { swipeService, SwipeDirection } from "@/services/swipeService";
 import { matchService } from "@/services/matchService";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useNavigate } from "react-router-dom";
 
 export function CandidateBrowseTab() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [profiles, setProfiles] = useState<DiscoveryProfile[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -124,23 +124,34 @@ export function CandidateBrowseTab() {
 
   return (
     <div className="h-full overflow-hidden">
-      <div className="space-y-4 h-full">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate('/employer-dashboard')}
-            aria-label="Back to dashboard"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <div>
-            <h2 className="text-xl font-semibold text-[#2E2E2E]">Browse Candidates</h2>
-            <p className="text-[#666666]">Swipe through talented professionals to find the perfect match</p>
-          </div>
-        </div>
-      </div>
+      <div className="h-full">
+      <EmployerPageHeader
+        eyebrow="Certified and verified professionals"
+        title="Discover candidates"
+        subtitle="Review one profile at a time. When the interest is mutual, you match."
+        actions={
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="sm" className="gap-2 px-4"><LansaIcon name="help" size={16} />How it works</Button>
+            </SheetTrigger>
+            <SheetContent side="bottom" className="employer-theme h-auto max-h-[80vh] rounded-t-3xl">
+              <SheetHeader><SheetTitle className="text-xl">How reviewing candidates works</SheetTitle></SheetHeader>
+              <div className="mt-6 grid grid-cols-1 gap-3 pb-6 md:grid-cols-3">
+                {[
+                  { tone: "coral", icon: X, title: "Pass", text: "Not the right fit for now." },
+                  { tone: "mango", icon: Zap, title: "Super interest", text: "A priority candidate. They see you are keen." },
+                  { tone: "lagoon", icon: Heart, title: "Interested", text: "If they are interested too, you match and can chat." },
+                ].map((h) => (
+                  <div key={h.title} data-tone={h.tone} className="dash-tint pg-tile flex items-center gap-4">
+                    <span className="dash-tint-icon grid h-12 w-12 shrink-0 place-items-center"><h.icon className="h-5 w-5" /></span>
+                    <div><p className="font-bold text-foreground">{h.title}</p><p className="text-sm text-muted-foreground">{h.text}</p></div>
+                  </div>
+                ))}
+              </div>
+            </SheetContent>
+          </Sheet>
+        }
+      />
 
       {/* Swipe Interface - Desktop shows split panel, Mobile shows swipe deck */}
       <div className="flex-1 min-h-0 overflow-hidden">
@@ -165,54 +176,6 @@ export function CandidateBrowseTab() {
         )}
       </div>
 
-      {/* Help Button - Fixed in lower right corner */}
-      <Sheet>
-        <SheetTrigger asChild>
-          <Button
-            size="icon"
-            className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg z-50 bg-primary hover:bg-primary/90"
-            aria-label="Show instructions"
-          >
-            <HelpCircle className="h-6 w-6" />
-          </Button>
-        </SheetTrigger>
-        <SheetContent side="bottom" className="h-auto max-h-[80vh]">
-          <SheetHeader>
-            <SheetTitle className="text-xl">How to Browse Candidates</SheetTitle>
-          </SheetHeader>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6 pb-6">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
-                <span className="text-2xl">❌</span>
-              </div>
-              <div>
-                <p className="font-semibold text-base">Pass</p>
-                <p className="text-muted-foreground text-sm">Not a good fit</p>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center flex-shrink-0">
-                <span className="text-2xl">⚡</span>
-              </div>
-              <div>
-                <p className="font-semibold text-base">Super Interest</p>
-                <p className="text-muted-foreground text-sm">Priority candidate</p>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-                <span className="text-2xl">💚</span>
-              </div>
-              <div>
-                <p className="font-semibold text-base">Interested</p>
-                <p className="text-muted-foreground text-sm">Good potential match</p>
-              </div>
-            </div>
-          </div>
-        </SheetContent>
-      </Sheet>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserState } from "@/contexts/UserStateProvider";
 import { Navigate } from "react-router-dom";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { CandidateBrowseTab } from "@/components/dashboard/employer/CandidateBrowseTab";
 import { LoadingSpinner } from "@/components/loading";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -29,12 +30,14 @@ export default function BrowseCandidates() {
     return <Navigate to="/employer-dashboard?tab=discover" replace />;
   }
 
-  // Desktop view - use CandidateBrowseTab with split-panel layout and certified candidates filter
+  // Desktop view: same employer menu as every other screen, with the split-panel browser inside.
   return (
-    <div className="min-h-screen bg-background px-6 lg:px-12 py-8">
-      <div className="max-w-[1600px] mx-auto">
-        <CandidateBrowseTab />
-      </div>
+    <div className="employer-theme">
+      <DashboardLayout userName={user.displayName || "Employer"} email={user.email || ""}>
+        <div className="ew-page">
+          <CandidateBrowseTab />
+        </div>
+      </DashboardLayout>
     </div>
   );
 }

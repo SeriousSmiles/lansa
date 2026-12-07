@@ -79,3 +79,6 @@
 
 # Certification seals
 - Show certification only via common/CertSeals + certSealModel (tested): one coloured seal per passed exam, none for non-certified, so every surface matches.
+
+# Employer desktop
+- Navigation and header rules live in src/components/dashboard/employer/AGENTS.md.

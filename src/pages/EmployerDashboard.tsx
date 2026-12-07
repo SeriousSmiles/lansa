@@ -1,21 +1,17 @@
 import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/contexts/UnifiedAuthProvider";
 import { useOrganization } from "@/contexts/OrganizationContext";
-import { useUserState } from "@/contexts/UnifiedAuthProvider";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { EmployerDashboardTabs } from "@/components/dashboard/EmployerDashboardTabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useActionTracking } from "@/hooks/useActionTracking";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CompanyLogoUploadModal } from "@/components/employer/CompanyLogoUploadModal";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileEmployerTabs } from "@/components/mobile/employer/MobileEmployerTabs";
 import { PendingRequestBanner } from "@/components/organization/PendingRequestBanner";
-import { QuickActionsWidget } from "@/components/organization/QuickActionsWidget";
 import { LansaLoader } from "@/components/shared/LansaLoader";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { RefreshCw } from "lucide-react";
 
 interface BusinessData {
   company_name: string;
@@ -28,15 +24,12 @@ interface BusinessData {
 export default function EmployerDashboard() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const defaultTab = searchParams.get("tab") || "overview";
   const openJobId = searchParams.get("jobId") || undefined;
   const [businessData, setBusinessData] = useState<BusinessData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshingDashboard, setIsRefreshingDashboard] = useState(false);
   const [showLogoModal, setShowLogoModal] = useState(false);
   const { user } = useAuth();
-  const { activeOrganization, pendingMembership, hasPendingRequest, isLoading: orgLoading, refreshOrganization } = useOrganization();
-  const { refreshUserState } = useUserState();
+  const { activeOrganization, pendingMembership, hasPendingRequest, isLoading: orgLoading } = useOrganization();
   const { track } = useActionTracking();
   const isMobile = useIsMobile();
 
@@ -103,21 +96,6 @@ export default function EmployerDashboard() {
   useEffect(() => {
     loadBusinessData();
   }, [loadBusinessData]);
-
-  const handleRefreshDashboard = async () => {
-    setIsRefreshingDashboard(true);
-    try {
-      await Promise.all([
-        refreshOrganization?.(),
-        refreshUserState?.()
-      ]);
-      await loadBusinessData();
-    } catch (error) {
-      console.error('Error refreshing dashboard:', error);
-    } finally {
-      setIsRefreshingDashboard(false);
-    }
-  };
 
   if (isLoading || orgLoading) {
     return <LansaLoader duration={5000} />;
@@ -238,35 +216,12 @@ export default function EmployerDashboard() {
     <>
       <div className="employer-theme">
         <DashboardLayout userName={userName} email={user?.email || ""}>
-          <div className="py-4 md:py-6">
-            <div className="w-full">
-              <div className="flex items-center justify-between mb-4 animate-fade-in">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h1 className="text-2xl md:text-3xl font-bold">Your hiring workspace</h1>
-                    <Badge variant="secondary" className="text-xs">Beta</Badge>
-                  </div>
-                  <p className="text-muted-foreground mt-1">{activeOrganization.name}</p>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleRefreshDashboard}
-                  disabled={isRefreshingDashboard}
-                >
-                  <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshingDashboard ? 'animate-spin' : ''}`} />
-                  Refresh
-                </Button>
-              </div>
-              <EmployerDashboardTabs businessData={businessData} defaultTab={defaultTab} openJobId={openJobId} />
-            </div>
+          <div className="ew-page">
+            <EmployerDashboardTabs businessData={businessData} openJobId={openJobId} />
           </div>
         </DashboardLayout>
       </div>
-      
-      {/* Quick Actions Widget - placed outside DashboardLayout for proper fixed positioning */}
-      <QuickActionsWidget />
-      
+
       {user?.id && (
         <CompanyLogoUploadModal
           open={showLogoModal}

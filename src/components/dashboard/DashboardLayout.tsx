@@ -4,6 +4,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useUserState } from "@/contexts/UserStateProvider";
 import { gsap } from "gsap";
 import { TopNavbar } from "./TopNavbar";
+import { EmployerRail } from "./employer/EmployerRail";
+import { EmployerTopBar } from "./employer/EmployerTopBar";
 
 import { IconHome, IconBook, IconVideo, IconUser, IconBriefcase, IconMessage } from "@tabler/icons-react";
 import { AnnouncementBanner } from "@/components/common/AnnouncementBanner";
@@ -120,10 +122,11 @@ export function DashboardLayout({ children, userName, email, themeColor, hideTop
     }
   }, []);
 
-  return (
-    <div className="flex min-h-screen w-full bg-background flex-col overflow-x-clip">
+  const isEmployer = userType === 'employer';
+  const body = (
+    <>
       {!hideTopNav && (
-        <div className={`sticky top-0 z-40 transition-transform duration-300 ${navHidden ? '-translate-y-full' : 'translate-y-0'}`}>
+        <div className={`sticky top-0 z-40 transition-transform duration-300 ${isEmployer ? 'md:hidden ' : ''}${navHidden ? '-translate-y-full' : 'translate-y-0'}`}>
           <AnnouncementBanner />
           <TopNavbar 
             items={menuItems}
@@ -134,6 +137,7 @@ export function DashboardLayout({ children, userName, email, themeColor, hideTop
           />
         </div>
       )}
+      {isEmployer && !hideTopNav && <EmployerTopBar />}
       <main className="flex-1">
         {fullBleed ? (
           <div ref={mainContentRef} className="w-full">
@@ -145,6 +149,22 @@ export function DashboardLayout({ children, userName, email, themeColor, hideTop
           </div>
         )}
       </main>
+    </>
+  );
+
+  // Employers get one left menu from tablet width up; phones keep the top bar.
+  if (isEmployer && !hideTopNav) {
+    return (
+      <div className="flex min-h-screen w-full bg-background overflow-x-clip">
+        <EmployerRail />
+        <div className="flex min-w-0 flex-1 flex-col">{body}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen w-full bg-background flex-col overflow-x-clip">
+      {body}
     </div>
   );
 }
