@@ -50,7 +50,7 @@
 
 # Illustrations
 - Painted people-first art lives in src/assets/illustrations (webp) and is used only through components/common/Illustration (Illustration, IllustratedEmpty, EmployerEmpty art prop) so empty states stay consistent.
-- Route changes scroll to top via ScrollToTop in App.tsx (skips back/forward and #hash links) so new pages never open mid-scroll.
+- Route changes scroll to top via ScrollToTop in App.tsx (not on back/forward or #hash links).
 - Certification exams are temporarily free: start_certification_exam skips the payment check and the hub opens exams directly; restore both together when fees return.
 
 # Event campaigns (/e/:slug)
@@ -78,4 +78,4 @@
 - Notification history uses user-scoped notification-history queries and one page scroll to avoid stale account data.
 
 # Certification seals
-- Show certification only through components/common/CertSeals with sealsFor/orderSectors (certSealModel, tested): one token-coloured seal per passed exam from cert_certifications, read in batches by certSealService, so every surface stacks them the same way and non-certified people get none.
+- Show certification only via common/CertSeals + certSealModel (tested): one coloured seal per passed exam, none for non-certified, so every surface matches.
