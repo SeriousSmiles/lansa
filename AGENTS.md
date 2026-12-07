@@ -78,7 +78,5 @@
 - Notification history: user-scoped notification-history queries, one page scroll.
 
 # Certification seals
-- Show certification only via common/CertSeals + certSealModel (tested): one coloured seal per passed exam, none for non-certified, so every surface matches.
-
-# Employer desktop
-- Navigation and header rules live in src/components/dashboard/employer/AGENTS.md.
+- Show certification only via common/CertSeals + certSealModel (tested): one seal per passed exam, none otherwise.
+- Employer desktop nav/header rules: src/components/dashboard/employer/AGENTS.md.
