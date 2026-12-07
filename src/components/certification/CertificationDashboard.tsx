@@ -110,7 +110,7 @@ export default function CertificationDashboard({ userId }: CertificationDashboar
   };
 
   return (
-    <div className="cz space-y-14 md:space-y-20 pb-6 pt-4 md:pt-8">
+    <div className="cz space-y-14 md:space-y-20 pb-6 pt-0 lg:pt-8">
       <HubHero
         certifiedCount={certifiedCount}
         totalSectors={SECTORS.length}

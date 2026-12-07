@@ -1676,6 +1676,8 @@
 .cz-hero { position: relative; overflow: hidden; display: grid; gap: 36px; padding: 36px 22px 40px; border-radius: 36px;
   background: radial-gradient(60% 55% at 85% 0%, hsl(var(--lansa-lagoon) / .16), transparent 70%), radial-gradient(50% 60% at 0% 100%, hsl(var(--lansa-mango) / .12), transparent 70%), linear-gradient(180deg, hsl(215 85% 91%), hsl(var(--cz-sky)) 55%, hsl(215 85% 98%)); }
 @media (min-width: 1024px) { .cz-hero { grid-template-columns: 1.05fr .95fr; align-items: center; padding: 72px 64px; } }
+/* Phones and tablets: the hero is a full-width band, not a card. */
+@media (max-width: 1023.98px) { .cz-hero { margin-inline: calc(50% - 50vw); border-radius: 0; padding: calc(env(safe-area-inset-top) + 32px) 24px 44px; } }
 .cz-hero-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
 .cz-hero-stats > div { padding: 12px 18px; border-radius: 20px; background: hsl(var(--card) / .75); backdrop-filter: blur(6px); }
 .cz-hero-stats dt { font-size: 11px; font-weight: 600; color: hsl(var(--cz-ink) / .6); }
@@ -1761,7 +1763,7 @@
 @media (min-width: 1024px) { .cz-closing-text { padding: 64px 56px; } }
 .cz-closing .cz-eyebrow, .cz-closing .cz-h2 { color: inherit; }
 .cz-closing p:not(.cz-eyebrow) { margin-top: 16px; max-width: 44ch; font-size: 16px; line-height: 1.6; opacity: .9; }
-.cz-closing-img { min-height: 240px; background-size: 153% auto; background-position: left center; background-repeat: no-repeat; background-color: hsl(30 37% 20%); }
+.cz-closing-img { min-height: 240px; background-size: cover; background-position: 35% center; background-repeat: no-repeat; background-color: hsl(var(--lansa-blue)); }
 
 .cz-result { grid-template-columns: 1fr !important; justify-items: center; text-align: center; gap: 0; padding-top: 28px; }
 .cz-result .cz-eyebrow { margin-top: 8px; }
