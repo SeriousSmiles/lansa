@@ -76,3 +76,6 @@
 # Profile QR sharing
 - Digital card entries use PROFILE_QR_DESTINATION or open QRCodeModal directly, never /card (career blueprint); the shared generator uses primary-domain profile URLs and a bottom drawer so phone and desktop exports stay aligned.
 - Notification history uses user-scoped notification-history queries and one page scroll to avoid stale account data.
+
+# Certification seals
+- Show certification only through components/common/CertSeals with sealsFor/orderSectors (certSealModel, tested): one token-coloured seal per passed exam from cert_certifications, read in batches by certSealService, so every surface stacks them the same way and non-certified people get none.

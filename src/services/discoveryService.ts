@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { SwipeContext } from "./swipeService";
+import { fetchCertSectors } from '@/services/certSealService';
 
 // Use mock data for demo purposes
 export interface DiscoveryProfile {
@@ -15,6 +16,8 @@ export interface DiscoveryProfile {
   biggest_challenge?: string;
   location?: string;
   isCertified?: boolean;
+  /** Passed certification exams, shown as stacked seals on cards. */
+  certSectors?: string[];
   experiences?: Array<{
     title: string;
     subtitle: string;
@@ -172,7 +175,9 @@ export const discoveryService = {
               : []
           }));
 
-        console.log(`After certification filter: ${discoveryProfiles.length} profiles`);
+        // Seals are decoration: a failed read falls back to the single general seal.
+        const sectorMap = await fetchCertSectors(discoveryProfiles.map(p => p.user_id)).catch(() => new Map<string, string[]>());
+        discoveryProfiles.forEach((p: DiscoveryProfile) => { p.certSectors = p.isCertified ? sectorMap.get(p.user_id) ?? [] : []; });
 
         // Apply skill filtering if provided
         let filteredProfiles = discoveryProfiles;

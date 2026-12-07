@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { DiscoveryProfile } from '@/services/discoveryService';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { CertSeals } from '@/components/common/CertSeals';
+import { sealsFor } from '@/components/common/certSealModel';
 import { MapPin, Award, Loader2, Sparkles, CheckCircle2, BookOpen, Globe, Target, Zap } from 'lucide-react';
 import { matchSummaryService } from '@/services/matchSummaryService';
 import { useAuth } from '@/contexts/AuthContext';
@@ -74,9 +76,7 @@ export function LeftPanel({ profile }: LeftPanelProps) {
               </AvatarFallback>
             </Avatar>
             {profile.isCertified && (
-              <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-green-500 border-2 border-background flex items-center justify-center">
-                <Award className="w-2.5 h-2.5 text-white" />
-              </div>
+              <CertSeals seals={sealsFor(profile.isCertified, profile.certSectors)} size={22} className="absolute -bottom-1 left-[62%]" />
             )}
           </div>
         </div>

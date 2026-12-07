@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { validatePost, type FeedCategory, type FeedFilter, type PostDraft, type ImageRatio } from "@/components/feed/careerFeedModel";
 import { prepareFeedImage } from "@/components/feed/feedImage";
+import { fetchCertSectors } from "@/services/certSealService";
 
 export interface CareerPost {
   id: string;
@@ -13,6 +14,8 @@ export interface CareerPost {
   author_title: string | null;
   created_at: string;
   author_photo?: string | null;
+  /** Passed certification exams, shown as seals on the author photo. */
+  author_sectors?: string[];
   image_path?: string | null;
   image_ratio?: ImageRatio | null;
   image_url?: string | null;
@@ -26,13 +29,16 @@ const IMAGE_BUCKET = "career-post-images";
 async function withMedia(posts: CareerPost[]): Promise<CareerPost[]> {
   if (!posts.length) return posts;
   const paths = posts.flatMap((p) => p.image_path ? [p.image_path] : []);
-  const [photos, images] = await Promise.all([
-    db.rpc("career_author_photos", { p_authors: [...new Set(posts.map((p) => p.author_id))] }),
+  const authors = [...new Set(posts.map((p) => p.author_id))];
+  const [photos, images, sectors] = await Promise.all([
+    db.rpc("career_author_photos", { p_authors: authors }),
     paths.length ? supabase.storage.from(IMAGE_BUCKET).createSignedUrls(paths, 3600) : Promise.resolve({ data: [] }),
+    // Seals are decoration: a failed read must never hide the feed.
+    fetchCertSectors(authors).catch(() => new Map<string, string[]>()),
   ]);
   const photoMap = new Map<string, string>((photos.data || []).map((p: { author_id: string; photo_url: string }) => [p.author_id, p.photo_url]));
   const imageMap = new Map((images.data || []).map((i) => [i.path, i.signedUrl]));
-  return posts.map((p) => ({ ...p, author_photo: photoMap.get(p.author_id) ?? null, image_url: imageMap.get(p.image_path ?? "") ?? null }));
+  return posts.map((p) => ({ ...p, author_photo: photoMap.get(p.author_id) ?? null, author_sectors: sectors.get(p.author_id) ?? [], image_url: imageMap.get(p.image_path ?? "") ?? null }));
 }
 
 export const careerFeedService = {

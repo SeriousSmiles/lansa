@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { MapPin, BadgeCheck, ArrowUpRight, Briefcase } from 'lucide-react';
+import { MapPin, ArrowUpRight, Briefcase } from 'lucide-react';
+import { CertSeals } from '@/components/common/CertSeals';
+import { sealsFor } from '@/components/common/certSealModel';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { DiscoveryProfile } from '@/services/discoveryService';
@@ -28,7 +30,7 @@ export function EnhancedCandidateCard({ profile, className, swipeDirection, swip
         if (event.currentTarget.naturalWidth < 160 || event.currentTarget.naturalHeight < 160) setPhotoFailed(true);
       }} /> : <div className="discovery-monogram" aria-hidden="true"><span>{initials(profile.name)}</span><Briefcase size={28} /></div>}
     {hasPhoto && <div className="discovery-photo-scrim" />}
-    {profile.isCertified && <div className="discovery-cert"><BadgeCheck size={15} aria-hidden="true" /><span>Lansa certified</span></div>}
+    {profile.isCertified && <div className="discovery-cert"><CertSeals seals={sealsFor(profile.isCertified, profile.certSectors)} size={26} /><span>Lansa certified</span></div>}
     {stackPosition === 0 && swipeDirection && swipeProgress > 0.12 && <div className={cn('discovery-stamp', swipeDirection === 'left' ? 'discovery-stamp-pass' : 'discovery-stamp-interest')} aria-live="off">
       {swipeDirection === 'left' ? 'PASS' : 'INTERESTED'}
     </div>}

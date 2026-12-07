@@ -3,6 +3,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MapPin, Briefcase, User, Award } from "lucide-react";
+import { CertSeals } from "@/components/common/CertSeals";
+import { sealsFor } from "@/components/common/certSealModel";
 import { gsap } from "gsap";
 import { cn } from "@/lib/utils";
 import { DiscoveryProfile } from "@/services/discoveryService";
@@ -161,10 +163,7 @@ export function SwipeCard({ profile, onSwipe, isActive, zIndex }: SwipeCardProps
       <CardContent className="p-0 h-full flex flex-col relative overflow-hidden">
         {/* Certified Badge */}
         {profile.isCertified && (
-          <div className="absolute top-3 right-3 z-20 flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-600 text-white text-xs font-semibold shadow-lg">
-            <Award className="w-3 h-3" />
-            Lansa Certified
-          </div>
+          <div className="discovery-cert discovery-cert-desk"><CertSeals seals={sealsFor(profile.isCertified, profile.certSectors)} size={24} /><span>Lansa certified</span></div>
         )}
         
         {/* Cover header with gradient */}

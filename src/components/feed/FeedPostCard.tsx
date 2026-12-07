@@ -35,7 +35,7 @@ export function FeedPostCard({ post, saved, isOwner, busy, expanded, selected, o
   return (
     <article className={`sk-post ee-fade sk-post-${post.category} ${selected ? "is-selected" : ""}`} aria-labelledby={`post-${post.id}-author`}>
       <header className="sk-post-head">
-        <FeedAvatar name={post.author_name} photo={post.author_photo} />
+        <FeedAvatar name={post.author_name} photo={post.author_photo} sectors={post.author_sectors} />
         <span className="min-w-0 flex-1">
           <span id={`post-${post.id}-author`} className="sk-post-author">{name}{isOwner && <span className="sk-you">You</span>}</span>
           {post.author_title && <span className="sk-post-meta">{post.author_title}</span>}

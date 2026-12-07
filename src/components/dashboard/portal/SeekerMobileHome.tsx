@@ -177,7 +177,7 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
             {posts?.length === 0 && <EmployerRow icon={PenLine} label="Share the first update" detail="No members have posted yet" onClick={() => navigate("/feed?compose=1")} />}
             {posts?.map((p) => (
               <button key={p.id} className="ee-row" onClick={() => navigate(`/feed/${p.id}`)}>
-                <FeedAvatar name={p.author_name} photo={p.author_photo} size="sm" />
+                <FeedAvatar name={p.author_name} photo={p.author_photo} sectors={p.author_sectors} size="sm" />
                 <span className="ee-row-text"><span className="ee-row-label">{p.title || p.body.slice(0, 70)}</span><span className="ee-row-detail">{p.author_name || "LANSA member"} · {categoryLabel(p.category)}</span></span>
                 <span className="ee-row-trail"><LansaIcon name="chevron" size={18} /></span>
               </button>

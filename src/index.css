@@ -423,7 +423,18 @@
 .discovery-photo-scrim { position: absolute; inset: 0; background: var(--discovery-scrim); }
 .discovery-monogram { position: absolute; inset: 0; display: flex; align-items: center; flex-direction: column; padding-top: 13%; gap: 10px; background: hsl(var(--dashboard-ink)); color: hsl(var(--dashboard-soft-ink)); }
 .discovery-monogram > span { font: 300 100px/1 'Urbanist', sans-serif; }
-.discovery-cert { position: absolute; top: 16px; left: 16px; display: flex; gap: 5px; align-items: center; border-radius: 20px; padding: 6px 10px; background: hsl(var(--dashboard-ink) / .8); color: hsl(var(--dashboard-on-ink)); font-size: 11px; font-weight: 600; }
+.discovery-cert { position: absolute; z-index: 2; top: 14px; left: 14px; display: flex; gap: 7px; align-items: center; border-radius: 999px; padding: 5px 12px 5px 6px; background: hsl(var(--dashboard-ink) / .8); color: hsl(var(--dashboard-on-ink)); font-size: 11px; font-weight: 600; }
+.discovery-cert-desk { top: 12px; left: auto; right: 12px; z-index: 20; }
+/* Certification seals: one colour per exam, stacked to the right; the pale edge keeps each one readable on any photo. */
+.cert-seals { position: relative; display: inline-block; flex-shrink: 0; line-height: 0; }
+.cert-seal { position: absolute; top: 0; overflow: visible; color: hsl(var(--lansa-blue)); filter: drop-shadow(0 1px 1.5px hsl(var(--dashboard-ink) / .28)); }
+.cert-seal[data-sector="service"] { color: hsl(var(--lansa-coral)); }
+.cert-seal[data-sector="technical"] { color: hsl(var(--lansa-lagoon)); }
+.cert-seal[data-sector="digital"] { color: hsl(var(--lansa-mango)); }
+.cert-seal-edge { fill: hsl(var(--card)); stroke: hsl(var(--card)); stroke-width: 3; stroke-linejoin: round; }
+.cert-seal-check { fill: none; stroke: hsl(var(--card)); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.sk-avatar-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
+.sk-avatar-seals { position: absolute; bottom: -3px; left: 52%; }
 .discovery-identity { position: absolute; bottom: 12px; left: 14px; right: 14px; }
 .discovery-identity h2 { font-size: 32px; line-height: 1.06; font-weight: 800; overflow-wrap: anywhere; margin: 0 0 5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .discovery-role { font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
