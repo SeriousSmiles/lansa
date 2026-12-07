@@ -123,8 +123,8 @@ export function CandidateBrowseTab() {
   };
 
   return (
-    <div className="h-full overflow-hidden">
-      <div className="h-full">
+    <div className="w-full min-w-0">
+      <div className="w-full min-w-0">
       <EmployerPageHeader
         eyebrow="Certified and verified professionals"
         title="Discover candidates"
@@ -154,7 +154,7 @@ export function CandidateBrowseTab() {
       />
 
       {/* Swipe Interface - Desktop shows split panel, Mobile shows swipe deck */}
-      <div className="flex-1 min-h-0 overflow-hidden">
+      <div className="w-full min-w-0">
         {isMobile ? (
           <div className="flex flex-col items-center justify-center h-full">
             <SwipeDeck

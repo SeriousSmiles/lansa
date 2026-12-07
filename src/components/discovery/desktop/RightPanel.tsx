@@ -1,197 +1,40 @@
-import React from 'react';
-import { DiscoveryProfile } from '@/services/discoveryService';
-import { Badge } from '@/components/ui/badge';
-import { Briefcase, GraduationCap, BarChart2, Award } from 'lucide-react';
+import type { ReactNode } from 'react';
+import type { DiscoveryProfile } from '@/services/discoveryService';
+import { CertSeals } from '@/components/common/CertSeals';
+import { sealsFor, CERT_SECTOR_LABEL } from '@/components/common/certSealModel';
+import { LansaIcon, type LansaIconName } from '@/components/common/LansaIcon';
 
-interface RightPanelProps {
-  profile: DiscoveryProfile;
+function Section({ icon, title, children, tone = 'blue' }: { icon: LansaIconName; title: string; children: ReactNode; tone?: string }) {
+  return <section className="cd-section" data-tone={tone}>
+    <div className="cd-section-heading"><span className="cd-icon"><LansaIcon name={icon} size={20} /></span><h3>{title}</h3></div>
+    {children}
+  </section>;
 }
 
-// Helper: convert hex to r,g,b values for rgba usage
-function hexToRgb(hex: string): string {
-  const cleaned = hex.replace('#', '');
-  const r = parseInt(cleaned.substring(0, 2), 16);
-  const g = parseInt(cleaned.substring(2, 4), 16);
-  const b = parseInt(cleaned.substring(4, 6), 16);
-  if (isNaN(r) || isNaN(g) || isNaN(b)) return '100,100,100';
-  return `${r},${g},${b}`;
-}
-
-function SectionCard({
-  icon,
-  title,
-  children,
-  accentColor,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  children: React.ReactNode;
-  accentColor?: string;
-}) {
-  const rgb = accentColor ? hexToRgb(accentColor) : null;
-  const headerStyle = rgb
-    ? { backgroundColor: `rgba(${rgb}, 0.10)` }
-    : undefined;
-  const iconStyle = rgb ? { color: accentColor } : undefined;
-
-  return (
-    <div className="bg-background rounded-xl border border-border shadow-sm overflow-hidden">
-      <div
-        className="flex items-center gap-2 px-5 py-3 border-b border-border"
-        style={headerStyle}
-      >
-        <span style={iconStyle} className={rgb ? '' : 'text-muted-foreground'}>
-          {icon}
-        </span>
-        <h3
-          className="text-sm font-semibold"
-          style={rgb ? { color: accentColor } : undefined}
-        >
-          {title}
-        </h3>
-      </div>
-      <div className="px-5 py-4">{children}</div>
-    </div>
-  );
-}
-
-export function RightPanel({ profile }: RightPanelProps) {
-  if (!profile) return null;
-
+export function RightPanel({ profile }: { profile: DiscoveryProfile }) {
   const experiences = profile.experiences || [];
   const education = profile.education || [];
   const achievements = profile.achievements || [];
-  const accentColor = profile.highlight_color || '#6366f1';
-  const rgb = hexToRgb(accentColor);
-
-  // Quick stats
-  const skillsCount = (profile.skills || []).length;
-  const rolesCount = experiences.length;
-  const educationLabel = education.length > 0 ? education[0].title : null;
-  const languages = profile.languages || [];
-
-  return (
-    <div
-      className="h-full overflow-y-auto p-5 space-y-3"
-      style={{ backgroundColor: `rgba(${rgb}, 0.05)` }}
-    >
-      {/* Quick Stats Strip */}
-      <div
-        className="rounded-xl border border-border shadow-sm bg-background overflow-hidden"
-      >
-        <div
-          className="flex items-center gap-2 px-5 py-3 border-b border-border"
-          style={{ backgroundColor: `rgba(${rgb}, 0.10)` }}
-        >
-          <BarChart2 className="w-4 h-4" style={{ color: accentColor }} />
-          <h3 className="text-sm font-semibold" style={{ color: accentColor }}>
-            Profile at a Glance
-          </h3>
-        </div>
-        <div className="px-5 py-3 flex flex-wrap gap-3">
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-semibold text-foreground">{skillsCount}</span>
-            <span className="text-xs text-muted-foreground">skill{skillsCount !== 1 ? 's' : ''}</span>
-          </div>
-          <span className="text-muted-foreground/40 text-xs">·</span>
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-semibold text-foreground">
-              {rolesCount > 0 ? rolesCount : 'No'}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {rolesCount === 1 ? 'role' : 'roles'}
-            </span>
-          </div>
-          <span className="text-muted-foreground/40 text-xs">·</span>
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs text-muted-foreground">
-              {educationLabel || 'No education listed'}
-            </span>
-          </div>
-          {languages.length > 0 && (
-            <>
-              <span className="text-muted-foreground/40 text-xs">·</span>
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-semibold text-foreground">{languages.length}</span>
-                <span className="text-xs text-muted-foreground">language{languages.length !== 1 ? 's' : ''}</span>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Experience */}
-      <SectionCard icon={<Briefcase className="w-4 h-4" />} title="Experience" accentColor={accentColor}>
-        {experiences.length > 0 ? (
-          <div className="space-y-4">
-            {experiences.slice(0, 3).map((exp: any, idx: number) => (
-              <div key={idx} className="flex gap-3">
-                <div className="flex flex-col items-center pt-1">
-                  <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: accentColor }} />
-                  {idx < Math.min(experiences.length, 3) - 1 && (
-                    <div className="w-px flex-1 bg-border mt-1.5 min-h-[20px]" />
-                  )}
-                </div>
-                <div className="flex-1 pb-1">
-                  <p className="text-sm font-semibold text-foreground leading-snug">{exp.title}</p>
-                  <p className="text-xs font-medium mt-0.5" style={{ color: accentColor }}>{exp.subtitle}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{exp.period}</p>
-                  {exp.description && (
-                    <p className="text-xs text-foreground/65 leading-relaxed mt-1 line-clamp-2">
-                      {exp.description}
-                    </p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Briefcase className="w-4 h-4 opacity-40" />
-            <span className="italic text-xs">No experience listed yet</span>
-          </div>
-        )}
-      </SectionCard>
-
-      {/* Education */}
-      <SectionCard icon={<GraduationCap className="w-4 h-4" />} title="Education" accentColor={accentColor}>
-        {education.length > 0 ? (
-          <div className="space-y-3">
-            {education.map((edu: any, idx: number) => (
-              <div key={idx} className={idx > 0 ? 'pt-3 border-t border-border' : ''}>
-                <p className="text-sm font-semibold text-foreground">{edu.title}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{edu.description}</p>
-                <p className="text-xs text-muted-foreground/70 mt-0.5">{edu.period}</p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <GraduationCap className="w-4 h-4 opacity-40" />
-            <span className="italic text-xs">No education details available</span>
-          </div>
-        )}
-      </SectionCard>
-
-      {/* Achievements */}
-      {achievements.length > 0 && (
-        <SectionCard icon={<Award className="w-4 h-4" />} title="Achievements" accentColor={accentColor}>
-          <div className="space-y-3">
-            {achievements.map((a: any, idx: number) => (
-              <div key={idx} className={idx > 0 ? 'pt-3 border-t border-border' : ''}>
-                <p className="text-sm font-semibold text-foreground">{a.title}</p>
-                {a.organization && (
-                  <p className="text-xs font-medium mt-0.5" style={{ color: accentColor }}>{a.organization}</p>
-                )}
-                {a.description && (
-                  <p className="text-xs text-foreground/65 leading-relaxed mt-1">{a.description}</p>
-                )}
-              </div>
-            ))}
-          </div>
-        </SectionCard>
-      )}
-
-    </div>
-  );
+  const seals = sealsFor(profile.isCertified, profile.certSectors);
+  const hasBackground = experiences.length + education.length + achievements.length > 0;
+  return <div className="cd-evidence" aria-label="Candidate profile details">
+    <div className="cd-evidence-title"><p className="cd-eyebrow">Beyond the photo</p><h2>Get to know {profile.name?.split(' ')[0] || 'this professional'}.</h2></div>
+    <dl className="cd-facts">
+      <div data-tone="blue"><dt>Skills listed</dt><dd>{profile.skills.length}</dd></div>
+      <div data-tone="mango"><dt>Experience entries</dt><dd>{experiences.length}</dd></div>
+      <div data-tone="lagoon"><dt>Languages listed</dt><dd>{profile.languages?.length || 0}</dd></div>
+    </dl>
+    {seals.length > 0 && <Section icon="certified" title="Certifications earned" tone="lagoon">
+      <div className="cd-certifications">{seals.map(seal => <div key={seal}><CertSeals seals={[seal]} size={30} /><span>{seal === 'general' ? 'LANSA certified' : CERT_SECTOR_LABEL[seal]}<small>{seal === 'general' ? 'Verified certification' : 'Exam passed'}</small></span></div>)}</div>
+    </Section>}
+    {profile.about_text && <Section icon="profile" title="About"><p className="cd-prose">{profile.about_text}</p></Section>}
+    {profile.skills.length > 0 && <Section icon="practice" title="Skills"><ul className="cd-tags">{profile.skills.map((skill, i) => <li key={`${skill}-${i}`}>{skill}</li>)}</ul></Section>}
+    {experiences.length > 0 && <Section icon="jobs" title="Experience" tone="mango"><ol className="cd-timeline">{experiences.map((exp, i) => <li key={i}><h4>{exp.title}</h4>{exp.subtitle && <p className="cd-entry-sub">{exp.subtitle}</p>}{exp.period && <small>{exp.period}</small>}{exp.description && <p className="cd-prose">{exp.description}</p>}</li>)}</ol></Section>}
+    {education.length > 0 && <Section icon="learn" title="Education" tone="lagoon"><ul className="cd-entries">{education.map((edu, i) => <li key={i}><h4>{edu.title}</h4>{edu.description && <p className="cd-prose">{edu.description}</p>}{edu.period && <small>{edu.period}</small>}</li>)}</ul></Section>}
+    {achievements.length > 0 && <Section icon="certified" title="Achievements" tone="coral"><ul className="cd-entries">{achievements.map((item, i) => <li key={i}><h4>{item.title}</h4>{item.description && <p className="cd-prose">{item.description}</p>}</li>)}</ul></Section>}
+    {!!profile.languages?.length && <Section icon="connections" title="Languages" tone="lagoon"><ul className="cd-tags">{profile.languages.map((language, i) => <li key={i}>{language}</li>)}</ul></Section>}
+    {profile.professional_goal && <Section icon="apply" title="What comes next" tone="coral"><p className="cd-prose">{profile.professional_goal}</p></Section>}
+    {profile.biggest_challenge && <Section icon="practice" title="Working towards"><p className="cd-prose">{profile.biggest_challenge}</p></Section>}
+    {!hasBackground && <div className="cd-background-note"><LansaIcon name="resume" size={24} /><div><h3>More to discover in a conversation</h3><p>This member has not added experience, education or achievements yet.</p></div></div>}
+  </div>;
 }

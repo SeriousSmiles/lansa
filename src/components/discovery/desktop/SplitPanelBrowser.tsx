@@ -5,7 +5,8 @@ import { LeftPanel } from './LeftPanel';
 import { RightPanel } from './RightPanel';
 import { ActionButtonBar } from './ActionButtonBar';
 import { useCandidateNavigation } from '@/hooks/useCandidateNavigation';
-import { Users } from 'lucide-react';
+import { IllustratedEmpty } from '@/components/common/Illustration';
+import { LansaIcon } from '@/components/common/LansaIcon';
 
 interface SplitPanelBrowserProps {
   profiles: DiscoveryProfile[];
@@ -52,64 +53,23 @@ export function SplitPanelBrowser({
 
   if (!currentProfile && !isLoading) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-center">
-          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
-            <Users className="w-8 h-8 text-muted-foreground" />
-          </div>
-          <h3 className="text-lg font-semibold mb-1">You've reviewed all certified candidates</h3>
-          <p className="text-sm text-muted-foreground max-w-xs mx-auto">
-            Check back as new professionals earn their Lansa Certification.
-          </p>
-        </div>
-      </div>
+      <IllustratedEmpty art="hiring" title="You're all caught up" body="New certified professionals will appear here as they join LANSA." className="cd-empty" />
     );
   }
 
   return (
-    <div className="flex flex-col h-full bg-background rounded-xl border border-border shadow-sm overflow-hidden">
-
-      {/* Top stats + progress strip */}
-      <div className="shrink-0 border-b border-border px-5 py-2.5">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-4 text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">
-              {currentIndex + 1}
-              <span className="font-normal text-muted-foreground"> of {totalProfiles} candidates</span>
-            </span>
-            <span className="hidden sm:inline text-border">|</span>
-            <span className="hidden sm:inline">{matchCount} matches</span>
-            <span className="hidden sm:inline text-border">|</span>
-            <span className="hidden sm:inline">{swipeCount} swipes today</span>
-          </div>
-        </div>
-        {/* Thin progress bar */}
-        <div className="h-1 bg-muted rounded-full overflow-hidden">
-          <div
-            className="h-full bg-primary rounded-full transition-all duration-500"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
+    <div className="cd-browser" aria-busy={isLoading || isAnimating}>
+      <div className="cd-toolbar">
+        <div><LansaIcon name="discover" size={20} /><span><strong>{currentProfile ? currentIndex + 1 : 0}</strong> of {totalProfiles} candidates</span></div>
+        <div className="cd-toolbar-stats"><span><LansaIcon name="match" size={16} />{matchCount} matches</span><span>{swipeCount} reviewed today</span></div>
+        <progress className="cd-progress" max={100} value={progress} aria-label="Candidate review progress" />
       </div>
-
-      {/* Split Panel */}
-      <div className="flex-1 grid grid-cols-[38%_62%] overflow-hidden">
-        {/* Left Panel */}
-        <div
-          key={`left-${currentProfile?.user_id}`}
-          className="h-full overflow-hidden border-r border-border animate-fade-in"
-        >
-          {currentProfile && <LeftPanel profile={currentProfile} />}
+      {isLoading && !currentProfile ? <div className="cd-skeleton" role="status"><span>Loading certified candidates…</span></div> :
+        <div className="cd-panels">
+          <div key={`left-${currentProfile?.user_id}`} className="cd-left">{currentProfile && <LeftPanel profile={currentProfile} />}</div>
+          <div key={`right-${currentProfile?.user_id}`} className="cd-right">{currentProfile && <RightPanel profile={currentProfile} />}</div>
         </div>
-
-        {/* Right Panel */}
-        <div
-          key={`right-${currentProfile?.user_id}`}
-          className="h-full overflow-hidden animate-fade-in"
-        >
-          {currentProfile && <RightPanel profile={currentProfile} />}
-        </div>
-      </div>
+      }
 
       {/* End of list notice */}
       {hasReachedEnd && (

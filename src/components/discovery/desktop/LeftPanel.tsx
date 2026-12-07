@@ -1,229 +1,72 @@
 import { useState, useEffect } from 'react';
-import { DiscoveryProfile } from '@/services/discoveryService';
+import type { DiscoveryProfile } from '@/services/discoveryService';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { CertSeals } from '@/components/common/CertSeals';
 import { sealsFor } from '@/components/common/certSealModel';
-import { MapPin, Award, Loader2, Sparkles, CheckCircle2, BookOpen, Globe, Target, Zap } from 'lucide-react';
+import { LansaIcon } from '@/components/common/LansaIcon';
+import { Loader2, MapPin } from 'lucide-react';
 import { matchSummaryService } from '@/services/matchSummaryService';
 import { useAuth } from '@/contexts/AuthContext';
 
-function hexToRgb(hex: string): string {
-  const cleaned = hex.replace('#', '');
-  const r = parseInt(cleaned.substring(0, 2), 16);
-  const g = parseInt(cleaned.substring(2, 4), 16);
-  const b = parseInt(cleaned.substring(4, 6), 16);
-  if (isNaN(r) || isNaN(g) || isNaN(b)) return '100,100,100';
-  return `${r},${g},${b}`;
-}
-
-interface LeftPanelProps {
-  profile: DiscoveryProfile;
-}
-
-export function LeftPanel({ profile }: LeftPanelProps) {
+export function LeftPanel({ profile }: { profile: DiscoveryProfile }) {
   const { user } = useAuth();
-  const [matchSummary, setMatchSummary] = useState<string>('');
+  const [matchSummary, setMatchSummary] = useState('');
   const [isLoadingSummary, setIsLoadingSummary] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const seals = sealsFor(profile.isCertified, profile.certSectors);
+  const initials = profile.name?.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() || '?';
+  const hasPhoto = Boolean(profile.profile_image) && !photoFailed;
 
   useEffect(() => {
-    if (user?.id && profile?.user_id) {
-      setMatchSummary('');
-      setIsLoadingSummary(true);
-      matchSummaryService.getMatchSummary(user.id, profile)
-        .then(summary => setMatchSummary(summary))
-        .catch(() => {
-          setMatchSummary(
-            profile.about_text?.slice(0, 150) +
-            (profile.about_text && profile.about_text.length > 150 ? '...' : '') ||
-            'No summary available'
-          );
-        })
-        .finally(() => setIsLoadingSummary(false));
-    }
-  }, [user?.id, profile?.user_id]);
-
-  if (!profile) return null;
-
-  const topSkills = profile.skills?.slice(0, 6) || [];
-  const initials = profile.name?.split(' ').map(n => n[0]).join('').toUpperCase() || '??';
-  const coverColor = profile.cover_color || null;
-  const accentColor = profile.highlight_color || '#6366f1';
-  const rgb = hexToRgb(accentColor);
-  const languages = profile.languages || [];
+    let active = true;
+    setMatchSummary('');
+    setExpanded(false);
+    if (!user?.id || !profile.user_id) return;
+    setIsLoadingSummary(true);
+    matchSummaryService.getMatchSummary(user.id, profile)
+      .then(summary => { if (active) setMatchSummary(summary); })
+      .catch(() => { if (active) setMatchSummary(profile.about_text || 'Profile insight is unavailable right now.'); })
+      .finally(() => { if (active) setIsLoadingSummary(false); });
+    return () => { active = false; };
+  }, [user?.id, profile.user_id]);
 
   return (
-    <div className="h-full flex flex-col bg-background overflow-y-auto">
-
-      {/* Cover Banner */}
-      <div
-        className="relative h-[88px] shrink-0"
-        style={{
-          background: coverColor
-            ? coverColor
-            : 'linear-gradient(135deg, hsl(var(--primary)/0.15) 0%, hsl(var(--primary)/0.05) 100%)'
-        }}
-      />
-
-      {/* Identity block, avatar overlapping banner */}
-      <div className="relative px-5 pb-4">
-        <div className="absolute -top-9 left-5">
-          <div className="relative">
-            <Avatar className="w-[72px] h-[72px] ring-[3px] ring-background shadow-md">
-              <AvatarImage src={profile.profile_image || undefined} alt={profile.name || ''} />
-              <AvatarFallback className="text-xl font-bold bg-primary/10 text-primary">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
-            {profile.isCertified && (
-              <CertSeals seals={sealsFor(profile.isCertified, profile.certSectors)} size={22} className="absolute -bottom-1 left-[62%]" />
-            )}
-          </div>
-        </div>
-
-        <div className="pt-12">
-          <h2 className="text-lg font-bold text-foreground leading-tight">
-            {profile.name || 'Anonymous'}
-          </h2>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            {profile.title || 'Professional'}
-          </p>
-          {profile.location && (
-            <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-              <MapPin className="w-3 h-3 shrink-0" />
-              <span>{profile.location}</span>
-            </div>
-          )}
-        </div>
+    <aside className="cd-identity" aria-label="Candidate identity">
+      <div className="cd-photo-wrap">
+        <Button variant="ghost" className="cd-photo" onClick={() => setPhotoOpen(true)} disabled={!hasPhoto} aria-label={`View photo of ${profile.name}`}>
+          <Avatar className="cd-portrait">
+            <AvatarImage src={profile.profile_image || undefined} alt={profile.name} className="object-cover" onLoadingStatusChange={status => setPhotoFailed(status === 'error')} />
+            <AvatarFallback className="cd-photo-fallback">{initials}</AvatarFallback>
+          </Avatar>
+          {hasPhoto && <span className="cd-photo-zoom"><LansaIcon name="search" size={18} /></span>}
+        </Button>
+        {seals.length > 0 && <div className="cd-photo-seals"><CertSeals seals={seals} size={38} /><span>LANSA certified</span></div>}
       </div>
-
-      {/* Divider */}
-      <div className="h-px bg-border mx-5" />
-
-      {/* Skills */}
-      <div className="px-5 py-4">
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">
-          Top Skills
-        </p>
-        {topSkills.length > 0 ? (
-          <div className="flex flex-wrap gap-1.5">
-            {topSkills.map((skill, idx) => (
-              <Badge key={idx} variant="secondary" className="text-xs px-2 py-0.5 font-medium rounded-md">
-                {skill}
-              </Badge>
-            ))}
-          </div>
-        ) : (
-          <p className="text-xs text-muted-foreground italic">No skills listed</p>
-        )}
+      <div className="cd-name">
+        <p className="cd-eyebrow">Meet your next team member</p>
+        <h2>{profile.name}</h2>
+        <p className="cd-role">{profile.title || 'Professional'}</p>
+        {profile.location && <p className="cd-location"><MapPin size={15} />{profile.location}</p>}
       </div>
-
-      {/* Divider */}
-      <div className="h-px bg-border mx-5" />
-
-      {/* AI Match Summary tile */}
-      <div className="px-5 py-4">
-        <div className="bg-primary/5 border border-primary/15 rounded-xl p-4">
-          <div className="flex items-center gap-1.5 mb-2.5">
-            <Sparkles className="w-3.5 h-3.5 text-primary" />
-            <p className="text-[10px] font-semibold text-primary uppercase tracking-widest">
-              Why This Match
-            </p>
-          </div>
-          {isLoadingSummary ? (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span>Analysing compatibility…</span>
-            </div>
-          ) : (
-            <p className="text-xs text-foreground/75 leading-relaxed">
-              {matchSummary || 'No match summary available.'}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Divider */}
-      <div className="h-px bg-border mx-5" />
-
-      {/* About */}
-      <div className="px-5 py-4">
-        <div className="flex items-center gap-1.5 mb-2">
-          <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />
-          <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">About</p>
-        </div>
-        {profile.about_text ? (
-          <p className="text-xs text-foreground/80 leading-relaxed">{profile.about_text}</p>
-        ) : (
-          <p className="text-xs text-muted-foreground italic">No bio provided yet.</p>
-        )}
-      </div>
-
-      {/* Languages */}
-      {languages.length > 0 && (
-        <>
-          <div className="h-px bg-border mx-5" />
-          <div className="px-5 py-4">
-            <div className="flex items-center gap-1.5 mb-2">
-              <Globe className="w-3.5 h-3.5 text-muted-foreground" />
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Languages</p>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {languages.map((lang: string, idx: number) => (
-                <Badge key={idx} variant="outline" className="text-xs">{lang}</Badge>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* Professional Goals */}
-      {profile.professional_goal && (
-        <>
-          <div className="h-px bg-border mx-5" />
-          <div className="px-5 py-4">
-            <div className="flex items-center gap-1.5 mb-2">
-              <Target className="w-3.5 h-3.5 text-muted-foreground" />
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Professional Goals</p>
-            </div>
-            <div className="border-l-[3px] pl-3" style={{ borderColor: accentColor }}>
-              <p className="text-xs text-foreground/80 leading-relaxed italic">{profile.professional_goal}</p>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* Biggest Challenge */}
-      {profile.biggest_challenge && (
-        <>
-          <div className="h-px bg-border mx-5" />
-          <div className="px-5 py-4">
-            <div className="flex items-center gap-1.5 mb-2">
-              <Zap className="w-3.5 h-3.5 text-muted-foreground" />
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Biggest Challenge</p>
-            </div>
-            <div className="border-l-[3px] pl-3" style={{ borderColor: `rgba(${rgb}, 0.5)` }}>
-              <p className="text-xs text-foreground/80 leading-relaxed italic">{profile.biggest_challenge}</p>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* Certified tile */}
-      {profile.isCertified && (
-        <>
-          <div className="h-px bg-border mx-5" />
-          <div className="px-5 py-4">
-            <div className="flex items-center gap-2.5 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl px-4 py-3">
-              <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 shrink-0" />
-              <div>
-                <p className="text-xs font-semibold text-green-700 dark:text-green-400">Lansa Certified</p>
-                <p className="text-[10px] text-green-600/70 dark:text-green-500/70">Verified professional</p>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
-    </div>
+      <section className="cd-insight" aria-labelledby="cd-insight-title">
+        <div className="cd-section-heading"><span className="cd-icon"><LansaIcon name="discover" size={20} /></span><h3 id="cd-insight-title">Profile insight</h3></div>
+        {isLoadingSummary ? <p className="cd-loading" role="status"><Loader2 size={16} className="animate-spin" />Preparing insight…</p> : <>
+          <p className={expanded ? '' : 'cd-clamped'}>{matchSummary || 'An insight will appear when available.'}</p>
+          {matchSummary.length > 220 && <Button variant="link" className="cd-text-action" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? 'Show less' : 'Read full insight'}<LansaIcon name="chevron" size={14} /></Button>}
+        </>}
+        <small>AI-assisted insight, not a hiring recommendation.</small>
+      </section>
+      <Dialog open={photoOpen} onOpenChange={setPhotoOpen}>
+        <DialogContent className="cd-photo-dialog w-[calc(100%-2rem)] max-w-[40rem]">
+          <DialogTitle>{profile.name}</DialogTitle>
+          <DialogDescription>Profile photo</DialogDescription>
+          {hasPhoto && <img src={profile.profile_image} alt={profile.name} />}
+        </DialogContent>
+      </Dialog>
+    </aside>
   );
 }

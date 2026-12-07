@@ -23,3 +23,10 @@
 - [x] Clarify organizer invitation-link versus public discovery settings at creation and editing.
 - [x] Verify isolated phone/desktop navigation and visibility tests; owner confirmed forwarded invitation links can RSVP.
 - [ ] Verify live signed-in personal event reads and organizer creation/editing (blocked: no sandbox session for user-managed Supabase).
+
+## Candidate discovery polish
+- [x] Enlarge the real profile photo and place certification seals without covering identity text.
+- [x] Rebuild profile details, honest empty states and premium decision controls.
+- [x] Verify photo viewing, all three decision callbacks, disabled controls, seal placement and responsive layouts with isolated data.
+- [ ] Verify AI insight expansion with a signed-in employer (blocked: user-managed Supabase cannot provide a sandbox session).
+- [ ] Verify signed-in discovery and persisted interest (blocked: user-managed Supabase cannot provide a sandbox session).
