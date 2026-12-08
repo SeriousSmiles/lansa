@@ -165,7 +165,7 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
 
         <section aria-label="Recent activity">
           <div className="flex items-center justify-between"><h2 className="ee-section-label">Recent activity</h2><button className="text-sm font-bold text-primary px-2 min-h-[44px]" onClick={() => navigate("/notifications")}>View all</button></div>
-          <div className="ee-group p-3"><ActivityStream limit={3} /></div>
+          <ActivityStream limit={3} />
         </section>
 
         <button className="sk-more-btn" onClick={() => setMoreOpen(true)}><LansaIcon name="grid" size={19} />Everything in LANSA</button>
