@@ -9,6 +9,8 @@ import { useUserState } from "@/contexts/UserStateProvider";
 import { getRoleHomePath } from "@/utils/roleRoutes";
 import { Globe, Lock, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
+import { IllustratedEmpty } from "@/components/common/Illustration";
+import { PublicProfileBar } from "./SharedProfileContainer";
 
 interface ProfileNotFoundProps {
   errorType?: ProfileError;
@@ -53,31 +55,17 @@ export function ProfileNotFound({ errorType, isOwnProfile, userId, shareUrl }: P
   // Logged-in user viewing their own private profile
   if (isOwnProfile) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 px-4">
-        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-2">
-          <Lock className="w-8 h-8 text-muted-foreground" />
-        </div>
-        <h1 className="text-2xl font-semibold text-foreground">Your profile is private</h1>
-        <p className="text-sm text-muted-foreground max-w-xs text-center">
-          Make your profile public so employers and connections can view your shared profile link.
-        </p>
-        <Button
-          onClick={handleMakePublic}
-          disabled={isPublishing}
-          className="mt-2 gap-2"
-        >
-          <Globe className="w-4 h-4" />
-          {isPublishing ? "Publishing…" : "Make Profile Public"}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate(homePath)}
-          className="gap-2 text-muted-foreground"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Dashboard
-        </Button>
+      <div className="seeker-theme pp-page">
+        <PublicProfileBar />
+        <main className="pp-state">
+          <span className="pp-state-icon"><Lock size={26} aria-hidden="true" /></span>
+          <h1>Your profile is private</h1>
+          <p>Make it public so employers and connections can open your shared profile link.</p>
+          <div className="pp-actions">
+            <Button onClick={handleMakePublic} disabled={isPublishing}><Globe size={16} />{isPublishing ? "Publishing…" : "Make profile public"}</Button>
+            <Button variant="pill-white" onClick={() => navigate(homePath)}><ArrowLeft size={16} />Back to dashboard</Button>
+          </div>
+        </main>
       </div>
     );
   }
@@ -93,15 +81,16 @@ export function ProfileNotFound({ errorType, isOwnProfile, userId, shareUrl }: P
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-3 px-4">
-      <div className="text-2xl font-semibold text-foreground mb-2">Profile not found</div>
-      <p className="text-sm text-muted-foreground max-w-xs text-center">{getMessage()}</p>
-      <Button
-        onClick={() => navigate(user ? homePath : "/auth")}
-        className="mt-4"
-      >
-        {user ? "Back to Dashboard" : "Go to Login"}
-      </Button>
+    <div className="seeker-theme pp-page">
+      <PublicProfileBar />
+      <main className="pp-state">
+        <IllustratedEmpty
+          art="lost"
+          title={errorType === 'network_error' ? "We could not load this profile" : "Profile not found"}
+          body={getMessage()}
+          action={<Button onClick={() => navigate(user ? homePath : "/auth")}>{user ? "Back to dashboard" : "Go to sign in"}</Button>}
+        />
+      </main>
     </div>
   );
 }

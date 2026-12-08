@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test';
-import { orderSectors, sealsFor, sealsLabel } from "./certSealModel";
+import { orderSectors, sealsFor, sealsLabel, sealPasses } from "./certSealModel";
 
 describe("certification seals", () => {
   it("gives non-certified accounts no seal", () => {
@@ -15,5 +15,23 @@ describe("certification seals", () => {
     expect(sealsFor(true, [])).toEqual(["general"]);
     expect(sealsLabel(["general"])).toBe("LANSA certified");
     expect(sealsLabel(["office", "digital"])).toBe("LANSA certified: Office, Digital");
+  });
+});
+
+describe("public certification achievements", () => {
+  it("shows one badge per passed exam with the latest pass date", () => {
+    expect(sealPasses([
+      { sector: "office", date_issued: "2025-10-20T00:00:00Z" },
+      { sector: "digital", date_issued: "2025-11-24T00:00:00Z" },
+      { sector: "office", date_issued: "2026-06-03T00:00:00Z" },
+      { sector: "unknown", date_issued: "2026-01-01T00:00:00Z" },
+    ])).toEqual([
+      { sector: "office", date: "2026-06-03T00:00:00Z" },
+      { sector: "digital", date: "2025-11-24T00:00:00Z" },
+    ]);
+  });
+  it("shows no badge for someone who has not passed an exam", () => {
+    expect(sealPasses([])).toEqual([]);
+    expect(sealPasses(null)).toEqual([]);
   });
 });

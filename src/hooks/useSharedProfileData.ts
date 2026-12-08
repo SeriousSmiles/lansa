@@ -72,6 +72,13 @@ export interface SharedProfileData {
  * ```
  */
 
+/** The share link is "name-UUID"; older links carry only the id. */
+export function extractSharedUserId(param: string | undefined): string | null {
+  if (!param) return null;
+  const match = param.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+  return match ? match[0] : param;
+}
+
 export type ProfileError = 'not_found' | 'permission_denied' | 'network_error' | null;
 
 export function useSharedProfileData(urlParam: string | undefined) {
@@ -80,19 +87,9 @@ export function useSharedProfileData(urlParam: string | undefined) {
   const [profileError, setProfileError] = useState<ProfileError>(null);
   const [userId, setUserId] = useState<string | null>(null);
 
-  // Function to extract user ID from URL parameter
-  const extractUserId = (param: string | undefined): string | null => {
-    if (!param) return null;
-    
-    // The URL format is expected to be "name-UUID" where UUID is a standard 36-character UUID
-    const uuidRegex = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const match = param.match(uuidRegex);
-    return match ? match[0] : param;
-  };
-
   // Extract user ID when the URL param changes
   useEffect(() => {
-    const extractedId = extractUserId(urlParam);
+    const extractedId = extractSharedUserId(urlParam);
     setUserId(extractedId);
   }, [urlParam]);
 

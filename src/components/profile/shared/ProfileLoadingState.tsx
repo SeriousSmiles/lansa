@@ -1,10 +1,20 @@
+import { PublicProfileBar } from "./SharedProfileContainer";
 
-import React from "react";
-
+/** Skeleton in the shape of the public profile, so the page does not jump when it arrives. */
 export function ProfileLoadingState() {
   return (
-    <div className="min-h-screen bg-[rgba(253,248,242,1)] flex items-center justify-center">
-      <div className="text-2xl text-[#2E2E2E]">Loading profile...</div>
+    <div className="seeker-theme pp-page" role="status" aria-label="Loading profile">
+      <PublicProfileBar />
+      <div className="pp-wrap">
+        <div className="pp-hero">
+          <div className="pp-photo-wrap"><div className="pp-photo pp-skel" /></div>
+          <div className="pp-identity">
+            <div className="pp-skel" style={{ width: 160, height: 14 }} />
+            <div className="pp-skel" style={{ width: "70%", height: 48, marginTop: 14 }} />
+            <div className="pp-skel" style={{ width: "40%", height: 20, marginTop: 14 }} />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

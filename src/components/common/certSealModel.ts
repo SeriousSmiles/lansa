@@ -26,3 +26,15 @@ export function sealsLabel(seals: readonly (CertSector | "general")[]): string {
   const names = seals.filter((s): s is CertSector => s !== "general").map((s) => CERT_SECTOR_LABEL[s]);
   return names.length ? `LANSA certified: ${names.join(", ")}` : "LANSA certified";
 }
+
+/** One entry per passed exam in the fixed seal order, with the most recent pass date; repeat passes and unknown exams collapse. */
+export function sealPasses(rows?: readonly { sector?: string | null; date_issued?: string | null }[] | null): { sector: CertSector; date: string | null }[] {
+  const latest = new Map<string, string | null>();
+  (rows ?? []).forEach((r) => {
+    if (!r?.sector) return;
+    const had = latest.get(r.sector);
+    const next = r.date_issued ?? null;
+    latest.set(r.sector, had && (!next || had > next) ? had : next);
+  });
+  return orderSectors([...latest.keys()]).map((sector) => ({ sector, date: latest.get(sector) ?? null }));
+}
