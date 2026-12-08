@@ -1375,7 +1375,7 @@
 .sk-nav { overflow: visible; }
 .sk-nav-smart { position: relative; justify-content: flex-end; padding-bottom: 5px; color: hsl(var(--foreground)); font-weight: 700; min-width: 0; }
 .sk-nav-smart > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sk-nav-smart-dot { display: grid; place-items: center; width: 50px; height: 50px; margin-top: -22px; border-radius: 50%; background: hsl(var(--action-ink)); color: hsl(var(--action-paper)); box-shadow: 0 0 0 5px hsl(var(--card)), 0 10px 22px -8px hsl(var(--action-ink) / .55); transition: transform .18s cubic-bezier(.2, .8, .2, 1), background-color .15s ease; --li-accent: hsl(var(--lansa-mango)); }
+.sk-nav-smart-dot { display: grid; place-items: center; width: 50px; height: 50px; margin-top: -22px; border-radius: 50%; background: hsl(var(--action-ink)); color: hsl(var(--action-paper)); box-shadow: 0 0 0 5px hsl(var(--card)); transition: transform .18s cubic-bezier(.2, .8, .2, 1), background-color .15s ease; --li-accent: hsl(var(--lansa-mango)); }
 .sk-nav-smart:active .sk-nav-smart-dot { transform: scale(.94); }
 .sk-nav-smart[data-here] { color: hsl(var(--action-ink)); font-weight: 800; }
 .sk-nav-smart[data-here] .sk-nav-smart-dot { background: hsl(var(--lansa-mango)); color: hsl(var(--action-ink)); --li-accent: hsl(var(--action-ink)); }
