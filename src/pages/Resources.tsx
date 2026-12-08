@@ -12,7 +12,7 @@ import { downloadMentorDocument, useMentorNames, usePublishedDocuments, type Men
 import { usePublishedVideos, extractYouTubeId, getYouTubeThumbnail, type ContentVideo } from "@/hooks/useContentVideos";
 import { durationLabel } from "@/components/content/contentLibraryModel";
 import {
-  FILE_KIND_LABEL, INDUSTRIES, KINDS, SCENARIOS, fileSizeLabel, filterLibrary, guideScenario, parseKind, parseTopic, splitShelves, topicLabel, usedTopics,
+  FILE_KIND_LABEL, INDUSTRIES, KINDS, SCENARIOS, fileSizeLabel, filterLibrary, guideScenario, parseKind, parseTopic, splitShelves, usedTopics,
   type LibraryItem, type LibraryKind, type TopicOption,
 } from "@/lib/resources/resourceLibraryModel";
 import heroPhoto from "@/assets/resources/hub-hero.jpg";
@@ -43,12 +43,6 @@ function Byline({ mentor }: { mentor?: MentorName }) {
   );
 }
 
-function Tags({ item }: { item: Item }) {
-  const industry = topicLabel(INDUSTRIES, item.industry), scenario = topicLabel(SCENARIOS, item.scenario);
-  if (!industry && !scenario) return null;
-  return <ul className="lb-tags">{industry && <li>{industry}</li>}{scenario && <li>{scenario}</li>}</ul>;
-}
-
 function Card({ item, progress, mentors }: { item: Item; progress?: ProgressMap; mentors: Record<string, MentorName> }) {
   const kind = KINDS.find((k) => k.id === item.kind)!.one;
   if (item.guide) {
@@ -57,18 +51,13 @@ function Card({ item, progress, mentors }: { item: Item; progress?: ProgressMap;
       <Link to={`/resources/${r.slug}`} className="rs-card lb-card" data-tone={getPillar(r.pillar)?.tone}>
         <div className="rs-card-cover">
           <img src={RESOURCE_COVERS[r.slug]} alt="" loading="lazy" />
-          <span className="lb-kind"><LansaIcon name="learn" size={14} />{kind}</span>
+          <span className="lb-kind">{kind}</span>
           {mine?.passed && <span className="rs-card-done lb-done"><LansaIcon name="check" size={14} strokeWidth={3} />Completed</span>}
         </div>
         <div className="rs-card-body">
           <h3>{r.title}</h3>
-          <p>{r.kicker}</p>
-          <Tags item={item} />
-          <ul className="rs-card-meta">
-            <li><LansaIcon name="learn" size={16} />{r.readMinutes} min guide</li>
-            <li><LansaIcon name="practice" size={16} />{r.exercise.minutes} min practice</li>
-            <li><LansaIcon name="download" size={16} />PDF</li>
-          </ul>
+          <p className="lb-clamp">{r.kicker}</p>
+          <p className="lb-meta">{r.readMinutes} min read · {r.exercise.minutes} min practice</p>
           {mine && !mine.passed && <span className="rs-card-best">Best so far {mine.best_score} of {mine.total}</span>}
         </div>
       </Link>
@@ -80,18 +69,14 @@ function Card({ item, progress, mentors }: { item: Item; progress?: ProgressMap;
       <Link to={`/content?v=${v.id}`} className="rs-card lb-card" data-tone="blue">
         <div className="rs-card-cover lb-video-cover">
           {thumb ? <img src={thumb} alt="" loading="lazy" /> : <span className="lb-cover-blank" />}
-          <span className="lb-kind"><LansaIcon name="video" size={14} />{kind}</span>
+          <span className="lb-kind">{kind}</span>
           <span className="lb-play" aria-hidden="true" />
         </div>
         <div className="rs-card-body">
           <h3>{v.title}</h3>
           {(v.transformation_promise || v.description) && <p className="lb-clamp">{v.transformation_promise || v.description}</p>}
-          <Tags item={item} />
           {item.source === "mentor" && <Byline mentor={mentors[v.mentor_id ?? ""]} />}
-          <ul className="rs-card-meta">
-            {mins && <li><LansaIcon name="timer" size={16} />{mins}</li>}
-            {v.category && <li>{v.category}</li>}
-          </ul>
+          {(mins || v.category) && <p className="lb-meta">{[mins, v.category].filter(Boolean).join(" · ")}</p>}
         </div>
       </Link>
     );
@@ -102,12 +87,11 @@ function Card({ item, progress, mentors }: { item: Item; progress?: ProgressMap;
     <article className="rs-card lb-card" data-tone="mango">
       <div className="rs-card-cover lb-doc-cover" data-file={d.file_kind}>
         <span className="lb-doc-sheet" aria-hidden="true"><b>{FILE_KIND_LABEL[d.file_kind] ?? "File"}</b><i /><i /><i /></span>
-        <span className="lb-kind"><LansaIcon name="resume" size={14} />{kind}</span>
+        <span className="lb-kind">{kind}</span>
       </div>
       <div className="rs-card-body">
         <h3>{d.title}</h3>
         {d.description && <p className="lb-clamp">{d.description}</p>}
-        <Tags item={item} />
         <Byline mentor={mentors[d.mentor_id]} />
         <div className="lb-doc-foot">
           <span>{FILE_KIND_LABEL[d.file_kind] ?? "File"} · {fileSizeLabel(d.file_size)}</span>

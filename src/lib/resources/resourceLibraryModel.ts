@@ -20,7 +20,7 @@ export const SCENARIOS: TopicOption[] = [
 
 export type LibraryKind = 'guide' | 'document' | 'video';
 export const KINDS: { id: LibraryKind; label: string; one: string }[] = [
-  { id: 'guide', label: 'Guides', one: 'Guide and practice' },
+  { id: 'guide', label: 'Guides', one: 'Guide' },
   { id: 'document', label: 'Documents', one: 'Document' },
   { id: 'video', label: 'Videos', one: 'Video' },
 ];
