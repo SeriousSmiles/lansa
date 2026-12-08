@@ -1,7 +1,6 @@
 import { ReactNode, RefObject } from "react";
 import { PortalPageShell } from "@/components/dashboard/portal/PortalPageShell";
 import { ProfileHeaderActions } from "../ProfileHeaderActions";
-import { AnnouncementBanner } from "@/components/common/AnnouncementBanner";
 import { NativeProfileLayout } from "../native/NativeProfileLayout";
 import { useCompactSeeker } from "@/hooks/useCompactSeeker";
 
@@ -85,7 +84,6 @@ export function ProfilePortalLayout({
       subtitle="Reflect on your story and shape how employers see you. Edits save automatically."
       actions={actions}
     >
-      <AnnouncementBanner />
       {/* No ref={mainContentRef} here, Portal v2 skips the gsap fade-in
           to keep the page render instant and prevent flicker. */}
       <main className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mt-2">

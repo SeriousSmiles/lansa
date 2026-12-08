@@ -56,7 +56,7 @@ export function EmployerDashboardTabs({ businessData, openJobId }: EmployerDashb
   return (
     <div className="ee-fade" key="overview">
       <EmployerPageHeader
-        eyebrow={<>Hiring at {activeOrganization?.name}<span className="ew-chip">Beta</span></>}
+        eyebrow={<>Hiring at {activeOrganization?.name}</>}
         title={`${greeting()}.`}
         subtitle="Here is where your hiring stands today."
       />

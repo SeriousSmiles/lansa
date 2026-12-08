@@ -1,6 +1,5 @@
 import { ReactNode } from "react"
 import { LanguageSwitcher } from "@/components/LanguageSwitcher"
-import { AnnouncementBanner } from "@/components/common/AnnouncementBanner"
 import { type IllustrationName } from "@/components/common/Illustration"
 import authPhoto from "@/assets/photos/auth-willemstad-walk.webp"
 
@@ -15,7 +14,6 @@ interface AuthLayoutProps {
 export function AuthLayout({ children, art = "welcome" }: AuthLayoutProps) {
   return (
     <div className="seeker-theme bg-background flex flex-col min-h-screen">
-      <AnnouncementBanner />
       <div className="relative flex flex-1 items-stretch">
         {/* Phone/tablet: photo backdrop fading into the form canvas */}
         <div className="lg:hidden absolute inset-x-0 top-0 h-[46vh] max-h-[420px] overflow-hidden" aria-hidden="true">

@@ -8,7 +8,6 @@ import { EmployerRail } from "./employer/EmployerRail";
 import { EmployerTopBar } from "./employer/EmployerTopBar";
 
 import { IconHome, IconBook, IconVideo, IconUser, IconBriefcase, IconMessage } from "@tabler/icons-react";
-import { AnnouncementBanner } from "@/components/common/AnnouncementBanner";
 interface DashboardLayoutProps {
   children: React.ReactNode;
   userName: string;
@@ -127,7 +126,6 @@ export function DashboardLayout({ children, userName, email, themeColor, hideTop
     <>
       {!hideTopNav && (
         <div className={`sticky top-0 z-40 transition-transform duration-300 ${isEmployer ? 'md:hidden ' : ''}${navHidden ? '-translate-y-full' : 'translate-y-0'}`}>
-          <AnnouncementBanner />
           <TopNavbar 
             items={menuItems}
             userName={userName}

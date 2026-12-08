@@ -4,7 +4,6 @@ import { LansaIcon } from "@/components/common/LansaIcon";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { OrganizationSwitcher } from "@/components/organization/OrganizationSwitcher";
-import { AnnouncementBanner } from "@/components/common/AnnouncementBanner";
 import { useOrgPermissions } from "@/hooks/useOrgPermissions";
 
 /** Slim utility bar beside the employer menu: company switcher, the one global "Post a job" action, alerts and language. */
@@ -13,7 +12,6 @@ export function EmployerTopBar() {
   const { canCreateJobs } = useOrgPermissions();
   return (
     <div className="employer-theme er-top">
-      <AnnouncementBanner />
       <div className="er-top-row">
         <div className="min-w-0"><OrganizationSwitcher /></div>
         <div className="flex items-center gap-2">

@@ -33,7 +33,6 @@ export function EmployerTopNavbar() {
         <div className="flex items-center space-x-6">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-foreground">Lansa for Business</span>
-            <Badge variant="secondary" className="text-xs">Beta</Badge>
           </div>
           
           <div className="flex space-x-1">
