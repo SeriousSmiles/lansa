@@ -41,10 +41,10 @@ export function SeekerMenu({ open, onOpenChange }: { open: boolean; onOpenChange
           {SEEKER_MENU.map((group) => (
             <section key={group.title} className="sk-menu-group" data-tone={group.tone} aria-label={group.title}>
               <h3>{group.title}</h3>
-              <div className="sk-drawer-grid">
+              <div className="sk-drawer-grid" style={{ ['--n' as string]: group.items.length }}>
                 {group.items.map((i) => (
                   <button key={i.id} className="sk-drawer-item" aria-current={current === i.id ? 'page' : undefined} onClick={() => go(i.route)}>
-                    <span><LansaIcon name={i.icon as LansaIconName} size={22} /></span>{i.label}
+                    <span><LansaIcon name={i.icon as LansaIconName} size={24} /></span>{i.label}
                   </button>
                 ))}
               </div>
@@ -53,7 +53,7 @@ export function SeekerMenu({ open, onOpenChange }: { open: boolean; onOpenChange
         </div>
         <div className="sk-menu-account">
           <Button variant="ghost" className="sk-menu-logout" onClick={logOut} disabled={signingOut}>
-            <LansaIcon name="logout" size={22} />{signingOut ? 'Logging out…' : 'Log out'}
+            <LansaIcon name="logout" size={20} />{signingOut ? 'Logging out…' : 'Log out'}
           </Button>
           {logoutError && <p role="alert" className="text-sm text-destructive px-3 pb-2">Couldn't log out. Please try again.</p>}
         </div>
