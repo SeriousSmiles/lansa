@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ type LandingNavbarProps = { /** "light" = dark ink over a light hero (home). Def
 
 export const LandingNavbar = ({ tone = "dark" }: LandingNavbarProps = {}) => {
   const navigate = useNavigate();
+  const { pathname, hash } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -25,18 +26,31 @@ export const LandingNavbar = ({ tone = "dark" }: LandingNavbarProps = {}) => {
   const focus = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-transparent rounded-md";
 
   const links = [
-    { label: "How It Works", href: "#how-it-works" },
+    { label: "How It Works", href: "#how-lansa-works" },
     { label: "Pricing", href: "/pricing" },
     { label: "For Business", href: "/for-business" },
   ];
 
+  // The section lives on the home page: scroll there, or go home first and scroll once it has rendered.
+  const scrollToSection = (id: string) => {
+    let tries = 0;
+    const attempt = () => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      else if (tries++ < 40) window.setTimeout(attempt, 50);
+    };
+    attempt();
+  };
+
+  useEffect(() => {
+    if (pathname === "/" && hash.length > 1) scrollToSection(decodeURIComponent(hash.slice(1)));
+  }, [pathname, hash]);
+
   const scrollOrNavigate = (href: string) => {
     setMobileOpen(false);
-    if (href.startsWith("#")) {
-      document.getElementById(href.slice(1))?.scrollIntoView({ behavior: "smooth" });
-    } else {
-      navigate(href);
-    }
+    if (!href.startsWith("#")) return navigate(href);
+    if (pathname === "/") scrollToSection(href.slice(1));
+    else navigate(`/${href}`);
   };
 
   return (

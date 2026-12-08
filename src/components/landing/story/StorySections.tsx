@@ -204,7 +204,7 @@ export function ChapterStory() {
     <section ref={ref} className="relative overflow-hidden bg-background px-6 md:px-12" aria-labelledby="how-lansa-works">
       <div className="mx-auto max-w-7xl pt-14 md:pt-16">
         <p className="mb-4 font-urbanist text-sm font-bold uppercase tracking-[0.25em] text-primary">Behind the curtain</p>
-        <h2 id="how-lansa-works" className="lx-story-giant max-w-4xl text-dashboard-ink">Three steps. <span className="text-primary">One honest shortcut.</span></h2>
+        <h2 id="how-lansa-works" className="scroll-mt-28 lx-story-giant max-w-4xl text-dashboard-ink">Three steps. <span className="text-primary">One honest shortcut.</span></h2>
       </div>
       <div className="sticky top-0 z-20 mx-auto mt-10 h-1 max-w-7xl overflow-hidden rounded-full bg-muted"><motion.div style={{ scaleX: bar }} className="h-full origin-left bg-primary" /></div>
       <div className="mx-auto max-w-7xl">{CHAPTERS.map((c, i) => <Chapter key={c.n} c={c} index={i} />)}</div>
