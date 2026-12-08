@@ -28,19 +28,8 @@ export const matchSummaryService = {
 
     try {
       const { data, error } = await supabase.functions.invoke('generate-match-summary', {
-        body: {
-          employerId,
-          candidateProfile: {
-            user_id: candidateProfile.user_id,
-            name: candidateProfile.name,
-            title: candidateProfile.title,
-            location: candidateProfile.location,
-            skills: candidateProfile.skills,
-            experiences: candidateProfile.experiences,
-            professional_goal: candidateProfile.professional_goal,
-            about_text: candidateProfile.about_text,
-          },
-        },
+        // The server reads the candidate itself; the browser only says who.
+        body: { candidateId: candidateProfile.user_id },
       });
 
       if (error) {

@@ -1,0 +1,1 @@
+CREATE INDEX match_summary_cache_candidate_idx ON public.match_summary_cache (candidate_id);

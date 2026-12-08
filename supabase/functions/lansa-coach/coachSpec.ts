@@ -1,7 +1,9 @@
 /**
- * The LANSA coach contract, shared by the coach function and the app (no imports, so both can load it).
+ * The LANSA coach contract, shared by the coach function and the app (its only import is the shared label list, so both can load it).
  * It fixes what a reply may contain: text, quick answers, and at most a few cards from a closed catalog.
  */
+import { COACH_SIGNALS, MAX_SIGNALS_PER_REPLY, type CoachSignal } from "../_shared/mindSignals.ts";
+
 export const DAILY_REPLY_LIMIT = 15;
 export const MAX_MEMBER_MESSAGE = 600;
 export const MAX_BLOCKS = 3;
@@ -34,12 +36,14 @@ export const COACH_TOPICS = [
 ] as const;
 export type CoachTopic = (typeof COACH_TOPICS)[number];
 
+export { COACH_SIGNALS, MAX_SIGNALS_PER_REPLY, SIGNAL_CONFIRM_AT, type CoachSignal } from "../_shared/mindSignals.ts";
+
 export type CoachBlock =
   | { type: "profile_field"; title: string; body: string; field: CoachField; value: string }
   | { type: "action"; title: string; body: string; action: CoachAction }
   | { type: "tip"; title: string; body: string };
 
-export interface CoachReply { message: string; quick_replies: string[]; blocks: CoachBlock[]; topic: CoachTopic }
+export interface CoachReply { message: string; quick_replies: string[]; blocks: CoachBlock[]; topic: CoachTopic; signals: CoachSignal[] }
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -81,7 +85,9 @@ export function sanitizeReply(raw: unknown): CoachReply | null {
     }
   }
   const topic = (COACH_TOPICS as readonly string[]).includes(r.topic as string) ? (r.topic as CoachTopic) : "other";
-  return { message, quick_replies: quick, blocks, topic };
+  const signals = [...new Set(Array.isArray(r.signals) ? r.signals : [])]
+    .filter((x): x is CoachSignal => typeof x === "string" && x in COACH_SIGNALS).slice(0, MAX_SIGNALS_PER_REPLY);
+  return { message, quick_replies: quick, blocks, topic, signals };
 }
 
 export const repliesLeft = (used: number) => Math.max(0, DAILY_REPLY_LIMIT - Math.max(0, used || 0));
@@ -90,7 +96,7 @@ export const repliesLeft = (used: number) => Math.max(0, DAILY_REPLY_LIMIT - Mat
 export const COACH_REPLY_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["message", "quick_replies", "blocks", "topic"],
+  required: ["message", "quick_replies", "blocks", "topic", "signals"],
   properties: {
     message: { type: "string" },
     quick_replies: { type: "array", items: { type: "string" } },
@@ -111,5 +117,6 @@ export const COACH_REPLY_SCHEMA = {
       },
     },
     topic: { type: "string", enum: [...COACH_TOPICS] },
+    signals: { type: "array", items: { type: "string", enum: Object.keys(COACH_SIGNALS) } },
   },
 } as const;

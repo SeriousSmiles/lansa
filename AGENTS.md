@@ -34,7 +34,7 @@
 
 # Seeker environment
 - Seeker screens wrap in .seeker-theme (same tokens and .ee-* primitives as employers, seeker-only .sk-*); below lg they render native phone layouts (SeekerMobileHome, NativeProfileLayout) while desktop keeps PortalPageShell layouts.
-- Seeker navigation below lg: four tabs around a centre button that opens the shared SeekerMenu; seekerNavModel (tested) maps every path to one slot.
+- Seeker nav below lg: four tabs around a centre button opening SeekerMenu; seekerNavModel (tested) maps every path to one slot.
 - The professional feed is member-authored only (career_posts, private career_post_bookmarks); validation lives in both careerFeedModel and the prepare_career_post trigger, which snapshots only author name and title, so keep them in sync. Photos use private owner-bound career-post-images, persisted center crops and framing, and batched signed reads; the intentionally authenticated career_author_photos RPC returns only existing authors' photos, never wider profile data.
 
 # Public home hero
@@ -79,7 +79,4 @@
 
 # Certification seals
 - Show certification only via common/CertSeals + certSealModel (tested): one seal per passed exam, none otherwise.
-- More rules: AGENTS.md in dashboard/employer and components/resources.
-
-# LANSA coach
-- Coach rules (reply catalog, daily limit, privacy, entry points) live in src/components/coach/AGENTS.md; read it before changing the coach chat, function or tables.
+- More rules: AGENTS.md in dashboard/employer, components/resources, components/coach (coach) and lib/matching (match insights, dossier, coach signals).

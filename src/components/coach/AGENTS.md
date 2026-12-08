@@ -5,3 +5,4 @@
 - The coach never changes a profile itself: a profile_field card saves only when the member taps Save, then fires `lansa:profile-updated` so open profile screens reload.
 - One chat for both entries: CoachLauncher (mounted once in App.tsx, seekers only, button placement from showCoachButtonOn) and the menu both call openCoach from coachStore.
 - Chat UI uses local `.co-*` primitives instead of AI Elements, whose registry targets Tailwind v4/streamed markdown and does not fit this Tailwind v3 structured-card chat.
+- The only thing that leaves a coach conversation is fixed labels from COACH_SIGNALS (_shared/mindSignals.ts), counted in ai_coach_signals through coach_note_signals; never store or forward chat text elsewhere, because the chat is private to the member.

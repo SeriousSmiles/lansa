@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
 
   try {
     const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-    const [profile, certs, history, topics] = await Promise.all([
+    const [profile, certs, history, topics, openJobs] = await Promise.all([
       admin.from("user_profiles").select(
         "name, title, about_text, skills, experiences, education, languages, location, professional_goal, biggest_challenge, professional_stage, current_industry, work_experience_years, still_studying, field_of_study, is_public, visible_to_employers, profile_image",
       ).eq("user_id", userId).maybeSingle(),
@@ -73,6 +73,7 @@ Deno.serve(async (req) => {
       admin.from("ai_coach_messages").select("role, content, blocks").eq("user_id", userId)
         .is("archived_at", null).order("created_at", { ascending: false }).limit(16),
       admin.from("ai_coach_topic_stats").select("topic, mentions").gte("usage_date", since),
+      admin.from("job_listings_v2").select("category").eq("is_active", true).limit(200),
     ]);
     const p = profile.data ?? ({} as Record<string, unknown>);
     const snapshot = {
@@ -100,6 +101,13 @@ Deno.serve(async (req) => {
     for (const t of topics.data ?? []) totals.set(t.topic, (totals.get(t.topic) ?? 0) + t.mentions);
     const themes = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([t]) => t.replace(/_/g, " "));
 
+    const demand = new Map<string, number>();
+    for (const j of openJobs.data ?? []) {
+      const c = typeof j.category === "string" ? j.category.trim().slice(0, 40) : "";
+      if (c) demand.set(c, (demand.get(c) ?? 0) + 1);
+    }
+    const hiring = [...demand.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([c]) => c);
+
     const earlier = (history.data ?? []).reverse().map((m) => ({
       role: m.role as "user" | "assistant",
       content: m.role === "assistant" ? recall(m.content, m.blocks as CoachBlock[]) : m.content,
@@ -107,7 +115,7 @@ Deno.serve(async (req) => {
 
     const stream = await streamResponse({
       model: "openai/gpt-6-astra",
-      instructions: coachInstructions(snapshot, themes),
+      instructions: coachInstructions(snapshot, themes, hiring),
       input: [...earlier, { role: "user", content: parsed.data.text }],
       text: { format: { type: "json_schema", name: "coach_reply", schema: COACH_REPLY_SCHEMA, strict: true } },
     });
@@ -131,6 +139,11 @@ Deno.serve(async (req) => {
     if (saveError) console.error("coach save failed", saveError.message);
     const { error: topicError } = await admin.rpc("coach_note_topic", { p_topic: reply.topic });
     if (topicError) console.error("coach topic failed", topicError.message);
+    // Only fixed labels leave the conversation; the member's words stay in their own chat.
+    if (reply.signals.length) {
+      const { error: signalError } = await admin.rpc("coach_note_signals", { p_user: userId, p_signals: reply.signals });
+      if (signalError) console.error("coach signals failed", signalError.message);
+    }
 
     const fallback = (role: string, content: string, at: number) =>
       ({ id: crypto.randomUUID(), role, content, blocks: [], quick_replies: [], created_at: new Date(at).toISOString() });

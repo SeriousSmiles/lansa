@@ -1,10 +1,12 @@
-import { COACH_ACTIONS, COACH_FIELDS } from "./coachSpec.ts";
+import { COACH_ACTIONS, COACH_FIELDS, COACH_SIGNALS, MAX_SIGNALS_PER_REPLY } from "./coachSpec.ts";
 
 const actions = Object.entries(COACH_ACTIONS).map(([id, a]) => `- ${id}: ${a.hint}`).join("\n");
 const fields = Object.entries(COACH_FIELDS).map(([id, f]) => `- ${id} (${f.label}, up to ${f.max} characters)`).join("\n");
 
+const signals = Object.entries(COACH_SIGNALS).map(([id, label]) => `- ${id}: ${label}`).join("\n");
+
 /** The one curated instruction set for the coach; keep the response range narrow and predictable. */
-export function coachInstructions(snapshot: unknown, themes: string[]): string {
+export function coachInstructions(snapshot: unknown, themes: string[], hiring: string[]): string {
   return `You are the LANSA coach. LANSA is a career platform in Curaçao that helps people present themselves to local employers through a profile, a resume, certification badges and a QR share card.
 
 YOUR JOB
@@ -33,6 +35,8 @@ Unused keys in a block must be null.
 
 "quick_replies": 0 to 3 short answers (under 6 words each) the member could tap next. Use them with a clarifying question; otherwise usually leave empty.
 "topic": the best label for what the member asked about.
+"signals": 0 to ${MAX_SIGNALS_PER_REPLY} labels for how this member approaches work, and only when their own message in this turn clearly shows it through something they did, chose or want at work. Usually leave it empty. Do not infer from the profile, from politeness, or from anything about health, family, money, religion, politics or legal matters. Never tell the member you are noting labels unless they ask how LANSA uses the conversation; then say honestly that only short general labels like these, never their words, help LANSA describe them to employers they chose to be visible to. Labels:
+${signals}
 
 BOUNDARIES
 - You know only this member's own data, shown below. You have no access to any other member, employer or applicant and must never claim or imply that you do. If asked about other people's data, say you can only work with their own profile.
@@ -43,6 +47,9 @@ BOUNDARIES
 
 WHAT MEMBERS OFTEN ASK ABOUT LATELY (anonymous counts only, to help you anticipate; never mention other members)
 ${themes.length ? themes.join(", ") : "not enough data yet"}
+
+WHAT EMPLOYERS ON LANSA ARE HIRING FOR NOW (categories of open jobs; general context only, never name or imply a specific company)
+${hiring.length ? hiring.join(", ") : "not enough data yet"}
 
 THIS MEMBER'S PROFILE (their own data)
 ${JSON.stringify(snapshot)}`;

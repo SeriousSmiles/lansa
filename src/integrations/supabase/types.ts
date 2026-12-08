@@ -123,6 +123,31 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_coach_signals: {
+        Row: {
+          first_seen: string
+          last_seen: string
+          mentions: number
+          signal: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          first_seen?: string
+          last_seen?: string
+          mentions?: number
+          signal: string
+          user_id: string
+        }
+        Update: {
+          first_seen?: string
+          last_seen?: string
+          mentions?: number
+          signal?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_coach_topic_stats: {
         Row: {
           mentions: number
@@ -390,6 +415,37 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      candidate_dossiers: {
+        Row: {
+          built_at: string
+          digest: string
+          facts: NonNullable<Json>
+          mindset: NonNullable<Json>
+          tags: string[]
+          user_id: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          built_at?: string
+          digest: string
+          facts?: NonNullable<Json>
+          mindset?: NonNullable<Json>
+          tags?: string[]
+          user_id: string
+          version: string
+        }
+        Update: {
+          built_at?: string
+          digest?: string
+          facts?: NonNullable<Json>
+          mindset?: NonNullable<Json>
+          tags?: string[]
+          user_id?: string
+          version?: string
+        }
+        Relationships: []
       }
       career_post_bookmarks: {
         Row: {
@@ -1833,6 +1889,34 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      match_summary_cache: {
+        Row: {
+          cache_key: string
+          candidate_id: string
+          created_at: string
+          employer_key: string
+          match_tier: string
+          summary: string
+        }
+        ComputedFields: never
+        Insert: {
+          cache_key: string
+          candidate_id: string
+          created_at?: string
+          employer_key: string
+          match_tier: string
+          summary: string
+        }
+        Update: {
+          cache_key?: string
+          candidate_id?: string
+          created_at?: string
+          employer_key?: string
+          match_tier?: string
+          summary?: string
+        }
+        Relationships: []
       }
       matches: {
         Row: {
@@ -3949,6 +4033,10 @@ export type Database = {
       coach_claim_reply: {
         Args: { p_limit: number; p_user: string }
         Returns: number
+      }
+      coach_note_signals: {
+        Args: { p_signals: string[]; p_user: string }
+        Returns: undefined
       }
       coach_note_topic: { Args: { p_topic: string }; Returns: undefined }
       coach_refund_reply: { Args: { p_user: string }; Returns: undefined }

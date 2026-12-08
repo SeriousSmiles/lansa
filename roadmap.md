@@ -50,3 +50,9 @@
 - [x] Coach function: own-data-only snapshot, curated prompt, structured replies (profile fields, action buttons, tips); real replies checked with an example profile
 - [x] Chat screen with counter, tuck-away button and Everything in LANSA entry (checked with example data, phone and computer)
 - [ ] Verify a real signed-in conversation, saving a suggestion and the daily limit (blocked: user-managed Supabase cannot provide a sandbox session)
+
+## Candidate dossier and coach signals
+- [x] Coach notes fixed "how they approach work" labels (never chat text); also sees which job categories employers are hiring for
+- [x] Candidate dossier + employer context feed the match insight, reused until either side changes (rules tested; real replies checked with an example person)
+- [ ] Verify a signed-in employer opening a candidate's insight twice (blocked: user-managed Supabase cannot provide a sandbox session)
+- [ ] Later: sort the candidate deck by dossier tags against open jobs; show "how they approach work" highlights on candidate cards
