@@ -1,14 +1,10 @@
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, X, Sparkles } from "lucide-react";
-import { AIModal } from "@/components/ai/AIModal";
-import { fetchAISuggestion } from "@/lib/aiHelpers";
-import { toast } from "sonner";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Plus, X } from "lucide-react";
 import { useProfileActionListener } from "@/hooks/useProfileActionListener";
 
 interface SkillsListProps {
@@ -28,22 +24,6 @@ export function SkillsList({
 }: SkillsListProps) {
   const [newSkill, setNewSkill] = useState("");
   const [isAdding, setIsAdding] = useState(false);
-  const [showAI, setShowAI] = useState(false);
-  const [aiResult, setAiResult] = useState<any>(null);
-  const [isLoadingAI, setIsLoadingAI] = useState(false);
-  const [aiUsed, setAiUsed] = useState(false);
-  const [lastAIContent, setLastAIContent] = useState<string>("");
-
-  const currentSkillsString = skills.join(', ');
-
-  useEffect(() => {
-    if (aiUsed && currentSkillsString !== lastAIContent) {
-      setAiUsed(false);
-      setAiResult(null);
-    }
-  }, [currentSkillsString, aiUsed, lastAIContent]);
-
-  const isAIDisabled = aiUsed && currentSkillsString === lastAIContent;
 
   // Deep-link from ProfileCompletionCard: open the Add Skill input.
   useProfileActionListener("skills", () => {
@@ -61,93 +41,12 @@ export function SkillsList({
     }
   };
 
-  const handleAIEnhance = async () => {
-    if (!userId || skills.length === 0) {
-      toast.error("Add some skills first to get AI suggestions");
-      return;
-    }
-
-    setIsLoadingAI(true);
-    setShowAI(true);
-    setAiResult(null);
-
-    try {
-      const result = await fetchAISuggestion({
-        user_id: userId,
-        section: 'Skills',
-        content: skills.join(', '),
-      });
-      setAiResult(result);
-      toast.success("AI suggestion generated!");
-    } catch (error) {
-      console.error("Error generating AI suggestion:", error);
-      toast.error(
-        "AI enhancement temporarily unavailable. Please try again later.",
-        { description: "If this persists, contact support." }
-      );
-      setShowAI(false);
-    } finally {
-      setIsLoadingAI(false);
-    }
-  };
-
-  const handleApplySuggestion = async (suggestion: string) => {
-    const newSkills = suggestion.split(',').map(s => s.trim()).filter(s => s);
-    
-    try {
-      for (const oldSkill of skills) {
-        if (onRemoveSkill) {
-          await onRemoveSkill(oldSkill);
-        }
-      }
-      
-      for (const skill of newSkills) {
-        if (onAddSkill) {
-          await onAddSkill(skill);
-        }
-      }
-      
-      setAiUsed(true);
-      setLastAIContent(newSkills.join(', '));
-      toast.success("Skills replaced with AI suggestions!");
-    } catch (error) {
-      console.error("Error updating skills:", error);
-      toast.error("Failed to update skills");
-    }
-  };
-
   return (
     <Card>
       <CardContent className="pt-6">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-semibold" style={{ color: highlightColor }}>Skills</h3>
           <div className="flex gap-2">
-            {userId && skills.length > 0 && (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={handleAIEnhance}
-                        className="gap-1.5 text-muted-foreground hover:text-primary"
-                        title="Enhance with AI"
-                        disabled={isAIDisabled}
-                      >
-                        <Sparkles className="w-4 h-4" />
-                        <span>AI</span>
-                      </Button>
-                    </span>
-                  </TooltipTrigger>
-                  {isAIDisabled && (
-                    <TooltipContent>
-                      <p>Edit your skills to use AI enhancement again</p>
-                    </TooltipContent>
-                  )}
-                </Tooltip>
-              </TooltipProvider>
-            )}
             {onAddSkill && !isAdding && (
               <Button 
                 variant="ghost" 
@@ -230,17 +129,6 @@ export function SkillsList({
           ))}
         </div>
       </CardContent>
-
-      <AIModal
-        isOpen={showAI}
-        onClose={() => setShowAI(false)}
-        section="Skills"
-        data={skills.join(', ')}
-        aiResult={aiResult}
-        isLoading={isLoadingAI}
-        onEnhance={handleApplySuggestion}
-        disabled={isAIDisabled}
-      />
     </Card>
   );
 }
