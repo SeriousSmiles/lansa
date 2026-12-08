@@ -56,3 +56,11 @@
 - [x] Candidate dossier + employer context feed the match insight, reused until either side changes (rules tested; real replies checked with an example person)
 - [ ] Verify a signed-in employer opening a candidate's insight twice (blocked: user-managed Supabase cannot provide a sandbox session)
 - [ ] Later: sort the candidate deck by dossier tags against open jobs; show "how they approach work" highlights on candidate cards
+
+## Admin environment revamp
+- [x] Correct data sources: admin-only overview and list summaries, admin read access for segment emails, member actions, account type and certification; daily segment snapshots
+- [ ] New admin shell (grouped navigation, Back to app, phone menu) and shared admin look
+- [ ] Rebuild Home, Organizations, Payments and Settings on the corrected numbers; fix Users certified, account type and last seen
+- [ ] Finish Analytics, History, Handbook (Documents) and Support (member lookup + needs-attention lists, no inbox by owner's choice)
+- [ ] CSV exports for members, organizations, jobs, applications, certifications, payments, events and segment history
+- [ ] Verify on phone and desktop with example data; live signed-in admin check stays with the owner

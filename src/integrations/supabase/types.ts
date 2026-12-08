@@ -89,6 +89,28 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_segment_snapshots: {
+        Row: {
+          segment: string
+          snapshot_date: string
+          user_type: string
+          users: number
+        }
+        ComputedFields: never
+        Insert: {
+          segment: string
+          snapshot_date: string
+          user_type: string
+          users: number
+        }
+        Update: {
+          segment?: string
+          snapshot_date?: string
+          user_type?: string
+          users?: number
+        }
+        Relationships: []
+      }
       ai_coach_messages: {
         Row: {
           archived_at: string | null
@@ -4003,6 +4025,15 @@ export type Database = {
       }
     }
     Functions: {
+      admin_capture_segment_snapshot: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      admin_dataset: { Args: { p_kind: string }; Returns: Json }
+      admin_dataset_data: { Args: { p_kind: string }; Returns: Json }
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_overview_data: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_require: { Args: Record<PropertyKey, never>; Returns: undefined }
       assign_user_color: {
         Args: { user_id_param: string }
         Returns: Database["public"]["Enums"]["user_color"]
