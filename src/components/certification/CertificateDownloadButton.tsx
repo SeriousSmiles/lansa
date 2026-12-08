@@ -3,6 +3,7 @@ import { PDFDownloadLink } from "@react-pdf/renderer";
 import { Download, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import CertificateDoc, { CertificateDocProps } from "@/components/pdf/templates/pdf/CertificateDoc";
 import { CertResult, Certification } from "@/types/certification";
 
@@ -36,13 +37,13 @@ export default function CertificateDownloadButton({
     fetchName();
   }, [userId]);
 
-  const btnClass = buttonVariants({ variant: "primary", size: compact ? "default" : "lg" });
+  const btnClass = cn(buttonVariants({ variant: "primary", size: compact ? "default" : "lg" }));
 
   if (loading || !candidateName) {
     return (
       <div className={`${btnClass} opacity-50 pointer-events-none w-full`}>
         <Loader2 className="h-4 w-4 animate-spin" />
-        {compact ? "Preparing…" : "Preparing Certificate…"}
+        {compact ? "Preparing…" : "Preparing certificate…"}
       </div>
     );
   }
@@ -65,7 +66,7 @@ export default function CertificateDownloadButton({
       document={<CertificateDoc {...docProps} />}
       fileName={fileName}
       style={{ textDecoration: "none" }}
-      className={compact ? "w-full" : "flex-1"}
+      className={compact ? "w-full" : "w-full sm:w-auto"}
     >
       {({ loading: pdfLoading }) => (
         <div className={`${btnClass} w-full ${pdfLoading ? "opacity-50 pointer-events-none" : ""}`}>
@@ -77,7 +78,7 @@ export default function CertificateDownloadButton({
           ) : (
             <>
               <Download className="h-4 w-4" />
-              {compact ? "Download" : "Download Certificate"}
+              {compact ? "Download" : "Download certificate"}
             </>
           )}
         </div>

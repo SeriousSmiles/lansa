@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Award, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { CertificateCard } from "./CertificateCard";
 import { CertBadgeBurst } from "./CertBadgeBurst";
 import { CategoryCard } from "./CategoryCard";
 import { StrengthsFocusCard } from "./StrengthsFocusCard";
@@ -23,6 +23,7 @@ export default function ReflectionReport({ resultId, userId }: ReflectionReportP
   const [certification, setCertification] = useState<Certification | null>(null);
   const [showReview, setShowReview] = useState(false);
   const [answers, setAnswers] = useState<any[]>([]);
+  const [holderName, setHolderName] = useState("");
 
   useEffect(() => {
     loadResult();
@@ -60,6 +61,8 @@ export default function ReflectionReport({ resultId, userId }: ReflectionReportP
 
       if (certData) {
         setCertification(certData as any as Certification);
+        const { data: profile } = await supabase.from('user_profiles').select('name').eq('user_id', userId).maybeSingle();
+        setHolderName(((profile as any)?.name || '').trim());
       }
     }
 
@@ -97,8 +100,6 @@ export default function ReflectionReport({ resultId, userId }: ReflectionReportP
 
     setLoading(false);
   };
-
-  const handleDownloadCertificate = () => {}; // replaced by CertificateDownloadButton
 
   if (loading) {
     return (
@@ -154,53 +155,40 @@ export default function ReflectionReport({ resultId, userId }: ReflectionReportP
 
         {/* Mini Report */}
         {miniReport.overall && (
-          <Card className="cz-card border-0 p-8 mb-6">
-            <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
-              <Award className="h-5 w-5 text-accent" />
-              Professional Readiness Report
-            </h3>
-            <div className="space-y-4 leading-relaxed">
+          <section className="cz-card cz-block mb-6">
+            <h3 className="cz-block-title">Professional readiness <strong>report</strong></h3>
+            <div className="cz-prose">
               <p>{miniReport.overall}</p>
-              <p>{miniReport.categories}</p>
-              <p>{miniReport.forward}</p>
+              {miniReport.categories && <p>{miniReport.categories}</p>}
+              {miniReport.forward && <p>{miniReport.forward}</p>}
             </div>
-          </Card>
+          </section>
         )}
 
-        {/* Certification Details */}
-        {certification && (
-          <Card className="cz-card border-0 p-6 mb-6">
-            <h4 className="font-bold mb-3">Certification details</h4>
-            <div className="space-y-2 text-sm">
-              <p><strong>Level:</strong> {(certification.level as any) === 'high_performer' ? 'High Performer' : 'Standard'}</p>
-              <p><strong>Verification Code:</strong> <code className="bg-background px-2 py-1 rounded">{certification.verification_code}</code></p>
-              <p><strong>Issued:</strong> {new Date(certification.date_issued).toLocaleDateString()}</p>
-            </div>
-          </Card>
+        {/* The certificate */}
+        {result.pass_fail && certification && (
+          <section className="mb-6">
+            <CertificateCard
+              name={holderName || "LANSA member"}
+              sector={result.sector}
+              level={certification.level as any}
+              totalScore={result.total_score}
+              categoryScores={result.category_scores}
+              dateIssued={certification.date_issued}
+              code={certification.verification_code}
+            >
+              <CertificateDownloadButton result={result} certification={certification} userId={userId} />
+              <p className="cz-cert-note">Anyone can check this certificate at lansa.online/verify/{certification.verification_code}</p>
+            </CertificateCard>
+          </section>
         )}
 
         {/* Actions */}
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="cz-actions">
           {answers.length > 0 && (
-            <Button onClick={() => setShowReview(true)} variant="pill-white" className="flex-1" size="lg">
-              Review your answers
-            </Button>
+            <Button onClick={() => setShowReview(true)} variant="pill-white" size="lg">Review your answers</Button>
           )}
-          {result.pass_fail && certification && (
-            <CertificateDownloadButton
-              result={result}
-              certification={certification}
-              userId={userId}
-            />
-          )}
-          <Button 
-            onClick={() => navigate('/certification')}
-            variant="primary"
-            className="flex-1"
-            size="lg"
-          >
-            Back to certifications
-          </Button>
+          <Button onClick={() => navigate('/certification')} variant="primary" size="lg">Back to certifications</Button>
         </div>
       </div>
 

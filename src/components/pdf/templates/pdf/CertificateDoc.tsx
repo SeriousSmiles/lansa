@@ -1,521 +1,211 @@
-import React from 'react';
 import {
-  Document,
-  Page,
-  View,
-  Text,
-  Svg,
-  Circle,
-  Path,
-  Line,
-  Rect,
-  G,
-  StyleSheet,
-  Font,
-} from '@react-pdf/renderer';
+  Document, Page, View, Text, Svg, Circle, Path, Rect, Defs, LinearGradient, RadialGradient, Stop, StyleSheet,
+} from "@react-pdf/renderer";
+import QRCode from "qrcode";
+import { CERT_FONT, registerCertificateFonts } from "@/components/pdf/certificateFonts";
+import {
+  CERT_COLORS as C, certCategoryBars, certIsHighPerformer, certIssuedOn, certLevelLabel, certNameSize, certScore, certSector,
+  certVerifyUrl,
+} from "@/lib/certification/certificateModel";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
 export interface CertificateDocProps {
   candidateName: string;
-  sector: string;           // 'office' | 'service' | 'technical' | 'digital'
-  level: string;            // 'standard' | 'high_performer'
+  sector: string;
+  level: string;
   totalScore: number;
   categoryScores: Record<string, number>;
+  /** Kept for callers; the private feedback report is not printed on the certificate. */
   aiSummary?: string;
-  dateIssued: string;       // ISO string
+  dateIssued: string;
   verificationCode: string;
 }
 
-// ─── Color Palettes ───────────────────────────────────────────────────────────
-const GOLD = {
-  primary: '#B8860B',
-  light: '#DAA520',
-  pale: '#FFF8DC',
-  accent: '#FFD700',
-  dark: '#8B6914',
-};
+const W = 841.89;
+const H = 594.5; // a hair under A4 height so the background never spills onto a second page
 
-const PURPLE = {
-  primary: '#5B2D8E',
-  light: '#7C4DAD',
-  pale: '#F3E8FF',
-  accent: '#9B59D0',
-  dark: '#3D1A6E',
-};
-
-const DARK = '#1A1A2E';
-const DARK2 = '#16213E';
-const OFF_WHITE = '#FAFAF7';
-const MUTED = '#6B7280';
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-function getColors(level: string) {
-  return level === 'high_performer' ? PURPLE : GOLD;
-}
-
-function formatSector(sector: string) {
-  return sector.charAt(0).toUpperCase() + sector.slice(1);
-}
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
-  });
-}
-
-function clamp(v: number) {
-  return Math.min(100, Math.max(0, v));
-}
-
-const CATEGORY_LABELS: Record<string, string> = {
-  mindset: 'Mindset',
-  workplace_intelligence: 'Workplace IQ',
-  performance_habits: 'Performance',
-  applied_thinking: 'Applied Thinking',
-};
-
-// ─── SVG Seal Badge ───────────────────────────────────────────────────────────
-// Tick marks computed as path data (no loops at render time, pre-computed)
-function buildTickPaths(cx: number, cy: number, r1: number, r2: number, count: number): string[] {
-  const paths: string[] = [];
-  for (let i = 0; i < count; i++) {
-    const angle = (i * 360) / count;
-    const rad = (angle * Math.PI) / 180;
-    const x1 = cx + r1 * Math.cos(rad);
-    const y1 = cy + r1 * Math.sin(rad);
-    const x2 = cx + r2 * Math.cos(rad);
-    const y2 = cy + r2 * Math.sin(rad);
-    paths.push(`M ${x1} ${y1} L ${x2} ${y2}`);
+/** Same scalloped outline as the on-screen seal (CertSeals.sealPath), scaled to any centre and size. */
+function scallop(cx: number, cy: number, inner: number, outer: number, n = 16) {
+  const at = (r: number, a: number) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+  const step = (Math.PI * 2) / n;
+  let d = `M${at(inner, -Math.PI / 2)}`;
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + i * step;
+    d += ` Q${at(outer, a + step / 2)} ${at(inner, a + step)}`;
   }
-  return paths;
+  return `${d}Z`;
 }
 
-// Diamond shape at top of seal
-function diamondPath(cx: number, cy: number, size: number) {
-  return `M ${cx} ${cy - size} L ${cx + size * 0.6} ${cy} L ${cx} ${cy + size} L ${cx - size * 0.6} ${cy} Z`;
-}
+// The settled confetti of the CertBadgeBurst moment: angle, distance, shape, colour.
+const PIECES: [number, number, "sq" | "dot", string][] = [
+  [-100, .78, "sq", C.coral], [-72, .9, "dot", C.blue], [-38, .82, "sq", C.mango], [-12, .7, "dot", C.lagoon],
+  [12, .95, "sq", C.mango], [38, .72, "dot", C.lagoon], [62, .86, "sq", C.coral], [88, .92, "dot", C.blue],
+  [116, .8, "sq", C.mango], [142, .88, "dot", C.lagoon], [168, .92, "sq", C.coral], [-166, .76, "dot", C.blue],
+  [-142, .86, "sq", C.mango], [-122, .64, "dot", C.lagoon],
+];
 
-// Checkmark path
-function checkmarkPath(cx: number, cy: number, size: number) {
-  const s = size * 0.35;
-  return `M ${cx - s} ${cy} L ${cx - s * 0.2} ${cy + s * 0.7} L ${cx + s} ${cy - s * 0.7}`;
-}
-
-interface SealProps {
-  level: string;
-  sector: string;
-  score: number;
-}
-
-function LansaSeal({ level, sector, score }: SealProps) {
-  const C = getColors(level);
-  const cx = 85;
-  const cy = 85;
-  const outerR = 78;
-  const middleR = 65;
-  const innerR = 52;
-  const textR = 42;
-
-  // 24 major ticks + 48 minor ticks
-  const majorTicks = buildTickPaths(cx, cy, outerR - 8, outerR, 24);
-  const minorTicks = buildTickPaths(cx, cy, outerR - 4, outerR, 48);
-
-  const sectorLabel = formatSector(sector).toUpperCase();
-  const levelLabel = level === 'high_performer' ? 'HIGH PERFORMER' : 'CERTIFIED';
-
+function SealBurst({ accent, size }: { accent: string; size: number }) {
+  const h = size / 2;
+  const r = size * 0.3;
   return (
-    <Svg width={170} height={170} viewBox="0 0 170 170">
-      {/* Outer glow ring */}
-      <Circle cx={cx} cy={cy} r={outerR + 2} fill="none" stroke={C.pale} strokeWidth={4} />
-
-      {/* Minor ticks */}
-      {minorTicks.map((d, i) => (
-        <Path key={`mt-${i}`} d={d} stroke={C.light} strokeWidth={0.5} strokeOpacity={0.4} />
-      ))}
-
-      {/* Major ticks */}
-      {majorTicks.map((d, i) => (
-        <Path key={`Mt-${i}`} d={d} stroke={C.primary} strokeWidth={1.2} />
-      ))}
-
-      {/* Outer ring */}
-      <Circle cx={cx} cy={cy} r={outerR} fill="none" stroke={C.primary} strokeWidth={1.5} />
-
-      {/* Middle decorative ring */}
-      <Circle cx={cx} cy={cy} r={middleR} fill="none" stroke={C.light} strokeWidth={0.8} strokeDasharray="3 2" />
-
-      {/* Inner filled circle */}
-      <Circle cx={cx} cy={cy} r={innerR} fill={C.pale} stroke={C.primary} strokeWidth={1.2} />
-
-      {/* Second inner ring for depth */}
-      <Circle cx={cx} cy={cy} r={innerR - 6} fill="none" stroke={C.primary} strokeWidth={0.5} strokeOpacity={0.4} />
-
-      {/* LANSA wordmark */}
-      <G>
-        <Text
-          x={cx}
-          y={cy - 8}
-          style={{ fontSize: 13, fontWeight: 'bold', fill: C.dark, textAnchor: 'middle', fontFamily: 'Helvetica-Bold' } as any}
-        >
-          LANSA
-        </Text>
-      </G>
-
-      {/* Score */}
-      <G>
-        <Text
-          x={cx}
-          y={cy + 10}
-          style={{ fontSize: 18, fontWeight: 'bold', fill: C.primary, textAnchor: 'middle', fontFamily: 'Helvetica-Bold' } as any}
-        >
-          {score}%
-        </Text>
-      </G>
-
-      {/* Sector label */}
-      <G>
-        <Text
-          x={cx}
-          y={cy + 26}
-          style={{ fontSize: 6.5, fill: C.dark, textAnchor: 'middle', fontFamily: 'Helvetica', letterSpacing: 1.5 } as any}
-        >
-          {sectorLabel} SECTOR
-        </Text>
-      </G>
-
-      {/* Level badge text at bottom of seal */}
-      <G>
-        <Rect
-          x={cx - 28}
-          y={cy + 33}
-          width={56}
-          height={11}
-          rx={5}
-          fill={C.primary}
-        />
-        <Text
-          x={cx}
-          y={cy + 41}
-          style={{ fontSize: 5.5, fill: '#FFFFFF', textAnchor: 'middle', fontFamily: 'Helvetica-Bold', letterSpacing: 0.8 } as any}
-        >
-          {levelLabel}
-        </Text>
-      </G>
-
-      {/* Diamond accent at top */}
-      <Path d={diamondPath(cx, cy - outerR - 6, 5)} fill={C.accent} stroke={C.primary} strokeWidth={0.5} />
-
-      {/* Diamond accents at sides */}
-      <Path d={diamondPath(cx - outerR - 6, cy, 3.5)} fill={C.accent} stroke={C.primary} strokeWidth={0.5} />
-      <Path d={diamondPath(cx + outerR + 6, cy, 3.5)} fill={C.accent} stroke={C.primary} strokeWidth={0.5} />
-
-      {/* Bottom diamond */}
-      <Path d={diamondPath(cx, cy + outerR + 6, 3.5)} fill={C.accent} stroke={C.primary} strokeWidth={0.5} />
+    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      {PIECES.map(([deg, dist, shape, color], i) => {
+        const a = (deg * Math.PI) / 180;
+        const s = size * (shape === "sq" ? 0.062 : 0.05) * (i % 3 === 0 ? 1.25 : 1);
+        const x = h + Math.cos(a) * dist * h * 0.92;
+        const y = h + Math.sin(a) * dist * h * 0.92;
+        if (shape === "dot") return <Circle key={i} cx={x} cy={y} r={s / 2} fill={color} />;
+        // A tilted square drawn as a path: rotate transforms are unreliable in PDF output.
+        const rot = (((i * 37) % 90) * Math.PI) / 180;
+        const k = s * 0.42;
+        const pts = [0, 1, 2, 3].map((q) => `${(x + k * Math.SQRT2 * Math.cos(rot + Math.PI / 4 + (q * Math.PI) / 2)).toFixed(2)} ${(y + k * Math.SQRT2 * Math.sin(rot + Math.PI / 4 + (q * Math.PI) / 2)).toFixed(2)}`);
+        return <Path key={i} d={`M${pts.join(" L")}Z`} fill={color} stroke={color} strokeWidth={s * 0.16} strokeLinejoin="round" />;
+      })}
+      <Path d={scallop(h, h + 3, r * 0.8, r * 1.05)} fill={accent} opacity={0.22} />
+      <Path d={scallop(h, h, r * 0.8, r * 1.05)} fill={accent} />
+      <Circle cx={h} cy={h} r={r * 0.55} fill="none" stroke="#FFFFFF" strokeWidth={r * 0.095} />
+      <Path d={`M${h - r * 0.28} ${h + r * 0.025} l${r * 0.2} ${r * 0.2} l${r * 0.375} ${-r * 0.417}`} fill="none" stroke="#FFFFFF" strokeWidth={r * 0.16} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
 
-// ─── Category Score Bar ───────────────────────────────────────────────────────
-interface ScoreBarProps {
-  label: string;
-  score: number;
-  color: string;
-  width: number;
-}
-
-function ScoreBar({ label, score, color, width }: ScoreBarProps) {
-  const barWidth = width - 90;
-  const filled = (clamp(score) / 100) * barWidth;
-
+function VerifyQr({ value, size }: { value: string; size: number }) {
+  const qr = QRCode.create(value, { errorCorrectionLevel: "M" });
+  const n = qr.modules.size;
+  const data = qr.modules.data;
+  let d = "";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (data[y * n + x]) d += `M${x} ${y}h1v1h-1z`;
   return (
-    <View style={{ marginBottom: 7 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 3 }}>
-        <Text style={{ fontSize: 8, color: MUTED, width: 90, fontFamily: 'Helvetica' }}>
-          {label}
-        </Text>
-        <Text style={{ fontSize: 8, color: DARK, fontFamily: 'Helvetica-Bold', marginLeft: 4 }}>
-          {score}%
-        </Text>
-      </View>
-      <View style={{ flexDirection: 'row', height: 5, width: barWidth, backgroundColor: '#E5E7EB', borderRadius: 3 }}>
-        <View style={{ width: filled, backgroundColor: color, borderRadius: 3 }} />
-      </View>
-    </View>
+    <Svg width={size} height={size} viewBox={`0 0 ${n} ${n}`}>
+      <Path d={d} fill={C.ink} />
+    </Svg>
   );
 }
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
-  page: {
-    flexDirection: 'row',
-    backgroundColor: OFF_WHITE,
-    fontFamily: 'Helvetica',
-  },
-  // LEFT PANEL
-  leftPanel: {
-    width: 210,
-    backgroundColor: DARK,
-    padding: 28,
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  leftTop: {
-    alignItems: 'center',
-  },
-  brandName: {
-    fontSize: 10,
-    color: '#9CA3AF',
-    letterSpacing: 3,
-    marginBottom: 20,
-    fontFamily: 'Helvetica',
-  },
-  // RIGHT PANEL
-  rightPanel: {
-    flex: 1,
-    padding: 40,
-    flexDirection: 'column',
-    justifyContent: 'space-between',
-  },
-  // Certificate header
-  certifiesText: {
-    fontSize: 11,
-    color: MUTED,
-    letterSpacing: 2,
-    marginBottom: 6,
-    fontFamily: 'Helvetica',
-  },
-  candidateName: {
-    fontSize: 28,
-    fontFamily: 'Helvetica-Bold',
-    color: DARK,
-    marginBottom: 4,
-    letterSpacing: -0.5,
-  },
-  divider: {
-    height: 2,
-    width: 60,
-    marginVertical: 10,
-  },
-  hasCompletedText: {
-    fontSize: 10,
-    color: MUTED,
-    letterSpacing: 1.5,
-    marginBottom: 6,
-    fontFamily: 'Helvetica',
-  },
-  certTitle: {
-    fontSize: 15,
-    fontFamily: 'Helvetica-Bold',
-    color: DARK,
-    letterSpacing: 0.5,
-    marginBottom: 20,
-  },
-  // AI Summary
-  summaryText: {
-    fontSize: 9.5,
-    color: '#4B5563',
-    fontStyle: 'italic',
-    lineHeight: 1.6,
-    marginTop: 6,
-    fontFamily: 'Helvetica',
-  },
-  // Footer
-  footerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    marginTop: 12,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-  },
-  footerLabel: {
-    fontSize: 7.5,
-    color: MUTED,
-    letterSpacing: 1,
-    fontFamily: 'Helvetica',
-    marginBottom: 2,
-  },
-  footerValue: {
-    fontSize: 8.5,
-    color: DARK,
-    fontFamily: 'Helvetica-Bold',
-  },
-  verifyUrl: {
-    fontSize: 7.5,
-    color: MUTED,
-    fontFamily: 'Helvetica',
-  },
-  // Left panel stat
-  statLabel: {
-    fontSize: 7,
-    color: '#9CA3AF',
-    letterSpacing: 1.5,
-    textAlign: 'center',
-    fontFamily: 'Helvetica',
-    marginTop: 14,
-    marginBottom: 4,
-  },
-  statRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 8,
-  },
-  statDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-  },
-  statText: {
-    fontSize: 8,
-    color: '#D1D5DB',
-    fontFamily: 'Helvetica',
-  },
-  accentLine: {
-    height: 3,
-    width: 30,
-    borderRadius: 2,
-    marginVertical: 8,
-  },
+// The LANSA mark (src/assets/lansa-icon.svg).
+const MARK = "M192.24 79.4297C193.315 79.378 194.225 80.1786 194.299 81.2402C198.281 138.256 162.444 200.998 115.64 252.745C114.934 253.525 113.633 252.82 113.889 251.805C117.96 235.652 118.604 221.288 115.821 208.71C93.5583 244.629 41.4624 272.184 3.17969 277.964C0.382 278.386 -1.09487 275.081 0.960938 273.157C53.6288 223.883 72.3362 202.174 90.2139 174.143C63.9967 188.005 42.3342 197.788 22.0967 201.218C19.9215 201.586 18.2139 199.482 18.9463 197.424C51.7491 105.252 130.72 82.3892 192.24 79.4297ZM115.171 0C134.911 0 150.914 16.8916 150.914 37.7285C150.914 58.5656 134.911 75.458 115.171 75.458C95.4306 75.4579 79.4277 58.5655 79.4277 37.7285C79.4279 16.8917 95.4307 0.00010895 115.171 0Z";
+
+const s = StyleSheet.create({
+  page: { fontFamily: CERT_FONT, color: C.ink, backgroundColor: C.sky },
+  bg: { position: "absolute", top: 0, left: 0 },
+  card: { position: "absolute", top: 30, left: 30, right: 30, bottom: 30, borderRadius: 30, backgroundColor: C.paper, flexDirection: "row", padding: 14 },
+  main: { flex: 1, paddingTop: 26, paddingBottom: 22, paddingLeft: 34, paddingRight: 30, justifyContent: "space-between" },
+  brand: { flexDirection: "row", alignItems: "center" },
+  brandWord: { fontWeight: 900, fontSize: 15, letterSpacing: 2.4, marginLeft: 8 },
+  eyebrow: { fontWeight: 700, fontSize: 8.5, letterSpacing: 1.6, color: C.blue },
+  certifies: { fontWeight: 200, fontSize: 17, marginTop: 12 },
+  name: { fontWeight: 900, letterSpacing: -1, lineHeight: 1.08, marginTop: 2 },
+  earned: { fontWeight: 200, fontSize: 21, letterSpacing: -0.4, lineHeight: 1.2, marginTop: 8 },
+  strong: { fontWeight: 900 },
+  bars: { flexDirection: "row", flexWrap: "wrap", marginTop: 4 },
+  bar: { width: "50%", paddingRight: 22, marginTop: 11 },
+  barHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 5 },
+  barLabel: { fontWeight: 500, fontSize: 9.5, color: C.inkSoft },
+  barScore: { fontWeight: 900, fontSize: 12 },
+  track: { height: 6, borderRadius: 3, backgroundColor: C.sky },
+  fill: { height: 6, borderRadius: 3 },
+  foot: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
+  footLabel: { fontWeight: 700, fontSize: 7, letterSpacing: 1.2, color: C.inkSoft, marginBottom: 3 },
+  footValue: { fontWeight: 700, fontSize: 10.5 },
+  side: { width: 232, borderRadius: 20, backgroundColor: C.sky, alignItems: "center", justifyContent: "space-between", paddingTop: 10, paddingBottom: 18 },
+  scoreLabel: { fontWeight: 700, fontSize: 7.5, letterSpacing: 1.4, color: C.inkSoft },
+  score: { fontWeight: 200, fontSize: 58, letterSpacing: -1.5 },
+  pill: { marginTop: 6, paddingVertical: 5, paddingHorizontal: 13, borderRadius: 20, fontWeight: 900, fontSize: 9 },
+  qrBox: { flexDirection: "row", alignItems: "center", backgroundColor: C.paper, borderRadius: 14, padding: 9, width: 196 },
+  qrText: { marginLeft: 10, flex: 1 },
 });
 
-// ─── Main Document ────────────────────────────────────────────────────────────
-export default function CertificateDoc({
-  candidateName,
-  sector,
-  level,
-  totalScore,
-  categoryScores,
-  aiSummary,
-  dateIssued,
-  verificationCode,
-}: CertificateDocProps) {
-  const C = getColors(level);
-  const sectorUpper = `${formatSector(sector)} SECTOR PROFESSIONAL CERTIFICATION`;
-  const levelDisplay = level === 'high_performer' ? 'High Performer' : 'Certified';
-  const truncatedSummary = aiSummary ? aiSummary.slice(0, 220) : null;
-
-  // Build category score bars from the known categories
-  const knownCategories = ['mindset', 'workplace_intelligence', 'performance_habits', 'applied_thinking'];
-  const scoreBars = knownCategories
-    .filter(k => categoryScores[k] !== undefined)
-    .map(k => ({
-      label: CATEGORY_LABELS[k] || k,
-      score: Math.round(categoryScores[k]),
-    }));
-
-  // If category keys don't match, try any available
-  const fallbackBars = Object.entries(categoryScores).slice(0, 4).map(([k, v]) => ({
-    label: CATEGORY_LABELS[k] || k.replace(/_/g, ' '),
-    score: Math.round(v),
-  }));
-
-  const bars = scoreBars.length > 0 ? scoreBars : fallbackBars;
+export default function CertificateDoc({ candidateName, sector, level, totalScore, categoryScores, dateIssued, verificationCode }: CertificateDocProps) {
+  registerCertificateFonts();
+  const sec = certSector(sector);
+  const name = (candidateName || "").trim() || "LANSA member";
+  const bars = certCategoryBars(categoryScores);
+  const high = certIsHighPerformer(level);
 
   return (
-    <Document title={`Lansa Certificate, ${candidateName}`} author="Lansa">
-      <Page size="A4" orientation="landscape" style={styles.page}>
-        {/* ── LEFT PANEL ── */}
-        <View style={styles.leftPanel}>
-          <View style={styles.leftTop}>
-            <Text style={styles.brandName}>LANSA</Text>
+    <Document title={`LANSA ${sec.name} certificate, ${name}`} author="LANSA" subject={`${sec.name} Professional Certification`}>
+      <Page size="A4" orientation="landscape" style={s.page}>
+        <Svg style={s.bg} width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+          <Defs>
+            <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={C.skyDeep} />
+              <Stop offset="0.55" stopColor={C.sky} />
+              <Stop offset="1" stopColor={C.skyPale} />
+            </LinearGradient>
+            <RadialGradient id="lagoon" cx="0.5" cy="0.5" r="0.5">
+              <Stop offset="0" stopColor={C.lagoon} stopOpacity={0.3} />
+              <Stop offset="1" stopColor={C.lagoon} stopOpacity={0} />
+            </RadialGradient>
+            <RadialGradient id="mango" cx="0.5" cy="0.5" r="0.5">
+              <Stop offset="0" stopColor={C.mango} stopOpacity={0.26} />
+              <Stop offset="1" stopColor={C.mango} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Rect x={0} y={0} width={W} height={H} fill="url(#sky)" />
+          <Circle cx={W - 90} cy={0} r={330} fill="url(#lagoon)" />
+          <Circle cx={40} cy={H} r={300} fill="url(#mango)" />
+        </Svg>
 
-            {/* SVG Seal */}
-            <LansaSeal level={level} sector={sector} score={totalScore} />
-
-            <Text style={styles.statLabel}>PERFORMANCE LEVEL</Text>
-
-            {/* Accent line */}
-            <View style={[styles.accentLine, { backgroundColor: C.accent }]} />
-
-            {/* Level display */}
-            <View style={[styles.statRow, { justifyContent: 'center' }]}>
-              <View style={[styles.statDot, { backgroundColor: C.accent }]} />
-              <Text style={[styles.statText, { fontSize: 9, color: C.light }]}>
-                {levelDisplay.toUpperCase()}
-              </Text>
+        <View style={s.card}>
+          <View style={s.main}>
+            <View style={s.brand}>
+              <Svg width={13} height={18.5} viewBox="0 0 195 278"><Path d={MARK} fill={C.ink} /></Svg>
+              <Text style={s.brandWord}>LANSA</Text>
             </View>
 
-            <View style={[styles.statRow, { justifyContent: 'center', marginTop: 4 }]}>
-              <View style={[styles.statDot, { backgroundColor: '#6B7280' }]} />
-              <Text style={styles.statText}>{formatSector(sector)} Sector</Text>
-            </View>
-          </View>
-
-          {/* Bottom left, verify code */}
-          <View style={{ alignItems: 'center' }}>
-            <Text style={{ fontSize: 6.5, color: '#6B7280', letterSpacing: 0.8, textAlign: 'center', fontFamily: 'Helvetica' }}>
-              VERIFICATION CODE
-            </Text>
-            <Text style={{ fontSize: 8, color: '#D1D5DB', fontFamily: 'Helvetica-Bold', marginTop: 2, letterSpacing: 1.5 }}>
-              {verificationCode}
-            </Text>
-          </View>
-        </View>
-
-        {/* ── RIGHT PANEL ── */}
-        <View style={styles.rightPanel}>
-          {/* Header */}
-          <View>
-            <Text style={styles.certifiesText}>THIS CERTIFIES THAT</Text>
-            <Text style={styles.candidateName}>{candidateName}</Text>
-            <View style={[styles.divider, { backgroundColor: C.primary }]} />
-            <Text style={styles.hasCompletedText}>HAS SUCCESSFULLY COMPLETED</Text>
-            <Text style={styles.certTitle}>{sectorUpper}</Text>
-          </View>
-
-          {/* Category Scores */}
-          <View style={{ flex: 1, justifyContent: 'center' }}>
-            <Text style={{ fontSize: 8, color: MUTED, letterSpacing: 1.5, marginBottom: 10, fontFamily: 'Helvetica' }}>
-              CATEGORY PERFORMANCE
-            </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {bars.map((b, i) => (
-                <View key={i} style={{ width: '47%' }}>
-                  <ScoreBar
-                    label={b.label}
-                    score={b.score}
-                    color={C.primary}
-                    width={270}
-                  />
-                </View>
-              ))}
-            </View>
-
-            {/* AI Summary */}
-            {truncatedSummary && (
-              <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#E5E7EB' }}>
-                <Text style={styles.summaryText}>"{truncatedSummary}"</Text>
-              </View>
-            )}
-          </View>
-
-          {/* Footer */}
-          <View style={styles.footerRow}>
             <View>
-              <Text style={styles.footerLabel}>DATE ISSUED</Text>
-              <Text style={styles.footerValue}>{formatDate(dateIssued)}</Text>
+              <Text style={s.eyebrow}>{`${sec.name} Professional Certification`.toUpperCase()}</Text>
+              <Text style={s.certifies}>This certifies that</Text>
+              <Text style={[s.name, { fontSize: certNameSize(name) }]} hyphenationCallback={(w) => [w]}>{name}</Text>
+              <Text style={s.earned}>
+                is <Text style={s.strong}>LANSA certified</Text> for <Text style={[s.strong, { color: sec.accent }]}>{sec.name.toLowerCase()}</Text> work.
+              </Text>
             </View>
-            <View style={{ alignItems: 'center' }}>
-              {/* Decorative seal line */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <View style={{ width: 30, height: 1, backgroundColor: C.primary }} />
-                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.accent }} />
-                <View style={{ width: 30, height: 1, backgroundColor: C.primary }} />
+
+            <View>
+              <Text style={s.footLabel}>RESULTS BY SKILL AREA</Text>
+              <View style={s.bars}>
+                {bars.map((b) => (
+                  <View key={b.key} style={s.bar}>
+                    <View style={s.barHead}>
+                      <Text style={s.barLabel}>{b.label}</Text>
+                      <Text style={s.barScore}>{b.score}%</Text>
+                    </View>
+                    <View style={s.track}><View style={[s.fill, { width: `${Math.max(b.score, 3)}%`, backgroundColor: sec.accent }]} /></View>
+                  </View>
+                ))}
               </View>
-              <Text style={{ fontSize: 7, color: MUTED, marginTop: 4, fontFamily: 'Helvetica', letterSpacing: 0.5 }}>
-                Issued by Lansa Professional Certification
-              </Text>
             </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <Text style={styles.footerLabel}>VERIFY AT</Text>
-              <Text style={styles.footerValue}>lansa.online/verify/{verificationCode}</Text>
-              <Text style={[styles.verifyUrl, { marginTop: 2 }]}>
-                lansa.online
-              </Text>
+
+            <View style={s.foot}>
+              <View>
+                <Text style={s.footLabel}>ISSUED</Text>
+                <Text style={s.footValue}>{certIssuedOn(dateIssued)}</Text>
+              </View>
+              <View>
+                <Text style={s.footLabel}>CERTIFICATE NUMBER</Text>
+                <Text style={s.footValue}>{verificationCode}</Text>
+              </View>
+              <View style={{ alignItems: "flex-end" }}>
+                <Text style={s.footLabel}>ISSUED BY</Text>
+                <Text style={s.footValue}>LANSA, Curaçao</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={s.side}>
+            <SealBurst accent={sec.accent} size={212} />
+            <View style={{ alignItems: "center", marginTop: -14 }}>
+              <Text style={s.scoreLabel}>TOTAL SCORE</Text>
+              <View style={{ height: 68, width: 200, alignItems: "center", justifyContent: "center" }}><Text style={s.score}>{`${certScore(totalScore)}%`}</Text></View>
+              <Text style={[s.pill, high ? { backgroundColor: C.mango, color: C.ink } : { backgroundColor: C.paper, color: C.ink }]}>{certLevelLabel(level)}</Text>
+            </View>
+            <View style={s.qrBox}>
+              <VerifyQr value={certVerifyUrl(verificationCode)} size={52} />
+              <View style={s.qrText}>
+                <Text style={[s.footLabel, { marginBottom: 2 }]}>SCAN TO VERIFY</Text>
+                <Text style={{ fontWeight: 500, fontSize: 7.5, lineHeight: 1.35, color: C.ink }}>lansa.online/verify/</Text>
+                <Text style={{ fontWeight: 900, fontSize: 8.5, color: C.ink }}>{verificationCode}</Text>
+              </View>
             </View>
           </View>
         </View>

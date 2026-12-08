@@ -1,39 +1,32 @@
-import { Card } from "@/components/ui/card";
+import { CERT_CATEGORIES, certScore } from "@/lib/certification/certificateModel";
 
 interface CategoryCardProps {
-  category: 'mindset' | 'workplace_intelligence' | 'performance_habits' | 'applied_thinking';
+  category: string;
   score: number;
   summary: string;
   nextStep: string;
 }
 
+const LABELS = Object.fromEntries(CERT_CATEGORIES);
+
 export function CategoryCard({ category, score, summary, nextStep }: CategoryCardProps) {
-  const getColor = (score: number) => {
-    if (score >= 80) return 'text-green-600 bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-900';
-    if (score >= 70) return 'text-amber-600 bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900';
-    return 'text-rose-600 bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900';
-  };
-
-  const labels: Record<string, string> = {
-    mindset: 'Mindset (Accountability)',
-    workplace_intelligence: 'Workplace Intelligence',
-    performance_habits: 'Performance Habits',
-    applied_thinking: 'Applied Thinking',
-  };
-
+  const value = certScore(score);
+  const tone = value >= 80 ? "strong" : value >= 70 ? "steady" : "grow";
+  const label = LABELS[category] || String(category || "").replace(/_/g, " ");
   return (
-    <Card className={`p-4 sm:p-6 border-2 ${getColor(score)}`}>
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-base sm:text-lg font-bold">{labels[category]}</h3>
-        <span className="text-2xl sm:text-3xl font-bold">{score}%</span>
+    <article className="cz-card cz-skill" data-tone={tone}>
+      <div className="cz-skill-head">
+        <h3>{label}</h3>
+        <p>{value}%</p>
       </div>
-      
-      <p className="text-xs sm:text-sm leading-relaxed mb-4">{summary}</p>
-      
-      <div className="bg-background/50 rounded-lg p-3">
-        <p className="text-xs font-medium mb-1">💡 Next Step:</p>
-        <p className="text-xs sm:text-sm font-medium">{nextStep}</p>
-      </div>
-    </Card>
+      <div className="cz-track" role="img" aria-label={`${label} ${value}%`}><i style={{ width: `${value}%` }} /></div>
+      {summary && <p className="cz-skill-text">{summary}</p>}
+      {nextStep && (
+        <div className="cz-next">
+          <span className="cz-label">Next step</span>
+          <p>{nextStep}</p>
+        </div>
+      )}
+    </article>
   );
 }

@@ -4240,6 +4240,7 @@ export type Database = {
           total_updated: number
         }[]
       }
+      verify_certification: { Args: { p_code: string }; Returns: Json }
     }
     Enums: {
       app_role:

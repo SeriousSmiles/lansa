@@ -1809,6 +1809,79 @@
 .cz-exam { background: linear-gradient(180deg, hsl(var(--cz-sky)), hsl(var(--background)) 60%); }
 .cz-question { font: 800 clamp(19px, 2.6vw, 26px)/1.3 'Urbanist', sans-serif; color: hsl(var(--cz-ink)); max-width: 60ch; margin: 0 auto 22px; text-align: center; }
 
+/* Certification documents: the on-screen certificate (results + public verification), skill cards and answer review. */
+.cz-cert { display: grid; gap: 0; padding: 12px; overflow: hidden; text-align: left; }
+@media (min-width: 860px) { .cz-cert { grid-template-columns: minmax(0, 1fr) 280px; } }
+.cz-cert-main { min-width: 0; padding: 22px 16px 24px; display: grid; gap: 26px; align-content: space-between; }
+@media (min-width: 860px) { .cz-cert-main { padding: 30px 34px 28px 30px; gap: 34px; } }
+.cz-cert-brand { display: flex; align-items: center; gap: 8px; font: 900 15px/1 'Urbanist', sans-serif; letter-spacing: .16em; color: hsl(var(--cz-ink)); }
+.cz-cert-brand img { height: 20px; width: auto; }
+.cz-cert .cz-eyebrow { margin-bottom: 12px; }
+.cz-cert-pre { font: 200 20px/1.2 'Urbanist', sans-serif; color: hsl(var(--cz-ink)); }
+.cz-cert-name { margin-top: 2px; font: 900 clamp(30px, 6vw, 52px)/1.05 'Urbanist', sans-serif; letter-spacing: -.03em; color: hsl(var(--cz-ink)); overflow-wrap: anywhere; }
+.cz-cert-line { margin-top: 10px; font: 200 clamp(19px, 3vw, 25px)/1.25 'Urbanist', sans-serif; letter-spacing: -.015em; color: hsl(var(--cz-ink)); }
+.cz-cert-line strong { font-weight: 900; }
+.cz-cert-line .cz-cert-accent { color: hsl(var(--cz-accent)); }
+.cz-label { font: 700 10.5px/1 'Urbanist', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: hsl(var(--cz-ink) / .6); }
+.cz-bars { display: grid; gap: 14px 28px; margin-top: 14px; }
+@media (min-width: 560px) { .cz-bars { grid-template-columns: 1fr 1fr; } }
+.cz-bar-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: 13.5px; color: hsl(var(--cz-ink) / .72); }
+.cz-bar-head strong { font: 900 16px/1 'Urbanist', sans-serif; color: hsl(var(--cz-ink)); }
+.cz-track { height: 8px; border-radius: 8px; background: hsl(var(--cz-sky)); overflow: hidden; }
+.cz-track > i { display: block; height: 100%; min-width: 8px; border-radius: 8px; background: hsl(var(--cz-accent)); }
+.cz-facts { display: grid; gap: 16px 24px; grid-template-columns: 1fr 1fr; }
+@media (min-width: 560px) { .cz-facts { grid-template-columns: repeat(3, auto); justify-content: space-between; } }
+.cz-facts dd { margin-top: 6px; font: 700 15px/1.2 'Urbanist', sans-serif; color: hsl(var(--cz-ink)); overflow-wrap: anywhere; }
+.cz-cert-side { display: grid; justify-items: center; align-content: center; gap: 4px; padding: 14px 16px 26px; border-radius: 20px; background: hsl(var(--cz-sky)); text-align: center; }
+.cz-cert-score { font: 200 68px/1 'Urbanist', sans-serif; letter-spacing: -.03em; color: hsl(var(--cz-ink)); margin-top: 6px; }
+.cz-level { margin-top: 10px; padding: 8px 16px; border-radius: 999px; background: hsl(var(--card)); color: hsl(var(--cz-ink)); font: 800 13px/1 'Urbanist', sans-serif; }
+.cz-level.is-high { background: hsl(var(--lansa-mango)); }
+.cz-cert-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 6px 16px 16px; }
+@media (min-width: 860px) { .cz-cert-actions { grid-column: 1 / -1; padding: 4px 30px 20px; } }
+.cz-cert-actions > * { flex: 0 1 auto; }
+.cz-cert-note { font-size: 13px; line-height: 1.5; color: hsl(var(--cz-ink) / .65); }
+
+.cz-skill { --cz-accent: var(--lansa-coral); padding: 24px; display: grid; gap: 14px; align-content: start; text-align: left; }
+.cz-skill[data-tone="strong"] { --cz-accent: var(--lansa-lagoon); }
+.cz-skill[data-tone="steady"] { --cz-accent: var(--lansa-mango); }
+.cz-skill-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.cz-skill-head h3 { font: 800 19px/1.2 'Urbanist', sans-serif; color: hsl(var(--cz-ink)); }
+.cz-skill-head p { font: 200 40px/1 'Urbanist', sans-serif; letter-spacing: -.03em; color: hsl(var(--cz-ink)); }
+.cz-skill-text { font-size: 14.5px; line-height: 1.6; color: hsl(var(--cz-ink) / .78); }
+.cz-next { padding: 14px 16px; border-radius: 18px; background: hsl(var(--cz-accent) / .1); }
+.cz-next p { margin-top: 7px; font-size: 14.5px; line-height: 1.5; font-weight: 600; color: hsl(var(--cz-ink)); }
+.cz-block { padding: 26px 24px; text-align: left; }
+@media (min-width: 768px) { .cz-block { padding: 32px; } }
+.cz-block-title { font: 200 clamp(24px, 3.4vw, 32px)/1.1 'Urbanist', sans-serif; letter-spacing: -.02em; color: hsl(var(--cz-ink)); margin-bottom: 18px; }
+.cz-block-title strong { font-weight: 800; }
+.cz-prose { display: grid; gap: 14px; font-size: 15.5px; line-height: 1.7; color: hsl(var(--cz-ink) / .82); }
+.cz-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cz-chips li { padding: 8px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: hsl(var(--cz-ink)); background: hsl(var(--lansa-lagoon) / .14); }
+.cz-chips.is-focus li { background: hsl(var(--lansa-mango) / .18); }
+.cz-actions { display: flex; flex-direction: column; gap: 12px; }
+@media (min-width: 640px) { .cz-actions { flex-direction: row; } .cz-actions > * { flex: 1 1 0; } }
+.cz-review { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: linear-gradient(180deg, hsl(215 85% 91%), hsl(var(--cz-sky)) 55%, hsl(215 85% 98%)); }
+.cz-review-in { max-width: 760px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 32px); }
+.cz-review-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.cz-review-top h2 { font: 200 28px/1.1 'Urbanist', sans-serif; letter-spacing: -.02em; color: hsl(var(--cz-ink)); }
+.cz-review-top h2 strong { font-weight: 800; }
+.cz-review-q { font: 800 clamp(19px, 2.6vw, 24px)/1.3 'Urbanist', sans-serif; color: hsl(var(--cz-ink)); margin: 14px 0 20px; }
+.cz-quote { padding: 16px 18px; border-radius: 18px; background: hsl(var(--cz-sky)); }
+.cz-quote p { margin-top: 8px; font-size: 15px; line-height: 1.6; color: hsl(var(--cz-ink)); }
+.cz-points { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 18px 0; }
+.cz-points strong { font: 200 34px/1 'Urbanist', sans-serif; color: hsl(var(--cz-ink)); }
+.cz-points strong b { font-weight: 900; }
+.cz-points span { padding: 7px 14px; border-radius: 999px; font: 800 12.5px/1 'Urbanist', sans-serif; color: hsl(var(--cz-ink)); background: hsl(var(--cz-accent) / .2); }
+.cz-verify { min-height: 100vh; padding: calc(env(safe-area-inset-top) + 28px) 16px 56px; background: radial-gradient(60% 45% at 85% 0%, hsl(var(--lansa-lagoon) / .16), transparent 70%), radial-gradient(50% 45% at 0% 100%, hsl(var(--lansa-mango) / .12), transparent 70%), linear-gradient(180deg, hsl(215 85% 91%), hsl(var(--cz-sky)) 55%, hsl(215 85% 98%)); }
+.cz-verify-in { max-width: 980px; margin: 0 auto; display: grid; gap: 26px; }
+.cz-verify-head { text-align: center; display: grid; justify-items: center; }
+.cz-verify-head .cz-display { font-size: clamp(38px, 7vw, 68px); }
+.cz-verified { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 8px 16px 8px 10px; border-radius: 999px; background: hsl(var(--card)); font: 800 13px/1 'Urbanist', sans-serif; color: hsl(var(--cz-ink)); }
+.cz-verified i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: hsl(var(--lansa-lagoon)); color: hsl(var(--card)); }
+.cz-verify-foot { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.cz-empty-doc { max-width: 520px; margin: 8vh auto 0; padding: 40px 28px; text-align: center; display: grid; gap: 14px; justify-items: center; }
+
+
 /* Dashboard "next step" band: deep navy that blends into LANSA blue and fades out in a soft teal glow. */
 .dash-band { position: relative; overflow: hidden; border-radius: 28px; background:
   radial-gradient(60% 140% at 100% 0%, hsl(var(--lansa-lagoon) / .38), transparent 62%),
