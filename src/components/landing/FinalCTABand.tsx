@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { PillButton } from "./_shared";
+import { ConfettiField } from "@/components/common/BrandConfetti";
 import bg from "@/assets/landing/people/p8-finalcta-hero.jpg";
 
 export const FinalCTABand = () => {
@@ -17,6 +18,7 @@ export const FinalCTABand = () => {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#191f71]/40 via-[#191f71]/70 to-[#191f71]" />
       </div>
+      <span className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-3/5 opacity-80" aria-hidden="true"><ConfettiField count={14} seed={53} layout="ring" /></span>
       <div className="relative mx-auto max-w-[1200px] px-6 md:px-10 py-20 md:py-40">
         <motion.div
           initial={{ opacity: 0, y: 24 }}

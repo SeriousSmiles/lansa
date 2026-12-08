@@ -1,5 +1,9 @@
 import { motion } from "framer-motion";
 import { Gauge, Sparkles } from "lucide-react";
+import { ConfettiField } from "@/components/common/BrandConfetti";
+
+/** The three moments the teaser copy already promises. */
+const STEPS = ["Tell us your role", "See the Curaçao benchmark", "Get your next move"] as const;
 
 export const LeadMagnetTeaser = () => {
   return (
@@ -30,16 +34,25 @@ export const LeadMagnetTeaser = () => {
               </p>
             </div>
             <div className="md:col-span-5">
-              <div className="relative rounded-2xl bg-white/[0.06] border border-white/10 p-6 md:p-8 backdrop-blur">
-                <Gauge className="h-10 w-10 text-primary mb-4" />
-                <div className="space-y-3">
-                  <div className="h-3 w-3/4 rounded-full bg-white/10" />
-                  <div className="h-3 w-1/2 rounded-full bg-white/10" />
-                  <div className="h-3 w-2/3 rounded-full bg-white/10" />
-                </div>
-                <div className="mt-6 inline-flex items-center gap-2 text-xs font-urbanist font-bold text-primary uppercase tracking-wider">
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                  In development
+              <div className="relative">
+                <ConfettiField count={10} seed={67} layout="ring" className="-m-9" />
+                <div className="relative rounded-2xl bg-white/[0.08] border border-white/15 p-6 md:p-8 backdrop-blur">
+                  <div className="flex items-center gap-3">
+                    <Gauge className="h-9 w-9 text-primary" />
+                    <p className="font-urbanist text-lg font-extrabold">How it will work</p>
+                  </div>
+                  <ol className="mt-5 space-y-3">
+                    {STEPS.map((step, n) => (
+                      <li key={step} className="flex items-center gap-3 rounded-xl bg-white/[0.07] px-4 py-3">
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white font-urbanist text-sm font-black text-[#191f71]">{n + 1}</span>
+                        <span className="font-public-sans text-sm text-white/90 md:text-base">{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="mt-6 inline-flex items-center gap-2 text-xs font-urbanist font-bold text-primary uppercase tracking-wider">
+                    <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                    In development
+                  </div>
                 </div>
               </div>
             </div>

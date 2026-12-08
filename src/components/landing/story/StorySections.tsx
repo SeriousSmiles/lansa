@@ -1,3 +1,4 @@
+import { ConfettiField } from "@/components/common/BrandConfetti";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform, useMotionValueEvent, type MotionValue } from "framer-motion";
@@ -202,7 +203,8 @@ export function ChapterStory() {
   const bar = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
   return (
     <section ref={ref} className="relative overflow-hidden bg-background px-6 md:px-12" aria-labelledby="how-lansa-works">
-      <div className="mx-auto max-w-7xl pt-14 md:pt-16">
+      <div className="relative mx-auto max-w-7xl pt-14 md:pt-16">
+        <span className="pointer-events-none absolute right-0 top-10 hidden h-56 w-72 lg:block" aria-hidden="true"><ConfettiField count={12} seed={31} /></span>
         <p className="mb-4 font-urbanist text-sm font-bold uppercase tracking-[0.25em] text-primary">Behind the curtain</p>
         <h2 id="how-lansa-works" className="scroll-mt-28 lx-story-giant max-w-4xl text-dashboard-ink">Three steps. <span className="text-primary">One honest shortcut.</span></h2>
       </div>

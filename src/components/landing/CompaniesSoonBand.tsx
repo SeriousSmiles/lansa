@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { Band, Display, Eyebrow, Lede, PillButton, ImageFrame } from "./_shared";
+import { ConfettiField } from "@/components/common/BrandConfetti";
 import photo from "@/assets/landing/action/shopfront.webp";
 
 export const CompaniesSoonBand = () => {
@@ -42,8 +43,9 @@ export const CompaniesSoonBand = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.7, delay: 0.1 }}
-          className="md:col-span-5"
+          className="relative md:col-span-5"
         >
+          <ConfettiField count={12} seed={41} layout="ring" className="z-10 -m-4" />
           <ImageFrame
             src={photo}
             alt="A colourful local shopfront in Willemstad, ready to welcome new staff"

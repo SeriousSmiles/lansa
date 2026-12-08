@@ -3256,3 +3256,7 @@ textarea.mn-input { resize: vertical; min-height: 110px; line-height: 1.45; }
 .ob-root.mentor-theme .ob-input:focus { border-color: hsl(var(--lansa-lagoon)); box-shadow: 0 0 0 3px hsl(var(--lansa-lagoon) / .22); }
 .ob-mini.is-mentor { background: radial-gradient(70% 90% at 100% 0%, hsl(var(--lansa-lagoon) / .55), transparent 60%), linear-gradient(135deg, hsl(236 63% 22%), hsl(190 65% 24%)); }
 .ob-mini.is-mentor .ob-mini-photo { background: linear-gradient(135deg, hsl(var(--lansa-lagoon)), hsl(190 70% 34%)); }
+
+/* Home hero: the confetti brand pattern sits at the edges, behind the faces and the headline */
+.home-hero-confetti { z-index: 0; opacity: .9; }
+@media (max-width: 767px) { .home-hero-confetti .lx-confetti:nth-child(n+11) { display: none; } }

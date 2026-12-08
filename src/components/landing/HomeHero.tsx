@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Pause, Play } from "lucide-react";
+import { ConfettiField } from "@/components/common/BrandConfetti";
 import { HERO_BUSINESSES, HERO_INTERVAL_MS, NAME_PAIRS } from "./homeHeroContent";
 import curly from "@/assets/landing/hero/curly.webp";
 import navy from "@/assets/landing/hero/navy.webp";
@@ -97,6 +98,7 @@ export function HomeHero() {
 
   return (
     <section className="home-hero" data-paused={!running || undefined} aria-labelledby="home-hero-title">
+      <ConfettiField count={16} seed={5} layout="ring" className="home-hero-confetti" />
       <div className="home-hero-pins" aria-hidden="true">
         {PINS.map((p) => (
           <span
