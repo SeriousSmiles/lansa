@@ -28,6 +28,35 @@ describe("coach replies stay inside the catalog", () => {
     expect(r?.quick_replies).toHaveLength(3);
     expect(r?.topic).toBe("other");
   });
+  it("keeps bounded multi-step plans with approved LANSA actions only", () => {
+    const r = sanitizeReply({
+      message: "Here is your plan", quick_replies: [], topic: "career_change", signals: [],
+      blocks: [{ type: "plan", title: "Move into customer success", body: "Use your current experience first.", steps: [
+        { title: "Sharpen the profile", body: "Show communication evidence.", action: "edit_profile" },
+        { title: "Build the resume", body: "Carry the same evidence across.", action: "open_resume" },
+        { title: "Unsafe destination", body: "This action must be removed.", action: "delete_account" },
+        { title: "Practice", body: "Prepare examples.", action: "open_resources" },
+        { title: "Apply", body: "Choose suitable openings.", action: "browse_jobs" },
+      ] }],
+    });
+    expect(r?.blocks[0].type).toBe("plan");
+    expect(r?.blocks[0].steps).toHaveLength(4);
+    expect(r?.blocks[0].steps[2].action).toBeNull();
+    expect(r?.blocks[0].steps[3].action).toBe("open_resources");
+    expect(r?.blocks[0].steps.map((step) => step.title)).not.toContain("Apply");
+  });
+  it("does not clip complete plan guidance at the old 240-character boundary", () => {
+    const completeSentence = `Choose one real example and explain what happened, what you did next, and how you knew the customer received the help they needed. Keep the details private, check that every claim is accurate, and then use the same evidence in your profile and resume so employers see one clear story. This gives you a practical starting point without inventing experience or requiring a new qualification before you can begin. You decide when it is ready.`;
+    expect(completeSentence.length).toBeGreaterThan(240);
+    const r = sanitizeReply({ message: "Plan", quick_replies: [], topic: "goal", signals: [], blocks: [
+      { type: "plan", title: "A complete plan", body: "", steps: [
+        { title: "First", body: completeSentence, action: "edit_profile" },
+        { title: "Second", body: "Review the result.", action: null },
+      ] },
+    ] });
+    expect(r?.blocks[0].steps[0].body).toBe(completeSentence);
+    expect(r?.blocks[0].steps[0].body.endsWith("ready.")).toBe(true);
+  });
   it("rejects a reply without text", () => {
     expect(sanitizeReply({ message: " ", blocks: [], quick_replies: [], topic: "other" })).toBeNull();
     expect(sanitizeReply("hello")).toBeNull();

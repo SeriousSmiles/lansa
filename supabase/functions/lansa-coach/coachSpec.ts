@@ -7,6 +7,7 @@ import { COACH_SIGNALS, MAX_SIGNALS_PER_REPLY, type CoachSignal } from "../_shar
 export const DAILY_REPLY_LIMIT = 15;
 export const MAX_MEMBER_MESSAGE = 600;
 export const MAX_BLOCKS = 3;
+export const MAX_PLAN_STEPS = 4;
 export const MAX_QUICK_REPLIES = 3;
 
 /** Profile places the coach may suggest text for; the member always confirms before anything is saved. */
@@ -38,10 +39,12 @@ export type CoachTopic = (typeof COACH_TOPICS)[number];
 
 export { COACH_SIGNALS, MAX_SIGNALS_PER_REPLY, SIGNAL_CONFIRM_AT, type CoachSignal } from "../_shared/mindSignals.ts";
 
+export interface CoachPlanStep { title: string; body: string; action: CoachAction | null }
 export type CoachBlock =
   | { type: "profile_field"; title: string; body: string; field: CoachField; value: string }
   | { type: "action"; title: string; body: string; action: CoachAction }
-  | { type: "tip"; title: string; body: string };
+  | { type: "tip"; title: string; body: string }
+  | { type: "plan"; title: string; body: string; steps: CoachPlanStep[] };
 
 export interface CoachReply { message: string; quick_replies: string[]; blocks: CoachBlock[]; topic: CoachTopic; signals: CoachSignal[] }
 
@@ -82,6 +85,18 @@ export function sanitizeReply(raw: unknown): CoachReply | null {
       blocks.push({ type: "action", title: title || COACH_ACTIONS[action].label, body, action });
     } else if (o.type === "tip" && title && body) {
       blocks.push({ type: "tip", title, body });
+    } else if (o.type === "plan" && title) {
+      const steps: CoachPlanStep[] = [];
+      for (const rawStep of Array.isArray(o.steps) ? o.steps : []) {
+        if (steps.length >= MAX_PLAN_STEPS || !rawStep || typeof rawStep !== "object") continue;
+        const step = rawStep as Record<string, unknown>;
+        const stepTitle = text(step.title, 70);
+        const stepBody = text(step.body, 500);
+        if (!stepTitle || !stepBody) continue;
+        const action = typeof step.action === "string" && step.action in COACH_ACTIONS ? step.action as CoachAction : null;
+        steps.push({ title: stepTitle, body: stepBody, action });
+      }
+      if (steps.length >= 2) blocks.push({ type: "plan", title, body, steps });
     }
   }
   const topic = (COACH_TOPICS as readonly string[]).includes(r.topic as string) ? (r.topic as CoachTopic) : "other";
@@ -105,14 +120,27 @@ export const COACH_REPLY_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["type", "title", "body", "field", "value", "action"],
+        required: ["type", "title", "body", "field", "value", "action", "steps"],
         properties: {
-          type: { type: "string", enum: ["profile_field", "action", "tip"] },
+          type: { type: "string", enum: ["profile_field", "action", "tip", "plan"] },
           title: { type: "string" },
           body: { type: "string" },
           field: { type: ["string", "null"], enum: [...Object.keys(COACH_FIELDS), null] },
           value: { type: ["string", "null"] },
           action: { type: ["string", "null"], enum: [...Object.keys(COACH_ACTIONS), null] },
+          steps: {
+            type: ["array", "null"],
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["title", "body", "action"],
+              properties: {
+                title: { type: "string" },
+                body: { type: "string" },
+                action: { type: ["string", "null"], enum: [...Object.keys(COACH_ACTIONS), null] },
+              },
+            },
+          },
         },
       },
     },

@@ -58,6 +58,15 @@ describe("coach repetition guard", () => {
     expect(isRepeatedReply(usefulReply().message, [answer(firstQuestion)])).toBe(false);
   });
 
+  it("keeps the ordered steps and approved actions when recalling a coach plan", () => {
+    const recalled = recallForModel("Here is your plan", [{ type: "plan", title: "Move into customer success", body: "", steps: [
+      { title: "Sharpen the profile", body: "Show evidence.", action: "edit_profile" },
+      { title: "Build the resume", body: "Use the same evidence.", action: "open_resume" },
+    ] }]);
+    expect(recalled).toContain("1. Sharpen the profile (edit_profile)");
+    expect(recalled).toContain("2. Build the resume (open_resume)");
+  });
+
   it("falls forward to an action instead of asking another question", () => {
     const fallback = forwardMoveReply("headline");
     expect(fallback.message).not.toContain("?");

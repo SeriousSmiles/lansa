@@ -73,6 +73,31 @@ export function CoachBlocks({ blocks, userId, profile }: { blocks: CoachBlock[];
             </div>
           );
         }
+        if (b.type === "plan") {
+          return (
+            <div key={i} className="co-card" data-kind="plan">
+              <p className="co-card-eyebrow"><LansaIcon name="coach" size={16} />Your coach plan</p>
+              <p className="co-card-title">{b.title}</p>
+              {b.body && <p className="co-card-body">{b.body}</p>}
+              <ol className="co-plan-steps">
+                {b.steps.map((step, stepIndex) => (
+                  <li key={`${step.title}-${stepIndex}`}>
+                    <span className="co-plan-number" aria-hidden>{stepIndex + 1}</span>
+                    <div className="co-plan-step">
+                      <p className="co-card-title">{step.title}</p>
+                      <p className="co-card-body">{step.body}</p>
+                      {step.action && (
+                        <button type="button" className="co-btn" onClick={() => { closeCoach(); navigate(COACH_ACTION_ROUTES[step.action!]); }}>
+                          <LansaIcon name={ACTION_ICONS[step.action]} size={18} />{COACH_ACTIONS[step.action].label}
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          );
+        }
         if (b.type === "tip") {
           return (
             <div key={i} className="co-card" data-kind="tip">

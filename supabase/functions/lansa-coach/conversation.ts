@@ -43,7 +43,9 @@ export function conversationDirective(history: CoachHistoryMessage[]): string {
 export function recallForModel(content: string, blocks: CoachBlock[] = [], quickReplies: string[] = []): string {
   const notes = (blocks ?? []).map((block) =>
     block.type === "profile_field" ? `[suggested ${block.field}: ${block.value}]`
-      : block.type === "action" ? `[offered button: ${block.action}]` : `[tip: ${block.title}]`);
+      : block.type === "action" ? `[offered button: ${block.action}]`
+        : block.type === "plan" ? `[plan: ${block.title}; ${block.steps.map((step, index) => `${index + 1}. ${step.title}${step.action ? ` (${step.action})` : ""}`).join(" | ")}]`
+          : `[tip: ${block.title}]`);
   if (quickReplies.length) notes.push(`[offered quick replies: ${quickReplies.join(" | ")}]`);
   return [content, ...notes].join("\n");
 }

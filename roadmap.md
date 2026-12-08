@@ -62,6 +62,9 @@
 - [x] Chat screen with counter, tuck-away button and Everything in LANSA entry (checked with example data, phone and computer)
 - [x] Stop repeated questions and near-identical replies after the member has answered; enforce forward progress server-side.
 - [x] Verify the recorded headline exchange, repeated-reply recovery and clarification limit with regression tests and real model replies.
+- [x] Discover today's available models and bring the coach onto the best current Responses model.
+- [x] Deepen the coach's private multi-step reasoning and continuity without weakening member confirmation, privacy or the 15-reply daily limit.
+- [x] Verify complex conversations and model behavior with regression tests and real model replies.
 - [ ] Verify a real signed-in conversation, saving a suggestion and the daily limit (blocked: user-managed Supabase cannot provide a sandbox session)
 
 ## Candidate dossier and coach signals

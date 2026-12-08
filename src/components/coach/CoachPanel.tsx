@@ -7,7 +7,7 @@ import { useCoach } from "@/hooks/useCoach";
 import { DAILY_REPLY_LIMIT, MAX_MEMBER_MESSAGE, counterLabel, repliesLeft } from "@/lib/coach/coachModel";
 import { CoachBlocks } from "./CoachBlocks";
 
-const STARTERS = ["Sharpen my headline", "Review my About me", "What should I improve first?", "Help me prepare for an interview"];
+const STARTERS = ["Sharpen my headline", "Review my About me", "Build my 90-day career plan", "Help me prepare for an interview"];
 
 /** Coach text is plain: paragraphs, and lines starting with "- " as a short list. */
 function CoachText({ text }: { text: string }) {

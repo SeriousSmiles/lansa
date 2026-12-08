@@ -26,9 +26,10 @@ type ModelInput = { role: "user" | "assistant"; content: string }[];
 
 async function generateCoachReply(instructions: string, input: ModelInput): Promise<CoachReply | null> {
   const stream = await streamResponse({
-    model: "openai/gpt-6-astra",
+    model: "openai/gpt-6.2-astra",
     instructions,
     input,
+    reasoning: { effort: "high" },
     text: { format: { type: "json_schema", name: "coach_reply", schema: COACH_REPLY_SCHEMA, strict: true } },
   });
   let out = "";
