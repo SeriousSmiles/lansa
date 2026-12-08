@@ -35,3 +35,7 @@
 - [x] One library at /resources: search, type/industry/situation filters, "Recommended by LANSA" shelf, mentor documents and videos beside it (checked with example data, phone and desktop)
 - [x] Mentor document sharing (My Documents) with plan limits Free 1 / Starter 3 / Pro unlimited
 - [ ] Verify a real mentor upload, download and plan limit signed in (blocked: user-managed Supabase cannot provide a sandbox session)
+
+## Seeker phone navigation
+- [x] Smart centre button opening Everything in LANSA, grouped menu, Feed moved into the menu (checked on a test copy at phone size)
+- [ ] Verify the new bar signed in on a real phone (blocked: user-managed Supabase cannot provide a sandbox session)

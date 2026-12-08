@@ -34,7 +34,7 @@
 
 # Seeker environment
 - Seeker screens wrap in .seeker-theme (same tokens and .ee-* primitives as employers, seeker-only .sk-*); below lg they render native phone layouts (SeekerMobileHome, NativeProfileLayout) while desktop keeps PortalPageShell layouts.
-- Seeker navigation is five fixed tabs (Home, Feed, Jobs, Inbox, Profile) shown below lg; seekerNavModel maps every seeker path to exactly one tab.
+- Seeker navigation below lg is four tabs around a smart centre button (SEEKER_TABS in seekerNavModel, tested); the button opens the shared SeekerMenu and wears the current page's icon and name when that page has no tab, so every path lights exactly one slot.
 - The professional feed is member-authored only (career_posts, private career_post_bookmarks); validation lives in both careerFeedModel and the prepare_career_post trigger, which snapshots only author name and title, so keep them in sync. Photos use private owner-bound career-post-images, persisted center crops and framing, and batched signed reads; the intentionally authenticated career_author_photos RPC returns only existing authors' photos, never wider profile data.
 
 # Public home hero
@@ -57,7 +57,7 @@
 - Event rules (privacy, RPCs, drafts, outbox, metrics, branding) live in src/lib/events/AGENTS.md; read it before changing any event page, function or migration.
 - Event-to-app actions use UnifiedAuth completion and role-home routing, never RSVP roles; card editing stays behind an explicit control so showing a contact card stays focused.
 - Scope pass-page spacing and account-control styles through EventShell's className hook so invitation, scanner and contact-card layouts remain unchanged.
-- Seeker phone Home (SeekerMobileHome) shows only real counts via useSeekerHomeStats (unknown reads render "–", never 0) and journey milestones from seekerHomeModel (tested); secondary destinations live in its "Everything in LANSA" drawer, not extra tabs.
+- Seeker phone Home (SeekerMobileHome) shows only real counts via useSeekerHomeStats (unknown reads render "–", never 0) and journey milestones from seekerHomeModel (tested); secondary destinations live in SEEKER_MENU (the "Everything in LANSA" drawer, shared with the centre button), not extra tabs.
 
 # Icons, palette and headers
 - Seeker/employer phone icons come from components/common/LansaIcon (duotone line + accent dot, colored by --li-tint/--li-accent); add new glyphs there instead of mixing in raw icon packs on branded surfaces.
