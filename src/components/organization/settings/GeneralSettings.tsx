@@ -3,8 +3,7 @@
  * Manage organization name, logo, industry, description, etc.
  */
 
-import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,16 +12,23 @@ import { useOrganization } from "@/contexts/OrganizationContext";
 import { useOrgPermissions } from "@/contexts/OrganizationContext";
 import { organizationService } from "@/services/organizationService";
 import { toast } from "sonner";
-import { Loader2, Building2 } from "lucide-react";
-import { DragDropImageUpload } from "@/components/upload/DragDropImageUpload";
+import { Loader2, Building2, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export function GeneralSettings() {
   const { activeOrganization, refreshOrganization } = useOrganization();
-  const { canManageOrgSettings } = useOrgPermissions();
+  const { canManageOrgSettings, isOwner } = useOrgPermissions();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const logoInput = useRef<HTMLInputElement>(null);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (!logoFile) { setLogoPreview(null); return; }
+    const url = URL.createObjectURL(logoFile);
+    setLogoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [logoFile]);
   const [formData, setFormData] = useState({
     name: activeOrganization?.name || "",
     industry: activeOrganization?.industry || "",
@@ -116,173 +122,83 @@ export function GeneralSettings() {
     }
   };
 
+  const set = (key: keyof typeof formData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setFormData({ ...formData, [key]: e.target.value });
+  const dirty = (Object.keys(formData) as Array<keyof typeof formData>).some((k) => formData[k] !== (activeOrganization?.[k] || ""));
+  const pickLogo = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 2048 * 1024) { toast.error("Choose an image under 2 MB"); return; }
+    setLogoFile(file);
+  };
+  const shownLogo = logoPreview || activeOrganization?.logo_url;
+  const fields: Array<{ key: keyof typeof formData; label: string; placeholder?: string; type?: string; required?: boolean }> = [
+    { key: "name", label: "Company name", required: true },
+    { key: "industry", label: "Industry", placeholder: "e.g. Hospitality, Retail" },
+    { key: "size_range", label: "Company size", placeholder: "e.g. 1-10, 11-50" },
+    { key: "website", label: "Website", placeholder: "https://example.com", type: "url" },
+    { key: "domain", label: "Email domain", placeholder: "example.com" },
+  ];
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Logo Upload Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Organization Logo</CardTitle>
-          <CardDescription>
-            Upload your organization's logo. This will appear in job listings and organization search results.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-col sm:flex-row items-start gap-6">
-            {/* Current Logo Preview */}
-            {activeOrganization?.logo_url && (
-              <div className="flex-shrink-0 w-full sm:w-auto">
-                <p className="text-sm font-medium mb-2">Current Logo</p>
-                <div className="w-[250px] h-[250px] rounded-lg border-2 border-border overflow-hidden bg-muted flex items-center justify-center">
-                  <img 
-                    src={activeOrganization.logo_url} 
-                    alt={activeOrganization.name}
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Upload Controls */}
-            <div className="w-full sm:max-w-[250px] space-y-4">
-              <DragDropImageUpload
-                onImageSelect={setLogoFile}
-                onImageRemove={() => setLogoFile(null)}
-                acceptedSize="250x250"
-                maxFileSizeKB={2048}
-                aspectRatio="square"
-              />
-              
-              {logoFile && (
-                <Button 
-                  type="button"
-                  onClick={handleLogoUpload}
-                  disabled={isUploadingLogo || !canManageOrgSettings}
-                  className="w-full"
-                >
-                  {isUploadingLogo && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Upload Logo
+    <form onSubmit={handleSubmit} className="os-panel">
+      <div className="os-logo">
+        <div className="os-logo-mark">
+          {shownLogo ? <img src={shownLogo} alt={`${activeOrganization?.name ?? "Company"} logo`} /> : <Building2 size={26} aria-hidden="true" />}
+        </div>
+        <div className="os-logo-text">
+          <h2>Company logo</h2>
+          <p>{logoFile ? "New logo selected. Save it to replace the current one." : "Shown on your job listings. Square image, up to 2 MB."}</p>
+        </div>
+        {canManageOrgSettings && (
+          <div className="os-logo-actions">
+            <input ref={logoInput} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={pickLogo} aria-label="Choose a logo image" tabIndex={-1} />
+            {logoFile ? (
+              <>
+                <Button type="button" size="sm" className="px-5" onClick={handleLogoUpload} disabled={isUploadingLogo}>
+                  {isUploadingLogo && <Loader2 className="h-4 w-4 animate-spin" />}Save logo
                 </Button>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Organization Information</CardTitle>
-          <CardDescription>
-            Update your organization's basic information
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Organization Name *</Label>
-              <Input
-                id="name"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                disabled={!canManageOrgSettings}
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="industry">Industry</Label>
-              <Input
-                id="industry"
-                value={formData.industry}
-                onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
-                disabled={!canManageOrgSettings}
-                placeholder="e.g., Technology, Finance"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="size_range">Company Size</Label>
-              <Input
-                id="size_range"
-                value={formData.size_range}
-                onChange={(e) => setFormData({ ...formData, size_range: e.target.value })}
-                disabled={!canManageOrgSettings}
-                placeholder="e.g., 1-10, 11-50, 51-200"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="website">Website</Label>
-              <Input
-                id="website"
-                type="url"
-                value={formData.website}
-                onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                disabled={!canManageOrgSettings}
-                placeholder="https://example.com"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="domain">Domain</Label>
-              <Input
-                id="domain"
-                value={formData.domain}
-                onChange={(e) => setFormData({ ...formData, domain: e.target.value })}
-                disabled={!canManageOrgSettings}
-                placeholder="example.com"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
-            <Textarea
-              id="description"
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              disabled={!canManageOrgSettings}
-              placeholder="Tell us about your organization..."
-              rows={4}
-            />
-          </div>
-
-          {canManageOrgSettings && (
-            <div className="flex justify-end">
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save Changes
+                <Button type="button" size="sm" variant="pill-white" className="px-5" onClick={() => setLogoFile(null)} disabled={isUploadingLogo}>Cancel</Button>
+              </>
+            ) : (
+              <Button type="button" size="sm" variant="pill-white" className="px-5" onClick={() => logoInput.current?.click()}>
+                <Upload className="h-4 w-4" />{activeOrganization?.logo_url ? "Change logo" : "Upload logo"}
               </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            )}
+          </div>
+        )}
+      </div>
 
-      {/* Phase 3.3: Ownership Transfer - Danger Zone */}
-      {useOrgPermissions().isOwner && (
-        <Card className="border-destructive">
-          <CardHeader>
-            <CardTitle className="text-destructive">Danger Zone</CardTitle>
-            <CardDescription>
-              Irreversible actions that will affect organization ownership
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-start justify-between p-4 border border-destructive/20 rounded-lg">
-              <div className="space-y-1">
-                <p className="font-medium">Transfer Ownership</p>
-                <p className="text-sm text-muted-foreground">
-                  Transfer full ownership of this organization to another admin. You will become an admin.
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                onClick={() => toast.info('Ownership transfer feature - Coming soon')}
-              >
-                Transfer
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="os-fields">
+        {fields.map((f) => (
+          <div key={f.key} className="os-field">
+            <Label htmlFor={`org-${f.key}`}>{f.label}{f.required && " *"}</Label>
+            <Input id={`org-${f.key}`} type={f.type} value={formData[f.key]} onChange={set(f.key)} disabled={!canManageOrgSettings} placeholder={f.placeholder} required={f.required} />
+          </div>
+        ))}
+        <div className="os-field os-field-wide">
+          <Label htmlFor="org-description">Description</Label>
+          <Textarea id="org-description" value={formData.description} onChange={set("description")} disabled={!canManageOrgSettings} placeholder="Tell candidates what your company does." rows={3} />
+        </div>
+      </div>
+
+      {canManageOrgSettings && (
+        <div className="os-footer">
+          <span role="status">{dirty ? "You have unsaved changes" : ""}</span>
+          <Button type="submit" disabled={isSubmitting || !dirty}>
+            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}Save changes
+          </Button>
+        </div>
+      )}
+
+      {isOwner && (
+        <div className="os-owner">
+          <div>
+            <h2>Transfer ownership</h2>
+            <p>Hand this company to another admin. You become an admin.</p>
+          </div>
+          <Button type="button" size="sm" variant="outline" className="px-5" onClick={() => toast.info('Ownership transfer feature - Coming soon')}>Transfer</Button>
+        </div>
       )}
     </form>
   );

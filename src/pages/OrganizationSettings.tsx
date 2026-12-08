@@ -81,7 +81,7 @@ export default function OrganizationSettings() {
     <div className="employer-theme">
       <DashboardLayout userName={user?.displayName || "User"} email={user?.email || ""}>
         <div className="ew-page">
-          <EmployerPageHeader eyebrow={activeOrganization.name} title="Company settings" subtitle="Your company details, team members and invitations." />
+          <EmployerPageHeader eyebrow={activeOrganization.name} title="Company settings" />
           {limited}
           <div className="ee-desktop-settings">
             <nav aria-label="Settings sections" className="ee-group p-2 flex flex-col gap-1">
