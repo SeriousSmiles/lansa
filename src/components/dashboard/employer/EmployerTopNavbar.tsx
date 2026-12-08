@@ -1,7 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Building2, Users, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
 import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
 
 export function EmployerTopNavbar() {
