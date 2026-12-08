@@ -5,15 +5,16 @@ interface SwipeActionBarProps {
   /** Swiping right / tapping Save keeps the job in Saved; applying happens from the job details. */
   onInterested: () => void;
   onUndo?: () => void;
+  canUndo?: boolean;
   onDetails?: () => void;
   disabled?: boolean;
 }
 
 /** Labeled button alternatives to swipe gestures: Undo, Pass, Details, Save. */
-export function SwipeActionBar({ onPass, onInterested, onUndo, onDetails, disabled }: SwipeActionBarProps) {
+export function SwipeActionBar({ onPass, onInterested, onUndo, canUndo = true, onDetails, disabled }: SwipeActionBarProps) {
   return (
     <div className="sk-deck-actions flex-shrink-0" role="group" aria-label="Job actions">
-      <button type="button" className="sk-deck-btn is-sm" disabled={disabled || !onUndo} onClick={onUndo} aria-label="Undo last pass or save">
+      <button type="button" className="sk-deck-btn is-sm" disabled={disabled || !onUndo || !canUndo} onClick={onUndo} aria-label="Undo last pass or save">
         <span><RotateCcw size={18} /></span><span>Undo</span>
       </button>
       <button type="button" className="sk-deck-btn is-lg" disabled={disabled} onClick={onPass} aria-label="Pass">

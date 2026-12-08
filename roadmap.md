@@ -29,6 +29,12 @@
 - [x] Verify isolated phone/desktop navigation and visibility tests; owner confirmed forwarded invitation links can RSVP.
 - [ ] Verify live signed-in personal event reads and organizer creation/editing (blocked: no sandbox session for user-managed Supabase).
 
+## Vacancy swiper
+- [x] Make Undo restore the exact latest vacancy in the visible deck and persist the deletion safely.
+- [x] Let passed vacancies return on later visits while keeping saved vacancies out of the discovery deck.
+- [x] Verify Undo, final-card recovery, later-visit refilling and repeat saves with isolated phone data.
+- [ ] Verify with a live signed-in account (blocked: user-managed Supabase cannot provide a sandbox session).
+
 ## Candidate discovery polish
 - [x] Enlarge the real profile photo and place certification seals without covering identity text.
 - [x] Rebuild profile details, honest empty states and premium decision controls.

@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useTransform } from "framer-motion";
 import type { PanInfo } from "framer-motion";
 import { toast } from "sonner";
-import { Sparkles } from "lucide-react";
+import { RotateCcw, Sparkles } from "lucide-react";
 import { JobListing } from "@/services/jobFeedService";
 import { savedJobsService } from "@/services/savedJobsService";
 import { prefetchJobAISummary } from "@/hooks/useJobAISummary";
 import { JobSwipeCard } from "./JobSwipeCard";
+import { restoreJobToDeck, type JobSwipeDirection } from "./jobSwipeDeckModel";
 import { SwipeActionBar } from "./SwipeActionBar";
 import { Button } from "@/components/ui/button";
 
@@ -16,7 +17,13 @@ interface JobSwipeDeckProps {
   onOpenDetails: (job: JobListing) => void;
   onExhausted?: () => void;
   onRefresh?: () => void;
-  onJobSwiped?: (jobId: string, direction: 'left' | 'right') => void;
+  onJobSwiped?: (jobId: string, direction: JobSwipeDirection) => void;
+  onJobUndone?: (jobId: string, direction: JobSwipeDirection) => void;
+}
+
+interface LastJobAction {
+  job: JobListing;
+  direction: JobSwipeDirection;
 }
 
 export function JobSwipeDeck({
@@ -26,15 +33,19 @@ export function JobSwipeDeck({
   onExhausted,
   onRefresh,
   onJobSwiped,
+  onJobUndone,
 }: JobSwipeDeckProps) {
   const [deck, setDeck] = useState<JobListing[]>(jobs);
   const [exitDir, setExitDir] = useState<0 | 1 | -1>(0);
   const [isSettling, setIsSettling] = useState(false);
+  const [isUndoing, setIsUndoing] = useState(false);
+  const [lastAction, setLastAction] = useState<LastJobAction | null>(null);
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-220, 0, 220], [-14, 0, 14]);
   const animating = useRef(false);
   const latestJobs = useRef(jobs);
   const dismissedIds = useRef(new Set<string>());
+  const pendingWrites = useRef(new Map<string, Promise<void>>());
 
   const current = deck[0];
   const upcoming = useMemo(() => deck.slice(1, 3), [deck]);
@@ -59,12 +70,13 @@ export function JobSwipeDeck({
     setDeck(latestJobs.current.filter((job) => !dismissedIds.current.has(job.id)));
   };
 
-  const commit = (direction: 'left' | 'right') => {
+  const commit = (direction: JobSwipeDirection) => {
     const swipedJob = current;
     if (!swipedJob || animating.current) return;
     animating.current = true;
     setIsSettling(true);
     setExitDir(direction === 'right' ? 1 : -1);
+    setLastAction({ job: swipedJob, direction });
 
     dismissedIds.current.add(swipedJob.id);
     setDeck((prev) => prev.filter((job) => job.id !== swipedJob.id));
@@ -76,17 +88,21 @@ export function JobSwipeDeck({
       setIsSettling(false);
     }, 220);
 
-    savedJobsService.recordJobSwipe({ swiperId, job: swipedJob, direction })
+    const request = savedJobsService.recordJobSwipe({ swiperId, job: swipedJob, direction });
+    pendingWrites.current.set(swipedJob.id, request);
+    request
       .then(() => {
         onJobSwiped?.(swipedJob.id, direction);
-        if (direction === 'right') {
-          toast.success("Saved to your Interested list");
-        }
+        if (direction === 'right') toast.success("Saved to your Interested list");
       })
       .catch(() => {
         dismissedIds.current.delete(swipedJob.id);
+        setLastAction((action) => action?.job.id === swipedJob.id ? null : action);
         if (!animating.current) reconcileDeck();
-        toast.error("Couldn't record swipe");
+        toast.error("Couldn't record swipe; the vacancy is back");
+      })
+      .finally(() => {
+        pendingWrites.current.delete(swipedJob.id);
       });
   };
 
@@ -100,14 +116,26 @@ export function JobSwipeDeck({
   };
 
   const handleUndo = async () => {
-    if (animating.current) return;
-    const removed = await savedJobsService.undoLastSwipe(swiperId);
-    if (removed) {
-      dismissedIds.current.delete(removed);
-      reconcileDeck();
-      toast("Undone");
-    } else {
-      toast("Nothing to undo");
+    const action = lastAction;
+    if (!action || animating.current) return;
+    animating.current = true;
+    setIsUndoing(true);
+    try {
+      // If the card was just swiped, finish its write before removing that exact row.
+      await pendingWrites.current.get(action.job.id);
+      await savedJobsService.undoJobSwipe(swiperId, action.job.id);
+      dismissedIds.current.delete(action.job.id);
+      x.set(0);
+      setExitDir(0);
+      setDeck((prev) => restoreJobToDeck(prev, action.job));
+      setLastAction(null);
+      onJobUndone?.(action.job.id, action.direction);
+      toast.success(`"${action.job.title}" is back in your deck`);
+    } catch {
+      toast.error("Couldn't undo that swipe");
+    } finally {
+      animating.current = false;
+      setIsUndoing(false);
     }
   };
 
@@ -122,13 +150,13 @@ export function JobSwipeDeck({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current]);
 
-  if (!jobs.length) {
+  if (!jobs.length && !lastAction) {
     return (
       <div className="flex flex-col items-center justify-center text-center py-16 px-6">
         <Sparkles className="w-8 h-8 text-primary mb-3" />
         <p className="text-base text-foreground">No opportunities to show right now</p>
         <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-          Adjust your filters or check back tomorrow, new roles are added regularly.
+          Adjust your filters or check back later; new roles are added regularly.
         </p>
         {onRefresh && (
           <Button variant="outline" className="mt-4" onClick={onRefresh}>Refresh</Button>
@@ -142,11 +170,17 @@ export function JobSwipeDeck({
       <div className="flex flex-col items-center justify-center text-center py-16 px-6">
         <p className="text-base text-foreground">You're all caught up</p>
         <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-          You've reviewed every match. Check the Saved tab to apply, or come back later for more.
+          You've reviewed every match. Check Saved & applied, or come back later for more.
         </p>
-        {onRefresh && (
-          <Button variant="outline" className="mt-4" onClick={onRefresh}>Reload feed</Button>
-        )}
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          {lastAction && (
+            <Button variant="outline" onClick={handleUndo} disabled={isUndoing || isSettling}>
+              <RotateCcw className="mr-2 h-4 w-4" />
+              {isUndoing ? "Restoring…" : "Undo last swipe"}
+            </Button>
+          )}
+          {onRefresh && <Button variant="outline" onClick={onRefresh}>Reload feed</Button>}
+        </div>
       </div>
     );
   }
@@ -184,7 +218,7 @@ export function JobSwipeDeck({
             key={current.id}
             className="absolute inset-0"
             style={{ x, rotate, zIndex: 20, touchAction: 'pan-y' }}
-            drag={isSettling ? false : "x"}
+            drag={isSettling || isUndoing ? false : "x"}
             dragElastic={0.6}
             dragConstraints={{ left: 0, right: 0 }}
             onDragEnd={handleDragEnd}
@@ -212,8 +246,9 @@ export function JobSwipeDeck({
         onPass={() => commit('left')}
         onInterested={() => commit('right')}
         onUndo={handleUndo}
+        canUndo={Boolean(lastAction)}
         onDetails={() => onOpenDetails(current)}
-        disabled={isSettling}
+        disabled={isSettling || isUndoing}
       />
     </div>
   );

@@ -22,6 +22,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
+import { withoutId } from "@/components/mobile/jobs/jobSwipeDeckModel";
 
 type TabValue = "discover" | "saved" | "applications";
 
@@ -64,7 +65,8 @@ export default function JobFeed() {
   useEffect(() => {
     if (!user || !isMobile) return;
     let alive = true;
-    savedJobsService.getSwipedJobIds(user.id).then((ids) => {
+    setSessionSwiped(new Set());
+    savedJobsService.getDiscoveryExcludedJobIds(user.id).then((ids) => {
       if (alive) setSwipedIds(new Set(ids));
     });
     return () => { alive = false; };
@@ -113,11 +115,12 @@ export default function JobFeed() {
   );
 
   const handleJobSwiped = (jobId: string, _direction: 'left' | 'right') => {
-    setSessionSwiped((prev) => {
-      const next = new Set(prev);
-      next.add(jobId);
-      return next;
-    });
+    setSessionSwiped((prev) => new Set(prev).add(jobId));
+  };
+
+  const handleJobUndone = (jobId: string) => {
+    setSessionSwiped((prev) => withoutId(prev, jobId));
+    setSwipedIds((prev) => withoutId(prev, jobId));
   };
 
   return (
@@ -262,6 +265,7 @@ export default function JobFeed() {
                     onOpenDetails={setSelectedJob}
                     onRefresh={loadJobs}
                     onJobSwiped={handleJobSwiped}
+                    onJobUndone={handleJobUndone}
                   />
                 ) : jobs.length === 0 ? (
                   <div className="text-center py-20">

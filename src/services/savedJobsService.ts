@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { JobListing } from "@/services/jobFeedService";
+import { savedJobIdsFromSwipes } from "@/components/mobile/jobs/jobSwipeDeckModel";
 
 const CTX = 'job' as any; // enum value 'job' on match_context
 
@@ -12,6 +13,7 @@ export const savedJobsService = {
     const target =
       (opts.job as any).created_by ||
       (opts.job as any).business_id ||
+      (opts.job as any).organization_id ||
       opts.swiperId; // fallback so NOT NULL constraint passes
 
     const { error } = await supabase.from('swipes').insert({
@@ -21,23 +23,39 @@ export const savedJobsService = {
       context: CTX,
       job_listing_id: opts.job.id,
     } as any);
-    if (error && (error as any).code !== '23505') {
+
+    if (!error) return;
+    if ((error as any).code !== '23505') {
       console.error('recordJobSwipe failed', error);
       throw error;
     }
+
+    // A passed vacancy can return on a later visit. Saving it now changes the
+    // existing decision instead of silently accepting a duplicate that stays "left".
+    const { error: updateError } = await supabase
+      .from('swipes')
+      .update({ direction: opts.direction, target_user_id: target } as any)
+      .eq('swiper_user_id', opts.swiperId)
+      .eq('context', CTX)
+      .eq('job_listing_id', opts.job.id);
+    if (updateError) {
+      console.error('recordJobSwipe update failed', updateError);
+      throw updateError;
+    }
   },
 
-  async getSwipedJobIds(swiperId: string): Promise<string[]> {
+  /** Saved jobs remain excluded on later visits; passed jobs are deliberately reusable. */
+  async getDiscoveryExcludedJobIds(swiperId: string): Promise<string[]> {
     const { data, error } = await supabase
       .from('swipes')
-      .select('job_listing_id')
+      .select('job_listing_id, direction')
       .eq('swiper_user_id', swiperId)
       .eq('context', CTX);
     if (error) {
-      console.error('getSwipedJobIds failed', error);
+      console.error('getDiscoveryExcludedJobIds failed', error);
       return [];
     }
-    return (data || []).map((r: any) => r.job_listing_id).filter(Boolean);
+    return Array.from(savedJobIdsFromSwipes((data || []) as any));
   },
 
   async getSavedJobs(swiperId: string): Promise<JobListing[]> {
@@ -108,30 +126,30 @@ export const savedJobsService = {
         const org = j.organization_id ? orgMap.get(j.organization_id) : null;
         const company = j.company_id ? companyMap.get(j.company_id) : null;
         return {
-        id: j.id,
-        business_id: j.company_id || j.created_by,
-        title: j.title,
-        description: j.description,
-        location: j.location,
-        top_skills: Array.isArray(j.skills_required) ? j.skills_required : [],
-        mode: 'employee',
-        is_active: j.is_active,
-        created_at: j.posted_at,
-        updated_at: j.posted_at,
-        image_url: j.image_url,
-        target_user_types: [],
-        category: j.category,
-        salary_range: j.salary_range,
-        job_type: j.job_type,
-        is_remote: j.is_remote,
-        organization_id: j.organization_id,
-        organizations: org || undefined,
-        company_name: org?.name || company?.name,
-        logo_url: org?.logo_url || company?.logo_url,
-        business_profiles: {
-          company_name: org?.name || company?.name || 'Company',
+          id: j.id,
+          business_id: j.company_id || j.created_by,
+          title: j.title,
+          description: j.description,
+          location: j.location,
+          top_skills: Array.isArray(j.skills_required) ? j.skills_required : [],
+          mode: 'employee',
+          is_active: j.is_active,
+          created_at: j.posted_at,
+          updated_at: j.posted_at,
+          image_url: j.image_url,
+          target_user_types: [],
+          category: j.category,
+          salary_range: j.salary_range,
+          job_type: j.job_type,
+          is_remote: j.is_remote,
+          organization_id: j.organization_id,
           organizations: org || undefined,
-        },
+          company_name: org?.name || company?.name,
+          logo_url: org?.logo_url || company?.logo_url,
+          business_profiles: {
+            company_name: org?.name || company?.name || 'Company',
+            organizations: org || undefined,
+          },
         };
       });
   },
@@ -162,45 +180,32 @@ export const savedJobsService = {
     return !!data;
   },
 
-  /**
-   * Save a job to the "Interested" list, equivalent to a right swipe in the
-   * mobile swipe deck. Idempotent: safe to call when already saved.
-   */
+  /** Save from job details; equivalent to a right swipe in the mobile deck. */
   async saveJob(opts: {
     swiperId: string;
     job: Pick<JobListing, 'id'> & Partial<JobListing> & Record<string, any>;
   }) {
-    const target =
-      (opts.job as any).created_by ||
-      (opts.job as any).business_id ||
-      (opts.job as any).organization_id ||
-      opts.swiperId;
-
-    const { error } = await supabase.from('swipes').insert({
-      swiper_user_id: opts.swiperId,
-      target_user_id: target,
+    await savedJobsService.recordJobSwipe({
+      swiperId: opts.swiperId,
+      job: opts.job as JobListing,
       direction: 'right',
-      context: CTX,
-      job_listing_id: opts.job.id,
-    } as any);
-    // 23505 = unique_violation → already saved, treat as success
-    if (error && (error as any).code !== '23505') {
-      console.error('saveJob failed', error);
-      throw error;
-    }
+    });
   },
 
-  async undoLastSwipe(swiperId: string): Promise<string | null> {
+  /** Remove only the card being undone, never an unrelated older/newer swipe. */
+  async undoJobSwipe(swiperId: string, jobId: string): Promise<string> {
     const { data, error } = await supabase
       .from('swipes')
-      .select('id, job_listing_id')
+      .delete()
       .eq('swiper_user_id', swiperId)
       .eq('context', CTX)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (error || !data) return null;
-    await supabase.from('swipes').delete().eq('id', data.id);
-    return data.job_listing_id ?? null;
+      .eq('job_listing_id', jobId)
+      .select('job_listing_id');
+    if (error) {
+      console.error('undoJobSwipe failed', error);
+      throw error;
+    }
+    if (!data?.length) throw new Error('The vacancy swipe was not found');
+    return jobId;
   },
 };

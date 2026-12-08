@@ -21,6 +21,7 @@ import { SavedJobsList } from "@/components/mobile/jobs/SavedJobsList";
 import { savedJobsService } from "@/services/savedJobsService";
 import type { JobListing } from "@/services/jobFeedService";
 import { cn } from "@/lib/utils";
+import { withoutId } from "@/components/mobile/jobs/jobSwipeDeckModel";
 
 type MobileTab = "discover" | "saved";
 
@@ -62,7 +63,8 @@ export default function LearningJobFeed() {
   useEffect(() => {
     if (!user || !isMobile) return;
     let alive = true;
-    savedJobsService.getSwipedJobIds(user.id).then((ids) => {
+    setSessionSwiped(new Set());
+    savedJobsService.getDiscoveryExcludedJobIds(user.id).then((ids) => {
       if (alive) setSwipedIds(new Set(ids));
     });
     return () => { alive = false; };
@@ -116,11 +118,12 @@ export default function LearningJobFeed() {
   );
 
   const handleJobSwiped = (jobId: string) => {
-    setSessionSwiped((prev) => {
-      const next = new Set(prev);
-      next.add(jobId);
-      return next;
-    });
+    setSessionSwiped((prev) => new Set(prev).add(jobId));
+  };
+
+  const handleJobUndone = (jobId: string) => {
+    setSessionSwiped((prev) => withoutId(prev, jobId));
+    setSwipedIds((prev) => withoutId(prev, jobId));
   };
 
   const handleApply = async (jobId: string) => {
@@ -253,6 +256,7 @@ export default function LearningJobFeed() {
                 onOpenDetails={(j) => setSelectedJob(j as unknown as LearningJobListing)}
                 onRefresh={loadJobs}
                 onJobSwiped={handleJobSwiped}
+                onJobUndone={handleJobUndone}
               />
             )}
           </div>
