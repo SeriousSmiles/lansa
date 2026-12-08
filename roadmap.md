@@ -64,3 +64,8 @@
 - [x] Finish Analytics, History, Handbook and Support (member lookup + needs-attention lists; no inbox by owner's choice)
 - [x] CSV exports for members, organizations, jobs, applications, certification exams, payments, events, pass emails and segment history (checked with example data, phone and desktop)
 - [ ] Verify the admin area signed in with live data (blocked: user-managed Supabase cannot provide a sandbox session)
+
+## Pricing page revamp
+- [x] New Pricing page with five new pictures (none reused), the confetti as a reusable brand pattern, and interactive tools: free bill for job seekers, employer plan picker, mentor plan finder, certification seal picker
+- [x] Mentors tab with Free, Starter (XCG 30) and Pro (XCG 75), by owner's choice
+
