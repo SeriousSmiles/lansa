@@ -30,3 +30,8 @@
 - [x] Verify photo viewing, all three decision callbacks, disabled controls, seal placement and responsive layouts with isolated data.
 - [ ] Verify AI insight expansion with a signed-in employer (blocked: user-managed Supabase cannot provide a sandbox session).
 - [ ] Verify signed-in discovery and persisted interest (blocked: user-managed Supabase cannot provide a sandbox session).
+
+## Resources library
+- [x] One library at /resources: search, type/industry/situation filters, "Recommended by LANSA" shelf, mentor documents and videos beside it (checked with example data, phone and desktop)
+- [x] Mentor document sharing (My Documents) with plan limits Free 1 / Starter 3 / Pro unlimited
+- [ ] Verify a real mentor upload, download and plan limit signed in (blocked: user-managed Supabase cannot provide a sandbox session)

@@ -68,6 +68,9 @@ export function MentorSubscriptionPanel() {
                 <FeatureRow active={true}>
                   {config.maxVideos === Infinity ? "Unlimited" : config.maxVideos} video{config.maxVideos !== 1 ? "s" : ""}
                 </FeatureRow>
+                <FeatureRow active={true}>
+                  {config.maxVideos === Infinity ? "Unlimited" : config.maxVideos} document{config.maxVideos !== 1 ? "s" : ""} in Resources
+                </FeatureRow>
                 <FeatureRow active={config.externalLink}>
                   External platform link
                 </FeatureRow>

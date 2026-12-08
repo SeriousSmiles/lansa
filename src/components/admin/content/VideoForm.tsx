@@ -1,3 +1,4 @@
+import { TopicFields } from "@/components/resources/TopicFields";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,6 +55,8 @@ export function VideoForm({ video, onClose }: VideoFormProps) {
   const [educationType, setEducationType] = useState(video?.education_type || "");
   const [transformationPromise, setTransformationPromise] = useState(video?.transformation_promise || "");
   const [category, setCategory] = useState(video?.category || "");
+  const [industry, setIndustry] = useState<string | null>((video as any)?.industry ?? null);
+  const [scenario, setScenario] = useState<string | null>((video as any)?.scenario ?? null);
   const [isPublished, setIsPublished] = useState(video?.is_published || false);
   const [thumbnailUrl, setThumbnailUrl] = useState(video?.thumbnail_url || "");
   const [uploading, setUploading] = useState(false);
@@ -117,6 +120,8 @@ export function VideoForm({ video, onClose }: VideoFormProps) {
       education_type: educationType || null,
       transformation_promise: transformationPromise.trim() || null,
       category: category || null,
+      industry,
+      scenario,
       is_published: isPublished,
     };
 
@@ -204,6 +209,8 @@ export function VideoForm({ video, onClose }: VideoFormProps) {
               </Select>
             </div>
           </div>
+
+          <TopicFields industry={industry} scenario={scenario} onIndustry={setIndustry} onScenario={setScenario} />
 
           <div className="space-y-2">
             <Label>Great for (Education Type)</Label>

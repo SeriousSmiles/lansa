@@ -918,9 +918,11 @@ export type Database = {
           education_type: string | null
           external_link: string | null
           id: string
+          industry: string | null
           is_promoted: boolean
           is_published: boolean
           mentor_id: string | null
+          scenario: string | null
           source_type: Database["public"]["Enums"]["video_source_type"]
           storage_path: string | null
           thumbnail_url: string | null
@@ -939,9 +941,11 @@ export type Database = {
           education_type?: string | null
           external_link?: string | null
           id?: string
+          industry?: string | null
           is_promoted?: boolean
           is_published?: boolean
           mentor_id?: string | null
+          scenario?: string | null
           source_type?: Database["public"]["Enums"]["video_source_type"]
           storage_path?: string | null
           thumbnail_url?: string | null
@@ -959,9 +963,11 @@ export type Database = {
           education_type?: string | null
           external_link?: string | null
           id?: string
+          industry?: string | null
           is_promoted?: boolean
           is_published?: boolean
           mentor_id?: string | null
+          scenario?: string | null
           source_type?: Database["public"]["Enums"]["video_source_type"]
           storage_path?: string | null
           thumbnail_url?: string | null
@@ -1797,6 +1803,55 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      mentor_documents: {
+        Row: {
+          created_at: string
+          description: string | null
+          file_kind: string
+          file_name: string
+          file_path: string
+          file_size: number
+          id: string
+          industry: string | null
+          is_published: boolean
+          mentor_id: string
+          scenario: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string | null
+          file_kind: string
+          file_name: string
+          file_path: string
+          file_size: number
+          id?: string
+          industry?: string | null
+          is_published?: boolean
+          mentor_id?: string
+          scenario?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          file_kind?: string
+          file_name?: string
+          file_path?: string
+          file_size?: number
+          id?: string
+          industry?: string | null
+          is_published?: boolean
+          mentor_id?: string
+          scenario?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       mentor_profiles: {
         Row: {
@@ -3805,6 +3860,10 @@ export type Database = {
           author_id: string
           photo_url: string
         }[]
+      }
+      check_mentor_document_limit: {
+        Args: { _user_id: string }
+        Returns: boolean
       }
       check_mentor_video_limit: { Args: { _user_id: string }; Returns: boolean }
       check_org_membership: {

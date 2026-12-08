@@ -14,6 +14,8 @@ export interface ContentVideo {
   education_type: string | null;
   transformation_promise: string | null;
   category: string | null;
+  industry?: string | null;
+  scenario?: string | null;
   is_published: boolean;
   created_by: string | null;
   created_at: string;

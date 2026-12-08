@@ -3,6 +3,7 @@ import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MentorVideoList } from "@/components/mentor/MentorVideoList";
+import { MentorDocumentList } from "@/components/mentor/MentorDocumentList";
 import { MentorProfileForm } from "@/components/mentor/MentorProfileForm";
 import { MentorSubscriptionPanel } from "@/components/mentor/MentorSubscriptionPanel";
 import { MentorApprovalBanner } from "@/components/mentor/MentorApprovalBanner";
@@ -10,7 +11,7 @@ import { MentorOverviewSection } from "@/components/mentor/MentorOverviewSection
 import { useMentorProfile } from "@/hooks/useMentorProfile";
 import { useMentorSubscription } from "@/hooks/useMentorSubscription";
 import { TierBadge } from "@/components/mentor/TierBadge";
-import { LayoutDashboard, Video, User, CreditCard } from "lucide-react";
+import { LayoutDashboard, Video, User, CreditCard, FileText } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { SEOHead } from "@/components/SEOHead";
 import { LansaLoader } from "@/components/shared/LansaLoader";
@@ -53,7 +54,7 @@ export default function MentorDashboard() {
 
           {/* Tabs */}
           <Tabs defaultValue="overview">
-            <TabsList className={isMobile ? "w-full grid grid-cols-4" : ""}>
+            <TabsList className={isMobile ? "w-full grid grid-cols-5" : ""}>
               <TabsTrigger value="overview" className="gap-1.5">
                 <LayoutDashboard className="h-3.5 w-3.5" />
                 {!isMobile && "Overview"}
@@ -61,6 +62,10 @@ export default function MentorDashboard() {
               <TabsTrigger value="videos" className="gap-1.5">
                 <Video className="h-3.5 w-3.5" />
                 {!isMobile && "My Videos"}
+              </TabsTrigger>
+              <TabsTrigger value="documents" className="gap-1.5" aria-label="My Documents">
+                <FileText className="h-3.5 w-3.5" />
+                {!isMobile && "My Documents"}
               </TabsTrigger>
               <TabsTrigger value="profile" className="gap-1.5">
                 <User className="h-3.5 w-3.5" />
@@ -77,6 +82,9 @@ export default function MentorDashboard() {
             </TabsContent>
             <TabsContent value="videos" className="mt-4">
               <MentorVideoList />
+            </TabsContent>
+            <TabsContent value="documents" className="mt-4">
+              <MentorDocumentList />
             </TabsContent>
             <TabsContent value="profile" className="mt-4">
               <MentorProfileForm />

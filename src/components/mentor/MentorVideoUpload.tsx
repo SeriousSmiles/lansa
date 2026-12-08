@@ -11,6 +11,7 @@ import { extractYouTubeId, getYouTubeThumbnail } from "@/hooks/useContentVideos"
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Loader2, Youtube, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { TopicFields } from "@/components/resources/TopicFields";
 
 interface MentorVideoUploadProps {
   onBack: () => void;
@@ -26,6 +27,8 @@ export function MentorVideoUpload({ onBack }: MentorVideoUploadProps) {
   const [educationType, setEducationType] = useState("");
   const [transformationPromise, setTransformationPromise] = useState("");
   const [category, setCategory] = useState("");
+  const [industry, setIndustry] = useState<string | null>(null);
+  const [scenario, setScenario] = useState<string | null>(null);
   const [isPublished, setIsPublished] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [storagePath, setStoragePath] = useState("");
@@ -77,6 +80,8 @@ export function MentorVideoUpload({ onBack }: MentorVideoUploadProps) {
         education_type: educationType || null,
         transformation_promise: transformationPromise || null,
         category: category || null,
+        industry,
+        scenario,
         is_published: isPublished,
         created_by: null,
       },
@@ -138,6 +143,7 @@ export function MentorVideoUpload({ onBack }: MentorVideoUploadProps) {
               <Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g., Interview Skills" />
             </div>
           </div>
+          <TopicFields industry={industry} scenario={scenario} onIndustry={setIndustry} onScenario={setScenario} />
           <div>
             <Label>Education Type</Label>
             <Input value={educationType} onChange={(e) => setEducationType(e.target.value)} placeholder="e.g., Career Development" />
