@@ -2,6 +2,10 @@ import * as React from "react";
 import { Session } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { isRecoveryHash, passwordUpdateAttributes } from "@/lib/passwordRecoveryModel";
+
+// Capture before the auth client removes credentials from the URL.
+const arrivedForRecovery = isRecoveryHash(window.location.hash);
 
 interface AuthSnapshot {
   userType?: 'job_seeker' | 'employer' | 'mentor';
@@ -65,7 +69,8 @@ interface UnifiedAuthState {
   signUp: (email: string, password: string, metadata?: { first_name?: string; last_name?: string; full_name?: string; signup_intent?: string }) => Promise<{ error: any; data: any }>;
   signOut: () => Promise<{ error: any }>;
   resetPassword: (email: string) => Promise<{ error: any }>;
-  updatePassword: (password: string) => Promise<{ error: any }>;
+  isPasswordRecovery: boolean;
+  updatePassword: (password: string, currentPassword?: string) => Promise<{ error: any }>;
   updateDisplayName: (name: string) => void;
   refreshUserState: () => Promise<void>;
 }
@@ -79,6 +84,7 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
   const [user, setUser] = React.useState<UserInfo>(null);
   const [loading, setLoading] = React.useState(true);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
+  const [isPasswordRecovery, setIsPasswordRecovery] = React.useState(arrivedForRecovery);
 
   // User data state
   const [userType, setUserType] = React.useState<'job_seeker' | 'employer' | 'mentor' | undefined>();
@@ -285,6 +291,7 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
       if (!mounted) return;
 
       if (event === 'SIGNED_OUT') {
+        setIsPasswordRecovery(false);
         setSession(null);
         setUser(null);
         setUserType(undefined);
@@ -301,7 +308,8 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
         previousUserTypeRef.current = undefined;
         loadedUserRef.current = undefined;
         clearAuthSnapshot();
-      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'PASSWORD_RECOVERY') {
+        if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true);
         // A token refresh or tab-focus re-sign-in for the same account changes
         // nothing about roles or onboarding, so don't re-run every check.
         if (initializedRef.current && newSession?.user.id === loadedUserRef.current) {
@@ -380,14 +388,16 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
     }
   }, []);
 
-  const updatePassword = React.useCallback(async (password: string) => {
+  const updatePassword = React.useCallback(async (password: string, currentPassword?: string) => {
     try {
-      const { error } = await supabase.auth.updateUser({ password });
+      const attributes = passwordUpdateAttributes(password, isPasswordRecovery, currentPassword);
+      const { error } = await supabase.auth.updateUser(attributes);
+      if (!error) setIsPasswordRecovery(false);
       return { error };
     } catch (error) {
       return { error };
     }
-  }, []);
+  }, [isPasswordRecovery]);
 
   // ─── Context value ───────────────────────────────────────────────
   const value = React.useMemo<UnifiedAuthState>(() => ({
@@ -395,6 +405,7 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
     session,
     loading,
     isRefreshing,
+    isPasswordRecovery,
     userId: user?.id,
     isAuthenticated: !!session,
     userType,
@@ -414,7 +425,7 @@ export function UnifiedAuthProvider({ children }: { children: React.ReactNode })
     updateDisplayName,
     refreshUserState,
   }), [
-    user, session, loading, isRefreshing, userType, careerPath,
+    user, session, loading, isRefreshing, isPasswordRecovery, userType, careerPath,
     hasCompletedOnboarding, lansaCertified, verified, isAdmin,
     organizationId, organizationRole, hasPendingOrgRequest,
     signIn, signUp, signOut, resetPassword, updatePassword,
@@ -444,6 +455,7 @@ export function useAuth() {
     user: ctx.user,
     session: ctx.session,
     loading: ctx.loading,
+    isPasswordRecovery: ctx.isPasswordRecovery,
     signIn: ctx.signIn,
     signUp: ctx.signUp,
     signOut: ctx.signOut,

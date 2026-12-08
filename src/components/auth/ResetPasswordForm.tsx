@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { Input } from "@/components/ui/input";
+import { Link, useNavigate } from "react-router-dom";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -13,6 +12,7 @@ import { cn } from "@/lib/utils";
 interface ResetPasswordFormData {
   password: string;
   confirmPassword: string;
+  currentPassword: string;
 }
 
 export function ResetPasswordForm() {
@@ -23,9 +23,9 @@ export function ResetPasswordForm() {
     formState: { errors }
   } = useForm<ResetPasswordFormData>();
   const [isLoading, setIsLoading] = useState(false);
-  const { updatePassword } = useAuth();
+  const { updatePassword, isPasswordRecovery } = useAuth();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [submitError, setSubmitError] = useState<string | null>(null);
   
   const password = watch("password", "");
   const confirmPassword = watch("confirmPassword", "");
@@ -43,16 +43,19 @@ export function ResetPasswordForm() {
     }
 
     setIsLoading(true);
+    setSubmitError(null);
     try {
-      const { error } = await updatePassword(data.password);
+      const { error } = await updatePassword(data.password, data.currentPassword);
       if (error) {
+        setSubmitError(error.message || "Failed to update password");
         toast.error(error.message || "Failed to update password");
       } else {
         toast.success("Password updated successfully!");
-        navigate("/dashboard");
+        navigate("/", { replace: true });
       }
     } catch (error: any) {
       console.error(error);
+      setSubmitError(error.message || "An error occurred");
       toast.error(error.message || "An error occurred");
     } finally {
       setIsLoading(false);
@@ -61,6 +64,11 @@ export function ResetPasswordForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex w-[480px] max-w-full flex-col items-center text-base justify-center mt-8 mx-auto">
+      {!isPasswordRecovery && <div className="w-full mb-6">
+        <label htmlFor="current-password" className="block mb-2">Current Password*</label>
+        <PasswordInput id="current-password" autoComplete="current-password" {...register("currentPassword", { required: true })} disabled={isLoading} placeholder="Enter current password" />
+        <Button asChild variant="link"><Link to="/forgot-password">Forgot your current password?</Link></Button>
+      </div>}
       <div className="w-full text-foreground font-normal">
         <label className="block mb-2">New Password*</label>
         <PasswordInput
@@ -90,6 +98,7 @@ export function ResetPasswordForm() {
       </div>
 
       <div className="flex w-full flex-col items-center mt-6">
+        {submitError && <p role="alert" className="text-destructive mb-4">{submitError}</p>}
         <Button
           type="submit"
           disabled={isLoading || !validation.isValid || !passwordsMatch}

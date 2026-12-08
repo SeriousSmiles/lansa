@@ -1,4 +1,9 @@
 # Roadmap
+## Password reset
+- [ ] Resolve the reported auth-email sending cap (blocked: SMTP and auth rate limits are managed in the owner's Supabase dashboard).
+- [x] Clarify email-limit errors and verify recovery and signed-in password-change behavior with isolated phone/desktop requests and regression tests.
+- [ ] Verify a real reset email and password change (blocked: email cap and no sandbox session for user-managed Supabase).
+
 - [x] Replace the older shared beveled buttons and header actions with theme-aware black/white pills and an optional blue treatment.
 - [x] Verify updated header buttons on desktop and phone, including signup and sign-in navigation.
 - [x] Modernize notifications with a compact phone header, activity/unread/update filters, grouped history, and working read/delete actions.

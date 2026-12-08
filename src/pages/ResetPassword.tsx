@@ -1,19 +1,21 @@
 import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { ResetPasswordForm } from "@/components/auth/ResetPasswordForm";
 import { SEOHead } from "@/components/SEOHead";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 
 export default function ResetPasswordPage() {
-  const [searchParams] = useSearchParams();
-  const [isValidToken, setIsValidToken] = useState(false);
+  const [status, setStatus] = useState<"checking" | "ready" | "invalid">("checking");
 
   useEffect(() => {
-    const mode = searchParams.get('mode');
-    if (mode === 'reset') {
-      setIsValidToken(true);
-    }
-  }, [searchParams]);
+    let active = true;
+    supabase.auth.getUser().then(({ data, error }) => {
+      if (active) setStatus(!error && data.user ? "ready" : "invalid");
+    }).catch(() => { if (active) setStatus("invalid"); });
+    return () => { active = false; };
+  }, []);
 
   return (
     <>
@@ -33,11 +35,12 @@ export default function ResetPasswordPage() {
           </p>
         </div>
         <div className="flex flex-col items-center w-full">
-          {isValidToken ? (
+          {status === "checking" ? <p role="status">Checking your reset link…</p> : status === "ready" ? (
             <ResetPasswordForm />
           ) : (
             <div className="text-center text-muted-foreground">
               Invalid or expired reset link. Please request a new one.
+              <Button asChild className="mt-4"><Link to="/forgot-password">Request a new reset link</Link></Button>
             </div>
           )}
         </div>

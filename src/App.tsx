@@ -78,6 +78,7 @@ import { NotificationProvider } from "./contexts/NotificationContext";
 import { Guard } from "./components/auth/Guard";
 import { AdminLayout } from "./components/admin/AdminLayout";
 import { DefaultRoute } from "./components/auth/DefaultRoute";
+import { PasswordRecoveryRedirect } from "./components/auth/PasswordRecoveryRedirect";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -105,6 +106,7 @@ const App: React.FC = () => {
             <CookieConsent />
             <BrowserRouter>
             <ScrollToTop />
+            <PasswordRecoveryRedirect />
             <EventIntentResolver />
             <PrivateQueryReset />
             <AppShell>
