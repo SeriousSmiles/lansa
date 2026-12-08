@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { LansaIcon, type LansaIconName } from '@/components/common/LansaIcon';
 import { useAuth } from '@/contexts/UnifiedAuthProvider';
 import { SEEKER_MENU, seekerMenuItemFor } from './seekerNavModel';
+import { openCoach } from '@/lib/coach/coachStore';
 
 /** The one menu for every seeker page that has no tab; opened by the centre button and from Home. */
 export function SeekerMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -37,6 +38,11 @@ export function SeekerMenu({ open, onOpenChange }: { open: boolean; onOpenChange
       <DrawerContent className="seeker-theme sk-drawer sk-home-menu">
         <DrawerTitle className="sk-drawer-title">Everything in LANSA</DrawerTitle>
         <DrawerDescription className="sr-only">All seeker tools and pages</DrawerDescription>
+        <button type="button" className="sk-menu-coach" onClick={() => { onOpenChange(false); openCoach(); }}>
+          <span><LansaIcon name="coach" size={24} /></span>
+          <span><strong>Ask the LANSA coach</strong><small>Help with your profile and next step</small></span>
+          <LansaIcon name="chevron" size={18} />
+        </button>
         <div className="sk-menu-groups">
           {SEEKER_MENU.map((group) => (
             <section key={group.title} className="sk-menu-group" data-tone={group.tone} aria-label={group.title}>

@@ -53,6 +53,13 @@ export function useProfileData(userId: string | undefined): ProfileDataReturn {
     loadProfileData();
   }, [userId]);
 
+  // The coach saves suggestions from outside this screen; reload so the profile shows them.
+  useEffect(() => {
+    const reload = () => { loadProfileData(); };
+    window.addEventListener('lansa:profile-updated', reload);
+    return () => window.removeEventListener('lansa:profile-updated', reload);
+  }, [userId]);
+
   const loadProfileData = async () => {
     if (!userId || isFetchingRef.current) return;
     isFetchingRef.current = true;

@@ -9,12 +9,13 @@ export type LansaIconName =
   | "apply" | "saved" | "connections" | "events" | "certified" | "resume"
   | "card" | "company" | "learn" | "video" | "search" | "check" | "chevron" | "edit"
   | "image" | "share" | "refresh" | "close" | "delete" | "link" | "logout"
-  | "discover" | "chart" | "plus" | "mail" | "teamAdd" | "help" | "billing" | "match" | "download" | "timer" | "practice";
+  | "discover" | "chart" | "plus" | "mail" | "teamAdd" | "help" | "billing" | "match" | "download" | "timer" | "practice" | "coach";
 
 const T = { fill: "var(--li-tint, currentColor)", fillOpacity: 0.16, stroke: "none" } as const;
 const A = { fill: "var(--li-accent, hsl(var(--lansa-mango)))", stroke: "none" } as const;
 
 const ICONS: Record<LansaIconName, JSX.Element> = {
+  coach: <><path {...T} d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A1.5 1.5 0 0 1 4 15.5z" /><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A1.5 1.5 0 0 1 4 15.5z" /><path d="m7.5 13 3-3 2.2 2.2 2.6-2.6" /><circle {...A} cx="16.6" cy="8.4" r="1.7" /></>,
   download: <><path {...T} d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4M12 3.5v11m-4-4 4 4 4-4" /><circle {...A} cx="19" cy="6" r="1.5" /></>,
   timer: <><circle {...T} cx="12" cy="13" r="7.5" /><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l2.5 2M9.5 3h5" /><circle {...A} cx="18.5" cy="5.5" r="1.5" /></>,
   practice: <><circle {...T} cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle {...A} cx="12" cy="12" r="1.7" /></>,

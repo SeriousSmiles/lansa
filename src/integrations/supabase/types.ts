@@ -89,6 +89,81 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_coach_messages: {
+        Row: {
+          archived_at: string | null
+          blocks: NonNullable<Json>
+          content: string
+          created_at: string
+          id: string
+          quick_replies: NonNullable<Json>
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          blocks?: NonNullable<Json>
+          content: string
+          created_at?: string
+          id?: string
+          quick_replies?: NonNullable<Json>
+          role: string
+          user_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          blocks?: NonNullable<Json>
+          content?: string
+          created_at?: string
+          id?: string
+          quick_replies?: NonNullable<Json>
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ai_coach_topic_stats: {
+        Row: {
+          mentions: number
+          topic: string
+          usage_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          mentions?: number
+          topic: string
+          usage_date: string
+        }
+        Update: {
+          mentions?: number
+          topic?: string
+          usage_date?: string
+        }
+        Relationships: []
+      }
+      ai_coach_usage: {
+        Row: {
+          replies: number
+          updated_at: string
+          usage_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          replies?: number
+          updated_at?: string
+          usage_date: string
+          user_id: string
+        }
+        Update: {
+          replies?: number
+          updated_at?: string
+          usage_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_feedback_log: {
         Row: {
           ai_suggestion: string
@@ -3871,6 +3946,13 @@ export type Database = {
         Returns: boolean
       }
       claim_event_rsvp_draft: { Args: { p_draft: string }; Returns: Json }
+      coach_claim_reply: {
+        Args: { p_limit: number; p_user: string }
+        Returns: number
+      }
+      coach_note_topic: { Args: { p_topic: string }; Returns: undefined }
+      coach_refund_reply: { Args: { p_user: string }; Returns: undefined }
+      coach_today: { Args: Record<PropertyKey, never>; Returns: string }
       create_organization_with_owner: {
         Args: {
           p_description?: string

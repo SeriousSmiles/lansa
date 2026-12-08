@@ -13,6 +13,7 @@ import { ScrollToTop } from "@/components/common/ScrollToTop";
 import { EventIntentResolver } from "@/components/events/EventIntentResolver";
 import { PrivateQueryReset } from "@/components/events/PrivateQueryReset";
 import { AppShell } from "@/components/mobile/app/AppShell";
+import { CoachLauncher } from "@/components/coach/CoachLauncher";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -245,6 +246,7 @@ const App: React.FC = () => {
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </AppShell>
+            <CoachLauncher />
             </BrowserRouter>
             </TooltipProvider>
           </NotificationProvider>

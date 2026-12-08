@@ -44,3 +44,9 @@
 - [x] Phone Preview shows the public page layout (shared ProfileDocument; checked with example data)
 - [x] Phone and computer Edit: large photo, thin/bold name, certification badges, flat editable sections (checked with example data)
 - [ ] Verify photo upload and saving each field signed in (blocked: user-managed Supabase cannot provide a sandbox session)
+
+## LANSA AI coach
+- [x] Storage: one saved conversation per member, 15 replies a day (Curaçao day), anonymous topic counts
+- [x] Coach function: own-data-only snapshot, curated prompt, structured replies (profile fields, action buttons, tips); real replies checked with an example profile
+- [x] Chat screen with counter, tuck-away button and Everything in LANSA entry (checked with example data, phone and computer)
+- [ ] Verify a real signed-in conversation, saving a suggestion and the daily limit (blocked: user-managed Supabase cannot provide a sandbox session)

@@ -80,3 +80,6 @@
 # Certification seals
 - Show certification only via common/CertSeals + certSealModel (tested): one seal per passed exam, none otherwise.
 - More rules: AGENTS.md in dashboard/employer and components/resources.
+
+# LANSA coach
+- Coach rules (reply catalog, daily limit, privacy, entry points) live in src/components/coach/AGENTS.md; read it before changing the coach chat, function or tables.
