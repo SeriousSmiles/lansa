@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform, useMotionValueEvent, type MotionValue } from "framer-motion";
 import { ArrowRight, BadgeCheck, Check, Clock, Heart, MessageCircle, Search, Sparkles, X, Briefcase, Users, TrendingUp } from "lucide-react";
 import p1 from "@/assets/landing/people/p1-couch-phone.jpg";
-import p2 from "@/assets/landing/people/p2-cafe-laptop.jpg";
+import gabrielaPortrait from "@/assets/landing/people/gabriela-cafe.webp.asset.json";
 import p4 from "@/assets/landing/people/p4-videocall.jpg";
 import p7 from "@/assets/landing/people/p7-blazer-laptop.jpg";
 import handPhone from "@/assets/landing/action/hand-phone-discover.webp";
@@ -231,7 +231,7 @@ const TILES = [
 const PIPE = [
   { name: "Shanice M.", role: "Customer Success", stage: "Interview", img: p7 },
   { name: "Jurgen R.", role: "Junior Accountant", stage: "Matched", img: p4 },
-  { name: "Gabriela S.", role: "Front Desk", stage: "New", img: p2 },
+  { name: "Gabriela S.", role: "Front Desk", stage: "New", img: gabrielaPortrait.url },
 ];
 
 function StepView({ step }: { step: number }) {
