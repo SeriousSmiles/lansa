@@ -1,110 +1,73 @@
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useMentorProfile, useUpdateMentorProfile } from "@/hooks/useMentorProfile";
-import { useAuth } from "@/contexts/AuthContext";
-import { Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useUpdateMentorProfile, type MentorProfile } from "@/hooks/useMentorProfile";
+import type { MentorTier } from "@/lib/pricing/pricingModel";
+import { BIO_MAX, DISPLAY_NAME_MAX, MENTOR_TYPES, externalLinkProblem, mentorTypeLabel, plainBio, planAllowsLink, validateMentorName, type MentorTab, type MentorType } from "@/lib/mentor/mentorModel";
+import { MentorAvatar, MentorField, MentorNote, MentorPanel } from "./mentorUi";
 
-export function MentorProfileForm() {
-  const { user } = useAuth();
-  const { data: profile, isLoading } = useMentorProfile();
-  const updateProfile = useUpdateMentorProfile();
-
-  const [displayName, setDisplayName] = useState("");
-  const [bio, setBio] = useState("");
-  const [mentorType, setMentorType] = useState<"teacher" | "coach" | "organization">("teacher");
-  const [externalUrl, setExternalUrl] = useState("");
+export function MentorProfileForm({ profile, tier, onTab }: { profile: MentorProfile; tier: MentorTier; onTab: (t: MentorTab) => void }) {
+  const update = useUpdateMentorProfile();
+  const [name, setName] = useState(profile.display_name);
+  const [bio, setBio] = useState(plainBio(profile.bio));
+  const [type, setType] = useState<MentorType>(profile.mentor_type);
+  const [link, setLink] = useState(profile.external_url || "");
+  const [errors, setErrors] = useState<{ name?: string | null; link?: string | null }>({});
+  const linkOpen = planAllowsLink(tier);
 
   useEffect(() => {
-    if (profile) {
-      setDisplayName(profile.display_name);
-      setBio(profile.bio || "");
-      setMentorType(profile.mentor_type);
-      setExternalUrl(profile.external_url || "");
-    }
-  }, [profile]);
+    setName(profile.display_name); setBio(plainBio(profile.bio)); setType(profile.mentor_type); setLink(profile.external_url || "");
+  }, [profile.id, profile.updated_at]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user?.id) return;
-    updateProfile.mutate({
-      userId: user.id,
-      display_name: displayName,
-      bio: bio || null,
-      mentor_type: mentorType,
-      external_url: externalUrl || null,
+    const next = { name: validateMentorName(name), link: linkOpen ? externalLinkProblem(link) : null };
+    setErrors(next);
+    if (next.name || next.link) return;
+    update.mutate({
+      userId: profile.user_id,
+      display_name: name.trim(),
+      bio: bio.trim() || null,
+      mentor_type: type,
+      ...(linkOpen ? { external_url: link.trim() || null } : {}),
     });
   };
 
-  if (isLoading) {
-    return <div className="flex justify-center p-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
-  }
-
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Mentor Profile</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <Label htmlFor="displayName">Display Name</Label>
-            <Input
-              id="displayName"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Your public name"
-              required
-            />
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <MentorPanel title="About you" description="Shown next to your lessons.">
+        <form onSubmit={submit} className="mn-form" noValidate>
+          <MentorField id="mp-name" label="Display name" error={errors.name} hint="The name members see">
+            <input id="mp-name" className="mn-input" value={name} maxLength={DISPLAY_NAME_MAX} aria-invalid={!!errors.name} aria-describedby={errors.name ? "mp-name-err" : undefined} onChange={(e) => setName(e.target.value)} />
+          </MentorField>
+          <div className="mn-field">
+            <span className="mn-label" id="mp-type">I am a</span>
+            <div className="mn-seg" role="radiogroup" aria-labelledby="mp-type">
+              {MENTOR_TYPES.map((t) => (
+                <button key={t.value} type="button" role="radio" aria-checked={type === t.value} onClick={() => setType(t.value)}>{t.label}</button>
+              ))}
+            </div>
           </div>
-
-          <div>
-            <Label htmlFor="mentorType">Mentor Type</Label>
-            <Select value={mentorType} onValueChange={(v) => setMentorType(v as any)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="teacher">Teacher</SelectItem>
-                <SelectItem value="coach">Coach</SelectItem>
-                <SelectItem value="organization">Organization</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <Label htmlFor="bio">Bio</Label>
-            <Textarea
-              id="bio"
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              placeholder="Tell learners about yourself..."
-              rows={4}
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="externalUrl">External Platform Link</Label>
-            <Input
-              id="externalUrl"
-              type="url"
-              value={externalUrl}
-              onChange={(e) => setExternalUrl(e.target.value)}
-              placeholder="https://your-courses.com"
-            />
-            <p className="text-xs text-muted-foreground mt-1">Link to your courses or platform (Starter/Pro tiers only)</p>
-          </div>
-
-          <Button type="submit" disabled={updateProfile.isPending}>
-            {updateProfile.isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-            Save Profile
-          </Button>
+          <MentorField id="mp-bio" label="Introduction" hint={`${bio.length}/${BIO_MAX}`}>
+            <textarea id="mp-bio" className="mn-input" rows={5} maxLength={BIO_MAX} value={bio} placeholder="What you teach, and who it helps." onChange={(e) => setBio(e.target.value)} />
+          </MentorField>
+          <MentorField id="mp-link" label="Link to your own courses or site" error={errors.link} hint={linkOpen ? "Shown with your lessons" : "Comes with the Starter and Pro plans"}>
+            <input id="mp-link" className="mn-input" type="url" inputMode="url" value={link} disabled={!linkOpen} placeholder="https://your-courses.com" aria-invalid={!!errors.link} aria-describedby={errors.link ? "mp-link-err" : undefined} onChange={(e) => setLink(e.target.value)} />
+          </MentorField>
+          {!linkOpen && <MentorNote tone="lagoon" icon="link" action={<button type="button" className="mn-btn is-light" onClick={() => onTab("plan")}>See plans</button>}>Add your own link by moving to Starter or Pro.</MentorNote>}
+          <div><button type="submit" className="mn-btn" disabled={update.isPending}>{update.isPending ? "Saving…" : "Save profile"}</button></div>
         </form>
-      </CardContent>
-    </Card>
+      </MentorPanel>
+
+      <MentorPanel title="How members see you">
+        <div className="flex items-start gap-3">
+          <MentorAvatar name={name} image={profile.profile_image} large />
+          <div className="min-w-0">
+            <p className="text-lg font-extrabold" style={{ fontFamily: "Urbanist, sans-serif", overflowWrap: "anywhere" }}>{name.trim() || "Your name"}</p>
+            <p className="text-sm text-muted-foreground">{mentorTypeLabel(type)}</p>
+          </div>
+        </div>
+        <p className="mt-3 whitespace-pre-line text-sm leading-relaxed" style={{ overflowWrap: "anywhere" }}>{bio.trim() || "Your introduction will show here."}</p>
+        {linkOpen && link.trim() && !externalLinkProblem(link) && <p className="mt-3 truncate text-sm font-semibold text-primary">{link.trim()}</p>}
+      </MentorPanel>
+    </div>
   );
 }

@@ -124,11 +124,11 @@ export default function Onboarding() {
   } else if (intent === 'join_org') {
     body = <JoinCompanyFlow {...flowProps} inviteToken={inviteToken} onFinish={() => finish('employer')()} />;
   } else {
-    body = (
-      <div className="min-h-screen bg-background">
-        <MentorOnboarding onComplete={async () => { finishing.current = true; await refreshUserState?.(); navigate('/mentor-dashboard', { replace: true }); }} />
-      </div>
-    );
+    body = <MentorOnboarding {...flowProps} onComplete={async (upgrade) => {
+      finishing.current = true;
+      await refreshUserState?.();
+      navigate(upgrade ? `/mentor-dashboard?tab=plan&upgrade=${upgrade}` : '/mentor-dashboard', { replace: true });
+    }} />;
   }
 
   return (

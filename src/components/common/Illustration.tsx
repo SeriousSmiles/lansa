@@ -16,7 +16,9 @@ import pricingTogether from "@/assets/illustrations/pricing-together.webp";
 import { ConfettiField } from "@/components/common/BrandConfetti";
 
 /** Painted, people-first LANSA illustrations. One entry per moment. */
-export const ILLUSTRATIONS = { feed, jobs, inbox, hiring, notifications, learning, lost, welcome, pricingTalent, pricingEmployer, pricingMentor, pricingCertified, pricingTogether } as const;
+import mentorSetup from "@/assets/illustrations/mentor-setup.webp";
+import mentorStudio from "@/assets/illustrations/mentor-studio.webp";
+export const ILLUSTRATIONS = { feed, jobs, inbox, hiring, notifications, learning, lost, welcome, pricingTalent, pricingEmployer, pricingMentor, pricingCertified, pricingTogether, mentorSetup, mentorStudio } as const;
 export type IllustrationName = keyof typeof ILLUSTRATIONS;
 
 export function Illustration({ name, className, size = 168 }: { name: IllustrationName; className?: string; size?: number }) {

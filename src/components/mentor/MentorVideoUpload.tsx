@@ -1,15 +1,10 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LansaIcon } from "@/components/common/LansaIcon";
+import { MentorField, MentorPanel } from "./mentorUi";
 import { useCreateMentorVideo } from "@/hooks/useMentorVideos";
 import { extractYouTubeId, getYouTubeThumbnail } from "@/hooks/useContentVideos";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Loader2, Youtube, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { TopicFields } from "@/components/resources/TopicFields";
 
@@ -92,76 +87,51 @@ export function MentorVideoUpload({ onBack }: MentorVideoUploadProps) {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={onBack}>
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <CardTitle>Upload Video</CardTitle>
+    <MentorPanel
+      title="Add a video"
+      description="Paste a YouTube link or upload a lesson."
+      action={<button type="button" className="mn-btn is-light" onClick={onBack}><LansaIcon name="back" size={18} />Back to videos</button>}
+    >
+      <form onSubmit={handleSubmit} className="mn-form">
+        <div className="mn-seg" role="radiogroup" aria-label="Where the video comes from">
+          <button type="button" role="radio" aria-checked={sourceType === "youtube"} onClick={() => setSourceType("youtube")}><LansaIcon name="link" size={16} />YouTube link</button>
+          <button type="button" role="radio" aria-checked={sourceType === "native"} onClick={() => setSourceType("native")}><LansaIcon name="video" size={16} />Upload a file</button>
         </div>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Tabs value={sourceType} onValueChange={(v) => setSourceType(v as any)}>
-            <TabsList className="grid grid-cols-2 w-full">
-              <TabsTrigger value="youtube" className="gap-1"><Youtube className="h-3.5 w-3.5" /> YouTube</TabsTrigger>
-              <TabsTrigger value="native" className="gap-1"><Upload className="h-3.5 w-3.5" /> Upload</TabsTrigger>
-            </TabsList>
-            <TabsContent value="youtube" className="mt-3">
-              <Label>YouTube URL</Label>
-              <Input
-                value={youtubeUrl}
-                onChange={(e) => setYoutubeUrl(e.target.value)}
-                placeholder="https://youtube.com/watch?v=..."
-                required={sourceType === "youtube"}
-              />
-            </TabsContent>
-            <TabsContent value="native" className="mt-3">
-              <Label>Video File (max 100MB)</Label>
-              <Input type="file" accept="video/*" onChange={handleFileUpload} disabled={uploading} />
-              {uploading && <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1"><Loader2 className="h-3 w-3 animate-spin" /> Uploading...</p>}
-              {storagePath && <p className="text-xs text-green-600 mt-1">✓ File uploaded</p>}
-            </TabsContent>
-          </Tabs>
-
-          <div>
-            <Label>Title</Label>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} required />
-          </div>
-          <div>
-            <Label>Description</Label>
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label>Duration (minutes)</Label>
-              <Input type="number" value={duration} onChange={(e) => setDuration(e.target.value)} min="1" />
-            </div>
-            <div>
-              <Label>Category</Label>
-              <Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g., Interview Skills" />
-            </div>
-          </div>
-          <TopicFields industry={industry} scenario={scenario} onIndustry={setIndustry} onScenario={setScenario} />
-          <div>
-            <Label>Education Type</Label>
-            <Input value={educationType} onChange={(e) => setEducationType(e.target.value)} placeholder="e.g., Career Development" />
-          </div>
-          <div>
-            <Label>Transformation Promise</Label>
-            <Textarea value={transformationPromise} onChange={(e) => setTransformationPromise(e.target.value)} placeholder="What will learners gain from this video?" rows={2} />
-          </div>
-          <div className="flex items-center gap-2">
-            <Switch checked={isPublished} onCheckedChange={setIsPublished} />
-            <Label>Publish immediately</Label>
-          </div>
-          <Button type="submit" className="w-full" disabled={createVideo.isPending || (sourceType === "native" && !storagePath)}>
-            {createVideo.isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-            Add Video
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+        {sourceType === "youtube" ? (
+          <MentorField id="mv-url" label="YouTube link">
+            <input id="mv-url" className="mn-input" inputMode="url" value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} placeholder="https://youtube.com/watch?v=..." required />
+          </MentorField>
+        ) : (
+          <MentorField id="mv-file" label="Video file" hint={uploading ? "Uploading…" : storagePath ? "File uploaded." : "Up to 100 MB"}>
+            <input id="mv-file" className="mn-input" type="file" accept="video/*" onChange={handleFileUpload} disabled={uploading} />
+          </MentorField>
+        )}
+        <MentorField id="mv-title" label="Title">
+          <input id="mv-title" className="mn-input" value={title} onChange={(e) => setTitle(e.target.value)} required />
+        </MentorField>
+        <MentorField id="mv-desc" label="What is it about?">
+          <textarea id="mv-desc" className="mn-input" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+        </MentorField>
+        <div className="mn-row2">
+          <MentorField id="mv-min" label="Length in minutes">
+            <input id="mv-min" className="mn-input" type="number" inputMode="numeric" value={duration} onChange={(e) => setDuration(e.target.value)} min="1" />
+          </MentorField>
+          <MentorField id="mv-cat" label="Category" hint="For example: Interview skills">
+            <input id="mv-cat" className="mn-input" value={category} onChange={(e) => setCategory(e.target.value)} />
+          </MentorField>
+        </div>
+        <TopicFields industry={industry} scenario={scenario} onIndustry={setIndustry} onScenario={setScenario} />
+        <MentorField id="mv-type" label="Kind of learning" hint="For example: Career development">
+          <input id="mv-type" className="mn-input" value={educationType} onChange={(e) => setEducationType(e.target.value)} />
+        </MentorField>
+        <MentorField id="mv-promise" label="What will members be able to do afterwards?">
+          <textarea id="mv-promise" className="mn-input" value={transformationPromise} onChange={(e) => setTransformationPromise(e.target.value)} rows={2} />
+        </MentorField>
+        <label className="mn-switch"><Switch checked={isPublished} onCheckedChange={setIsPublished} />Show it to members right away</label>
+        <button type="submit" className="mn-btn is-wide" disabled={createVideo.isPending || uploading || (sourceType === "native" && !storagePath)}>
+          {createVideo.isPending ? "Adding…" : "Add video"}
+        </button>
+      </form>
+    </MentorPanel>
   );
 }

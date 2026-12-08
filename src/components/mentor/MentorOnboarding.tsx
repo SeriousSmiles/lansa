@@ -1,210 +1,125 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RichTextEditor } from "@/components/ui/rich-text-editor";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useAuth } from "@/contexts/AuthContext";
-import { useCreateMentorProfile } from "@/hooks/useMentorProfile";
-import { useCreateMentorSubscription, TIER_CONFIG, type SubscriptionTier } from "@/hooks/useMentorSubscription";
+import { useRef, useState } from "react";
+import { GraduationCap, Compass, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import { Loader2, Check, Crown, Star, Zap, ArrowRight } from "lucide-react";
-import { cn } from "@/lib/utils";
-import AnimatedLogo from "@/components/AnimatedLogo";
+import { CarouselFrame, Field, ChoiceList } from "@/components/onboarding/carousel/CarouselFrame";
+import { saveDraft, type DraftInputs } from "@/components/onboarding/carousel/onboardingDraftService";
+import { MENTOR_STEPS, progressFor, resumeStep } from "@/components/onboarding/carousel/onboardingFlowModel";
+import { MENTOR_PLANS, MENTOR_TIERS, xcg, type MentorTier } from "@/lib/pricing/pricingModel";
+import { BIO_MAX, DISPLAY_NAME_MAX, MENTOR_TYPES, mentorTypeLabel, validateMentorName, type MentorType } from "@/lib/mentor/mentorModel";
+import setupArt from "@/assets/illustrations/mentor-setup.webp";
 
-interface MentorOnboardingProps {
-  onComplete: () => void;
-}
+type Saved = { display_name?: string; mentor_type?: MentorType; bio?: string; plan?: MentorTier };
+type Props = { userId: string; draft: DraftInputs | null; setDraft: (d: DraftInputs) => void; onChangeRole: () => void; onComplete: (upgrade: MentorTier | null) => Promise<void> | void };
 
-export function MentorOnboarding({ onComplete }: MentorOnboardingProps) {
-  const { user } = useAuth();
-  const createProfile = useCreateMentorProfile();
-  const createSubscription = useCreateMentorSubscription();
-  const [step, setStep] = useState<1 | 2>(1);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+const TYPE_ICON = { teacher: <GraduationCap className="h-5 w-5" />, coach: <Compass className="h-5 w-5" />, organization: <Users className="h-5 w-5" /> };
+const planDetail = (t: MentorTier) => {
+  const p = MENTOR_PLANS[t];
+  const n = Number.isFinite(p.items) ? `${p.items} video${p.items === 1 ? "" : "s"} and ${p.items} document${p.items === 1 ? "" : "s"}` : "Unlimited videos and documents";
+  return [n, p.link && "your own link", p.featured && "featured placement"].filter(Boolean).join(" · ");
+};
 
-  // Step 1 fields
-  const [displayName, setDisplayName] = useState("");
-  const [bio, setBio] = useState("");
-  const [mentorType, setMentorType] = useState<"teacher" | "coach" | "organization">("teacher");
+/** Mentor setup in the shared carousel: who you are, what you teach, and a plan to start on. */
+export function MentorOnboarding({ userId, draft, setDraft, onChangeRole, onComplete }: Props) {
+  const saved = ((draft as any)?.mentor || {}) as Saved;
+  const [step, setStep] = useState<string>(() => resumeStep("mentor", draft?.step));
+  const [dir, setDir] = useState<1 | -1>(1);
+  const [name, setName] = useState(saved.display_name || "");
+  const [type, setType] = useState<MentorType>(saved.mentor_type || "teacher");
+  const [bio, setBio] = useState(saved.bio || "");
+  const [plan, setPlan] = useState<MentorTier>(saved.plan || "free");
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
 
-  // Step 2 field
-  const [selectedTier, setSelectedTier] = useState<SubscriptionTier>("free");
-
-  const handleStep1 = (e: React.FormEvent) => {
-    e.preventDefault();
-    setStep(2);
-  };
-
-  const handleComplete = async () => {
-    if (!user?.id) return;
-    setIsSubmitting(true);
+  const values = (): Saved => ({ display_name: name.trim(), mentor_type: type, bio: bio.trim(), plan });
+  const go = async (to: string, d: 1 | -1 = 1) => {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setError(null);
     try {
-      // Create mentor profile
-      await createProfile.mutateAsync({
-        user_id: user.id,
-        display_name: displayName,
-        bio: bio || undefined,
-        mentor_type: mentorType,
-      });
+      const next = await saveDraft(userId, draft, { user_intent: "mentor", step: to, mentor: values() } as DraftInputs);
+      setDraft(next); setDir(d); setStep(to);
+    } catch { setError("That didn’t save. Your answers are still here, so try again."); }
+    finally { lock.current = false; setBusy(false); }
+  };
+  const back = (to: string) => { setError(null); setDir(-1); setStep(to); };
 
-      // Create subscription
-      await createSubscription.mutateAsync({
-        user_id: user.id,
-        tier: selectedTier,
-        price_xcg: TIER_CONFIG[selectedTier].price,
-      });
-
-      // Save user_type as 'mentor' in user_answers
-      const { error: answersError } = await supabase.from("user_answers").upsert({
-        user_id: user.id,
-        user_type: "mentor",
-        career_path_onboarding_completed: true,
-      }, { onConflict: "user_id" });
-      if (answersError) throw answersError;
-
-      // Mark onboarding complete
-      const { error: profileError } = await supabase.from("user_profiles").update({
-        onboarding_completed: true,
-      }).eq("user_id", user.id);
-      if (profileError) throw profileError;
-
-      toast.success("Welcome to Lansa as a Mentor!");
-      onComplete();
-    } catch (error: any) {
-      toast.error("Failed to complete setup: " + error.message);
-    } finally {
-      setIsSubmitting(false);
+  const finish = async () => {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setError(null);
+    try {
+      const v = values();
+      const profile = await supabase.from("mentor_profiles").upsert({ user_id: userId, display_name: v.display_name!, bio: v.bio || null, mentor_type: type }, { onConflict: "user_id" });
+      if (profile.error) throw profile.error;
+      // Everyone starts on Free; a paid plan begins only after payment.
+      const existing = await supabase.from("mentor_subscriptions").select("id").eq("user_id", userId).maybeSingle();
+      if (existing.error) throw existing.error;
+      if (!existing.data) {
+        const sub = await supabase.from("mentor_subscriptions").insert({ user_id: userId, tier: "free", price_xcg: 0 });
+        if (sub.error) throw sub.error;
+      }
+      const answers = await supabase.from("user_answers").upsert({ user_id: userId, user_type: "mentor", career_path_onboarding_completed: true }, { onConflict: "user_id" });
+      if (answers.error) throw answers.error;
+      const done = await supabase.from("user_profiles").update({ onboarding_completed: true }).eq("user_id", userId);
+      if (done.error) throw done.error;
+      await onComplete(plan === "free" ? null : plan);
+    } catch {
+      setError("We couldn’t finish your setup. Check your connection and try again.");
+      lock.current = false; setBusy(false);
     }
   };
 
-  const tierOptions = [
-    { key: "free" as const, icon: Zap, ...TIER_CONFIG.free },
-    { key: "starter" as const, icon: Star, ...TIER_CONFIG.starter },
-    { key: "pro" as const, icon: Crown, ...TIER_CONFIG.pro },
-  ];
-
-  return (
-    <div className="min-h-screen bg-[rgba(253,248,242,1)] px-4 py-8">
-      {/* Lansa Logo */}
-      <div className="flex justify-center mb-6">
-        <AnimatedLogo size={36} className="select-none" />
-      </div>
-
-      <div className="max-w-lg mx-auto space-y-6">
-        {/* Header */}
-        <div className="text-center">
-          <h1 className="text-2xl font-bold">Set Up Your Mentor Profile</h1>
-          <p className="text-muted-foreground mt-1">Step {step} of 2</p>
-          {/* Progress */}
-          <div className="flex gap-2 justify-center mt-3">
-            <div className={cn("h-1.5 w-16 rounded-full", step >= 1 ? "bg-primary" : "bg-muted")} />
-            <div className={cn("h-1.5 w-16 rounded-full", step >= 2 ? "bg-primary" : "bg-muted")} />
-          </div>
-        </div>
-
-        {step === 1 ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>Your Details</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleStep1} className="space-y-4">
-                <div>
-                  <Label>Display Name *</Label>
-                  <Input
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="How learners will see you"
-                    required
-                  />
-                </div>
-                <div>
-                  <Label>What type of mentor are you?</Label>
-                  <Select value={mentorType} onValueChange={(v) => setMentorType(v as any)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="teacher">Teacher</SelectItem>
-                      <SelectItem value="coach">Coach</SelectItem>
-                      <SelectItem value="organization">Organization</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Bio</Label>
-                  <RichTextEditor
-                    value={bio}
-                    onChange={setBio}
-                    placeholder="Share your expertise and what you teach..."
-                    minHeight="120px"
-                  />
-                </div>
-                <Button type="submit" className="w-full gap-1">
-                  Continue <ArrowRight className="h-4 w-4" />
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Choose Your Plan</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {tierOptions.map((tier) => {
-                  const isSelected = selectedTier === tier.key;
-                  return (
-                    <button
-                      key={tier.key}
-                      type="button"
-                      onClick={() => setSelectedTier(tier.key)}
-                      className={cn(
-                        "w-full flex items-center gap-4 p-4 rounded-lg border-2 text-left transition-all",
-                        isSelected
-                          ? "border-primary bg-primary/5"
-                          : "border-border hover:border-primary/30"
-                      )}
-                    >
-                      <div className={cn(
-                        "w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0",
-                        isSelected ? "bg-primary text-primary-foreground" : "bg-muted"
-                      )}>
-                        <tier.icon className="h-5 w-5" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold">{tier.label}</span>
-                          <span className="font-bold">
-                            {tier.price === 0 ? "Free" : `XCG ${tier.price}/mo`}
-                          </span>
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {tier.maxVideos === Infinity ? "Unlimited" : tier.maxVideos} video{tier.maxVideos !== 1 ? "s" : ""}
-                          {tier.externalLink ? " • External link" : ""}
-                          {tier.promoted ? " • Featured placement" : ""}
-                        </p>
-                      </div>
-                      {isSelected && <Check className="h-5 w-5 text-primary flex-shrink-0" />}
-                    </button>
-                  );
-                })}
-              </CardContent>
-            </Card>
-
-            <Button
-              onClick={handleComplete}
-              className="w-full"
-              disabled={isSubmitting}
-            >
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              Complete Setup
-            </Button>
-          </div>
-        )}
+  const preview = (
+    <div className="ob-mini is-visual is-mentor">
+      <span className="ob-mini-tag">Mentor</span>
+      <div className="ob-mini-photo" aria-hidden="true">{name.trim().charAt(0).toUpperCase() || "M"}</div>
+      <div className="ob-mini-body">
+        <p className="ob-mini-name">{name.trim() || "Your name"}</p>
+        <p className="ob-mini-title">{mentorTypeLabel(type)}</p>
+        {bio.trim() && <p className="ob-mini-goal">{bio.trim()}</p>}
+        {step === "plan" && <span className="ob-mini-vis">{MENTOR_PLANS[plan].label} plan</span>}
       </div>
     </div>
   );
+  const common = { stepKey: step, direction: dir, progress: progressFor("mentor", step), busy, error, theme: "mentor-theme" };
+  const prev = (s: string) => MENTOR_STEPS[Math.max(0, MENTOR_STEPS.indexOf(s as any) - 1)];
+
+  switch (step) {
+    case "identity": {
+      const submit = () => { const e = validateMentorName(name); setNameError(e); if (!e) go("about"); };
+      return (
+        <CarouselFrame {...common} aside={preview} title="Who is teaching?" lead="This is how members see you next to your lessons." onBack={() => back(prev(step))} onNext={submit}>
+          <form className="ob-form" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
+            <Field id="mo-name" label="Display name" error={nameError || undefined} hint="Your own name, or the name of your school or team">
+              <input id="mo-name" className="ob-input" autoComplete="name" maxLength={DISPLAY_NAME_MAX} value={name} aria-invalid={!!nameError} aria-describedby={nameError ? "mo-name-err" : undefined} onChange={(e) => { setName(e.target.value); if (nameError) setNameError(null); }} />
+            </Field>
+            <ChoiceList name="Kind of mentor" value={type} onChange={(v) => setType(v as MentorType)} options={MENTOR_TYPES.map((t) => ({ value: t.value, label: t.label, detail: t.detail, icon: TYPE_ICON[t.value] }))} />
+            <button type="submit" hidden />
+          </form>
+        </CarouselFrame>
+      );
+    }
+    case "about":
+      return (
+        <CarouselFrame {...common} aside={preview} title="What do you teach?" lead="Two or three sentences are enough. You can change it later." onBack={() => back("identity")} onSkip={() => go("plan")} skipLabel="Skip" onNext={() => go("plan")} nextDisabled={!bio.trim()}>
+          <Field id="mo-bio" label="Introduction" hint={`${bio.length}/${BIO_MAX}`}>
+            <textarea id="mo-bio" className="ob-input ob-textarea" rows={5} maxLength={BIO_MAX} value={bio} placeholder="I help hospitality staff grow into team leads." onChange={(e) => setBio(e.target.value)} />
+          </Field>
+        </CarouselFrame>
+      );
+    case "plan":
+      return (
+        <CarouselFrame {...common} aside={preview} title="Pick a plan to start on" lead="You begin on Free today. If you pick a paid plan, we open its payment on your dashboard and it starts once you have paid."
+          onBack={() => back("about")} onNext={finish} nextLabel={plan === "free" ? "Finish setup" : `Finish and move to ${MENTOR_PLANS[plan].label}`}>
+          <ChoiceList name="Plan" value={plan} onChange={(v) => setPlan(v as MentorTier)} options={MENTOR_TIERS.map((t) => ({ value: t, label: `${MENTOR_PLANS[t].label} · ${MENTOR_PLANS[t].monthly === 0 ? "XCG 0" : `${xcg(MENTOR_PLANS[t].monthly)} a month`}`, detail: planDetail(t) }))} />
+          <p className="ob-hint">Our team reviews every mentor before lessons go live.</p>
+        </CarouselFrame>
+      );
+    default:
+      return (
+        <CarouselFrame {...common} media={setupArt} eyebrow="Mentor studio" title="Teach what you know to people ready to grow"
+          lead="Share videos and handouts with LANSA members in Curaçao. Setup takes about a minute."
+          onBack={onChangeRole} onNext={() => go("identity")} nextLabel="Set up my studio" swipeable />
+      );
+  }
 }

@@ -11,6 +11,7 @@ export const FLOW_VERSION = 2;
 export const SEEKER_STEPS = ['intro', 'stage', 'identity', 'goal', 'skills', 'background', 'visibility', 'done'] as const;
 export const CREATE_STEPS = ['intro', 'name', 'industry', 'location', 'about', 'review', 'logo', 'done'] as const;
 export const JOIN_STEPS = ['intro', 'search', 'confirm', 'done'] as const;
+export const MENTOR_STEPS = ['intro', 'identity', 'about', 'plan'] as const;
 
 export type SeekerStep = typeof SEEKER_STEPS[number];
 export type CreateStep = typeof CREATE_STEPS[number];
@@ -20,7 +21,7 @@ export function stepsFor(intent: OnboardingIntent): readonly string[] {
   if (intent === 'job_seeker') return SEEKER_STEPS;
   if (intent === 'create_org') return CREATE_STEPS;
   if (intent === 'join_org') return JOIN_STEPS;
-  return [];
+  return MENTOR_STEPS;
 }
 
 /** Steps a user can be sent back to after the server-side write is done. */
@@ -38,7 +39,7 @@ export function resumeStep(intent: OnboardingIntent, saved: string | undefined, 
   const lock = LOCKED_AFTER[intent];
   if (lock && steps.indexOf(saved) > steps.indexOf(lock)) return lock;
   // Never resume on the completion card for seekers; the last real step re-confirms.
-  if (saved === 'done') return steps[steps.length - 2];
+  if (saved === 'done') return steps[steps.length - 2] ?? steps[0];
   return saved;
 }
 

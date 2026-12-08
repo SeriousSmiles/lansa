@@ -79,4 +79,4 @@
 
 # Certification seals
 - Show certification only via common/CertSeals + certSealModel (tested): one seal per passed exam, none otherwise.
-- More rules: AGENTS.md in dashboard/employer, components/{resources,coach,admin,common}, lib/{matching,pricing}.
+- Also: AGENTS.md in dashboard/employer, components/{resources,coach,admin,common,mentor}, lib/{matching,pricing}.

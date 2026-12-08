@@ -69,3 +69,10 @@
 - [x] New Pricing page with five new pictures (none reused), the confetti as a reusable brand pattern, and interactive tools: free bill for job seekers, employer plan picker, mentor plan finder, certification seal picker
 - [x] Mentors tab with Free, Starter (XCG 30) and Pro (XCG 75), by owner's choice
 
+## Mentor environment revamp
+- [x] Mentor setup rebuilt as the shared step-by-step flow with its own picture
+- [x] Mentor dashboard rebuilt: own menu, Home with next step and real counts, Videos, Documents, Profile, Plan, teal mentor accent
+- [x] Mentors can no longer approve themselves or take a paid plan without paying
+- [ ] Paying for Starter or Pro does not yet switch the plan automatically (waits on owner: decide whether to build automatic activation)
+- [ ] Member library (/content) still uses the older top bar for mentors
+

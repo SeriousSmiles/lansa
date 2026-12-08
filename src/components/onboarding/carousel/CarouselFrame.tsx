@@ -22,6 +22,8 @@ type Props = {
   skipLabel?: string;
   swipeable?: boolean;
   error?: string | null;
+  /** Environment class; mentors pass "mentor-theme" and get a colour wash instead of the photo. */
+  theme?: string;
 };
 
 /** One card per step: announced progress, Back/Next, and a footer that stays above the keyboard. */
@@ -48,10 +50,10 @@ export function CarouselFrame(p: Props) {
   };
 
   return (
-    <div className={`ob-root seeker-theme${p.aside ? ' has-photo' : ''}`}>
+    <div className={`ob-root ${p.theme || 'seeker-theme'}${p.aside ? ' has-photo' : ''}`}>
       {p.aside && (
         <div className="ob-backdrop" aria-hidden="true">
-          <img src={backdropPhoto} alt="" />
+          {!p.theme && <img src={backdropPhoto} alt="" />}
         </div>
       )}
       <header className="ob-top">
