@@ -6,3 +6,4 @@
 - "Recommended by LANSA" means source 'lansa' (guides, and videos without a mentor_id); never promote mentor content into that shelf by styling alone.
 - Mentor documents are files only (PDF, Word, PowerPoint, Excel, 20 MB) in the private mentor-documents bucket under <user-id>/; members download through short-lived signed links, and the limits are mirrored in the bucket, prepare_mentor_document and documentProblem.
 - Mentor document plan limits live in DOCUMENT_LIMITS (tested) and check_mentor_document_limit; change both together.
+- Library colour is data: a card's shade and its filter chip both come from the situation's tone in SCENARIOS (scenarioTone, tested); keep page surfaces white rather than adding blue panels.

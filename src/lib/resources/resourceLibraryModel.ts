@@ -1,5 +1,6 @@
 /** Pure rules for the Resources library: one topic list, one item shape, one filter. No React. */
-export interface TopicOption { id: string; label: string }
+export type TopicTone = 'blue' | 'lagoon' | 'coral' | 'mango' | 'sun';
+export interface TopicOption { id: string; label: string; tone?: TopicTone }
 
 export const INDUSTRIES: TopicOption[] = [
   { id: 'hospitality', label: 'Hospitality and tourism' },
@@ -10,13 +11,17 @@ export const INDUSTRIES: TopicOption[] = [
   { id: 'care', label: 'Care and wellbeing' },
 ];
 
+/** Each situation owns one colour, used for its filter chip and every card in it. */
 export const SCENARIOS: TopicOption[] = [
-  { id: 'getting-hired', label: 'Getting hired' },
-  { id: 'first-days', label: 'Starting a new job' },
-  { id: 'customers', label: 'Serving guests and customers' },
-  { id: 'on-the-job', label: 'Skills on the job' },
-  { id: 'growing', label: 'Growing your career' },
+  { id: 'getting-hired', label: 'Getting hired', tone: 'blue' },
+  { id: 'first-days', label: 'Starting a new job', tone: 'lagoon' },
+  { id: 'customers', label: 'Serving guests and customers', tone: 'coral' },
+  { id: 'on-the-job', label: 'Skills on the job', tone: 'mango' },
+  { id: 'growing', label: 'Growing your career', tone: 'sun' },
 ];
+
+/** The colour a card wears: its situation's, or none when it has no situation. */
+export const scenarioTone = (id: string | null | undefined): TopicTone | 'none' => SCENARIOS.find((o) => o.id === id)?.tone ?? 'none';
 
 export type LibraryKind = 'guide' | 'document' | 'video';
 export const KINDS: { id: LibraryKind; label: string; one: string }[] = [

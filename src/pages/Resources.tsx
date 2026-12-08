@@ -12,7 +12,7 @@ import { downloadMentorDocument, useMentorNames, usePublishedDocuments, type Men
 import { usePublishedVideos, extractYouTubeId, getYouTubeThumbnail, type ContentVideo } from "@/hooks/useContentVideos";
 import { durationLabel } from "@/components/content/contentLibraryModel";
 import {
-  FILE_KIND_LABEL, INDUSTRIES, KINDS, SCENARIOS, fileSizeLabel, filterLibrary, guideScenario, parseKind, parseTopic, splitShelves, usedTopics,
+  FILE_KIND_LABEL, INDUSTRIES, KINDS, SCENARIOS, fileSizeLabel, filterLibrary, guideScenario, parseKind, parseTopic, scenarioTone, splitShelves, topicLabel, usedTopics,
   type LibraryItem, type LibraryKind, type TopicOption,
 } from "@/lib/resources/resourceLibraryModel";
 import heroPhoto from "@/assets/resources/hub-hero.jpg";
@@ -45,16 +45,20 @@ function Byline({ mentor }: { mentor?: MentorName }) {
 
 function Card({ item, progress, mentors }: { item: Item; progress?: ProgressMap; mentors: Record<string, MentorName> }) {
   const kind = KINDS.find((k) => k.id === item.kind)!.one;
+  const tone = scenarioTone(item.scenario);
+  const topic = topicLabel(SCENARIOS, item.scenario);
+  const topicLine = topic ? <p className="lb-topic">{topic}</p> : null;
   if (item.guide) {
     const r = item.guide, mine = progress?.[r.slug];
     return (
-      <Link to={`/resources/${r.slug}`} className="rs-card lb-card" data-tone={getPillar(r.pillar)?.tone}>
+      <Link to={`/resources/${r.slug}`} className="rs-card lb-card" data-tone={tone}>
         <div className="rs-card-cover">
           <img src={RESOURCE_COVERS[r.slug]} alt="" loading="lazy" />
           <span className="lb-kind">{kind}</span>
           {mine?.passed && <span className="rs-card-done lb-done"><LansaIcon name="check" size={14} strokeWidth={3} />Completed</span>}
         </div>
         <div className="rs-card-body">
+          {topicLine}
           <h3>{r.title}</h3>
           <p className="lb-clamp">{r.kicker}</p>
           <p className="lb-meta">{r.readMinutes} min read · {r.exercise.minutes} min practice</p>
@@ -66,13 +70,14 @@ function Card({ item, progress, mentors }: { item: Item; progress?: ProgressMap;
   if (item.video) {
     const v = item.video, thumb = thumbOf(v), mins = durationLabel(v.duration_seconds);
     return (
-      <Link to={`/content?v=${v.id}`} className="rs-card lb-card" data-tone="blue">
+      <Link to={`/content?v=${v.id}`} className="rs-card lb-card" data-tone={tone}>
         <div className="rs-card-cover lb-video-cover">
           {thumb ? <img src={thumb} alt="" loading="lazy" /> : <span className="lb-cover-blank" />}
           <span className="lb-kind">{kind}</span>
           <span className="lb-play" aria-hidden="true" />
         </div>
         <div className="rs-card-body">
+          {topicLine}
           <h3>{v.title}</h3>
           {(v.transformation_promise || v.description) && <p className="lb-clamp">{v.transformation_promise || v.description}</p>}
           {item.source === "mentor" && <Byline mentor={mentors[v.mentor_id ?? ""]} />}
@@ -84,13 +89,14 @@ function Card({ item, progress, mentors }: { item: Item; progress?: ProgressMap;
   const d = item.doc!;
   const get = () => downloadMentorDocument(d).catch(() => toast.error("We could not open this document. Please try again."));
   return (
-    <article className="rs-card lb-card" data-tone="mango">
+    <article className="rs-card lb-card" data-tone={tone}>
       <div className="rs-card-cover lb-doc-cover" data-file={d.file_kind}>
         <span className="lb-doc-sheet" aria-hidden="true"><b>{FILE_KIND_LABEL[d.file_kind] ?? "File"}</b><i /><i /><i /></span>
         <span className="lb-kind">{kind}</span>
       </div>
       <div className="rs-card-body">
-        <h3>{d.title}</h3>
+        {topicLine}
+          <h3>{d.title}</h3>
         {d.description && <p className="lb-clamp">{d.description}</p>}
         <Byline mentor={mentors[d.mentor_id]} />
         <div className="lb-doc-foot">
@@ -110,7 +116,7 @@ function Chips({ label, all, options, value, onPick }: { label: string; all: str
       <div className="lb-chips" role="group" aria-labelledby={`lb-${label}`}>
         <button type="button" aria-pressed={!value} onClick={() => onPick(null)}>{all}</button>
         {options.map((o) => (
-          <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onPick(value === o.id ? null : o.id)}>{o.label}</button>
+          <button key={o.id} type="button" data-tone={o.tone} aria-pressed={value === o.id} onClick={() => onPick(value === o.id ? null : o.id)}>{o.label}</button>
         ))}
       </div>
     </div>

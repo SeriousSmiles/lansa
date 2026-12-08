@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { filterLibrary, splitShelves, usedTopics, fileKindOf, documentProblem, guideScenario, INDUSTRIES, MAX_DOCUMENT_BYTES, canAddDocument } from './resourceLibraryModel';
+import { filterLibrary, splitShelves, usedTopics, fileKindOf, documentProblem, guideScenario, INDUSTRIES, MAX_DOCUMENT_BYTES, canAddDocument, scenarioTone, SCENARIOS } from './resourceLibraryModel';
 
 const items = [
   { key: 'g1', kind: 'guide', source: 'lansa', title: 'Table and Tray Etiquette', summary: 'Serve like a pro', industry: 'hospitality', scenario: 'customers' },
@@ -29,6 +29,11 @@ describe('resources library', () => {
   it('only offers topics that have something in them, plus the chosen one', () => {
     expect(usedTopics(INDUSTRIES, items, 'industry', null).map((o) => o.id)).toEqual(['hospitality', 'retail']);
     expect(usedTopics(INDUSTRIES, items, 'industry', 'care').map((o) => o.id)).toEqual(['hospitality', 'retail', 'care']);
+  });
+  it('gives every situation its own colour and leaves unlabelled items plain', () => {
+    expect(new Set(SCENARIOS.map((o) => o.tone)).size).toBe(SCENARIOS.length);
+    expect(scenarioTone('customers')).toBe('coral');
+    expect(scenarioTone(null)).toBe('none');
   });
   it('places each LANSA guide in a situation', () => {
     expect(guideScenario('land-a-hospitality-role', 'career')).toBe('getting-hired');
