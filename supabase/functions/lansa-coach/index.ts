@@ -4,9 +4,12 @@ import { z } from "npm:zod@3";
 import { GatewayError, streamResponse } from "npm:@lovable.dev/ai-gateway@0.1.22";
 import type {} from "../_shared/ai-gateway/models.d.ts";
 import {
-  COACH_REPLY_SCHEMA, DAILY_REPLY_LIMIT, MAX_MEMBER_MESSAGE, sanitizeReply, type CoachBlock,
+  COACH_REPLY_SCHEMA, DAILY_REPLY_LIMIT, MAX_MEMBER_MESSAGE, sanitizeReply, type CoachReply,
 } from "./coachSpec.ts";
 import { coachInstructions } from "./prompt.ts";
+import {
+  conversationDirective, forwardMoveReply, recallForModel, replyNeedsCorrection, type CoachHistoryMessage,
+} from "./conversation.ts";
 
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("send"), text: z.string().trim().min(1).max(MAX_MEMBER_MESSAGE) }),
@@ -19,12 +22,20 @@ const json = (data: unknown, status = 200) =>
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : v ?? null);
 const list = (v: unknown, n: number) => (Array.isArray(v) ? v.slice(0, n) : []);
 
-/** What the model keeps of an earlier coach turn: its text plus a short note of the cards it offered. */
-function recall(content: string, blocks: CoachBlock[]): string {
-  const notes = (blocks ?? []).map((b) =>
-    b.type === "profile_field" ? `[suggested ${b.field}: ${b.value}]`
-      : b.type === "action" ? `[offered button: ${b.action}]` : `[tip: ${b.title}]`);
-  return [content, ...notes].join("\n");
+type ModelInput = { role: "user" | "assistant"; content: string }[];
+
+async function generateCoachReply(instructions: string, input: ModelInput): Promise<CoachReply | null> {
+  const stream = await streamResponse({
+    model: "openai/gpt-6-astra",
+    instructions,
+    input,
+    text: { format: { type: "json_schema", name: "coach_reply", schema: COACH_REPLY_SCHEMA, strict: true } },
+  });
+  let out = "";
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") out += event.delta;
+  }
+  try { return sanitizeReply(JSON.parse(out)); } catch { return null; }
 }
 
 Deno.serve(async (req) => {
@@ -70,7 +81,7 @@ Deno.serve(async (req) => {
         "name, title, about_text, skills, experiences, education, languages, location, professional_goal, biggest_challenge, professional_stage, current_industry, work_experience_years, still_studying, field_of_study, is_public, visible_to_employers, profile_image",
       ).eq("user_id", userId).maybeSingle(),
       admin.from("cert_certifications").select("sector, level, date_issued").eq("user_id", userId),
-      admin.from("ai_coach_messages").select("role, content, blocks").eq("user_id", userId)
+      admin.from("ai_coach_messages").select("role, content, blocks, quick_replies").eq("user_id", userId)
         .is("archived_at", null).order("created_at", { ascending: false }).limit(16),
       admin.from("ai_coach_topic_stats").select("topic, mentions").gte("usage_date", since),
       admin.from("job_listings_v2").select("category").eq("is_active", true).limit(200),
@@ -108,23 +119,29 @@ Deno.serve(async (req) => {
     }
     const hiring = [...demand.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([c]) => c);
 
-    const earlier = (history.data ?? []).reverse().map((m) => ({
-      role: m.role as "user" | "assistant",
-      content: m.role === "assistant" ? recall(m.content, m.blocks as CoachBlock[]) : m.content,
+    // The query is newest-first; all conversation logic below uses chronological order.
+    const historyMessages = ([...((history.data ?? []) as CoachHistoryMessage[])]).reverse();
+    const earlier = historyMessages.map((m) => ({
+      role: m.role,
+      content: m.role === "assistant" ? recallForModel(m.content, m.blocks ?? [], m.quick_replies ?? []) : m.content,
     }));
-
-    const stream = await streamResponse({
-      model: "openai/gpt-6-astra",
-      instructions: coachInstructions(snapshot, themes, hiring),
-      input: [...earlier, { role: "user", content: parsed.data.text }],
-      text: { format: { type: "json_schema", name: "coach_reply", schema: COACH_REPLY_SCHEMA, strict: true } },
-    });
-    let out = "";
-    for await (const event of stream) {
-      if (event.type === "response.output_text.delta") out += event.delta;
+    const modelInput: ModelInput = [...earlier, { role: "user", content: parsed.data.text }];
+    const instructions = coachInstructions(snapshot, themes, hiring, conversationDirective(historyMessages));
+    let reply = await generateCoachReply(instructions, modelInput);
+    if (reply) {
+      const correction = replyNeedsCorrection(reply, historyMessages);
+      if (correction) {
+        // One changed, bounded correction is allowed; never keep generating in a loop.
+        console.warn("coach loop prevented", correction);
+        const rejected = reply;
+        const correctiveInstructions = `${instructions}\n\nCORRECTION REQUIRED\nYour previous draft was rejected because: ${correction}. Return a new reply that uses the member's latest answer and does not repeat any earlier wording. If the clarification limit is exhausted, ask no question, leave quick_replies empty and include a concrete block.`;
+        const corrected = await generateCoachReply(correctiveInstructions, modelInput);
+        const rejectedHistory: CoachHistoryMessage[] = [...historyMessages, {
+          role: "assistant", content: rejected.message, blocks: rejected.blocks, quick_replies: rejected.quick_replies,
+        }];
+        reply = corrected && !replyNeedsCorrection(corrected, rejectedHistory) ? corrected : forwardMoveReply(rejected.topic);
+      }
     }
-    let reply = null;
-    try { reply = sanitizeReply(JSON.parse(out)); } catch { reply = null; }
     if (!reply) {
       console.error("coach reply did not match the contract");
       await refund();
