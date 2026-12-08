@@ -1,217 +1,135 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import { LoadingSpinner } from '@/components/loading/LoadingSpinner';
-import { COLOR_CONFIG, getEffectiveColor } from '@/utils/adminColors';
-import { Users, TrendingUp, Award, AlertCircle, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
-import { usePullToRefresh } from '@/hooks/usePullToRefresh';
+import { Link } from 'react-router-dom';
+import { Award, Briefcase, Building2, ChevronRight, FileText, Handshake, UserPlus } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { useAdminOverview } from '@/hooks/admin/useAdminData';
+import { AdminBars, AdminColumns, AdminEmpty, AdminError, AdminLoading, AdminPanel, AdminStat, RefreshButton } from '@/components/admin/adminUi';
+import { SEGMENTS, pct, segmentMatrix, timeAgo, userTypeLabel } from '@/lib/admin/adminModel';
+
+const FEED_ICON: Record<string, typeof UserPlus> = {
+  signup: UserPlus, certified: Award, organization: Building2, job: Briefcase, application: FileText, match: Handshake,
+};
+const FEED_NOTE: Record<string, string> = {
+  signup: 'Signed up', certified: 'Certification', organization: 'New company', job: 'Job posted', application: 'Application', match: 'Match',
+};
+const weekLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 export default function AdminHome() {
+  const { data: o, isLoading, error, refetch, isFetching } = useAdminOverview();
   const { toast } = useToast();
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  
-  const { data: stats, isLoading, refetch } = useQuery({
-    queryKey: ['admin-stats'],
-    queryFn: async () => {
-      const { data: profiles } = await supabase
-        .from('user_profiles')
-        .select('color_admin, color_auto, certified, user_id');
+  const [scoring, setScoring] = useState(false);
 
-      const colorCounts = {
-        purple: 0,
-        green: 0,
-        orange: 0,
-        red: 0,
-        unassigned: 0
-      };
-
-      profiles?.forEach(profile => {
-        const color = getEffectiveColor(profile.color_admin, profile.color_auto);
-        if (color) {
-          colorCounts[color]++;
-        } else {
-          colorCounts.unassigned++;
-        }
-      });
-
-      const { count: certifiedCount } = await supabase
-        .from('user_profiles')
-        .select('*', { count: 'exact', head: true })
-        .eq('certified', true);
-
-      const { data: recentWalls } = await supabase
-        .from('pricing_wall_events')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(10);
-
-      return {
-        colorCounts,
-        totalUsers: profiles?.length || 0,
-        certifiedCount: certifiedCount || 0,
-        recentWalls: recentWalls || []
-      };
-    }
-  });
-
-  const handleRefreshColors = async () => {
-    setIsRefreshing(true);
+  const recalculate = async () => {
+    setScoring(true);
     try {
-      const { error } = await supabase.functions.invoke('update-user-colors');
-      
-      if (error) throw error;
-
-      toast({
-        title: 'Colors updated',
-        description: 'User colors have been recalculated successfully.',
-      });
-
-      // Refetch stats to show updated counts
+      const { error: fnError } = await supabase.functions.invoke('update-user-colors');
+      if (fnError) throw fnError;
       await refetch();
-    } catch (error) {
-      console.error('Error refreshing colors:', error);
-      toast({
-        title: 'Error updating colors',
-        description: 'There was an error recalculating user colors. Please try again.',
-        variant: 'destructive',
-      });
+      toast({ title: 'Segments recalculated', description: 'Every member was scored again from their latest activity.' });
+    } catch {
+      toast({ title: 'Segments were not recalculated', description: 'Please try again in a moment.', variant: 'destructive' });
     } finally {
-      setIsRefreshing(false);
+      setScoring(false);
     }
   };
 
-  const { containerRef, isRefreshing: isPulling } = usePullToRefresh({
-    onRefresh: async () => {
-      await refetch();
-    }
-  });
+  if (isLoading) return <AdminLoading rows={3} />;
+  if (error || !o) return <AdminError error={error} onRetry={() => refetch()} />;
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <LoadingSpinner />
-      </div>
-    );
-  }
+  const a = o.accounts, m = o.marketplace, c = o.certification;
+  const seg = segmentMatrix(o.segments);
+  const attention = [
+    { label: 'Email not confirmed', value: a.unconfirmed, to: '/admin/support' },
+    { label: 'Signed up without a profile', value: a.without_profile, to: '/admin/support' },
+    { label: 'Mentors waiting for review', value: o.content.mentors_pending, to: '/admin/mentors' },
+    { label: 'Applications waiting for an answer', value: m.applications_pending, to: '/admin/organizations' },
+    { label: 'Companies without a team member', value: m.organizations - m.organizations_with_members, to: '/admin/organizations' },
+  ];
 
   return (
-    <div ref={containerRef} className="space-y-4 md:space-y-6">
-      {/* Pull to refresh indicator */}
-      {isPulling && (
-        <div className="text-center py-2 md:hidden">
-          <RefreshCw className="h-5 w-5 animate-spin mx-auto text-primary" />
-        </div>
-      )}
-      
-      {/* Refresh Button */}
-      <div className="flex justify-end">
-        <Button 
-          onClick={handleRefreshColors} 
-          disabled={isRefreshing}
-          variant="outline"
-          size="sm"
-        >
-          <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
-          <span className="hidden sm:inline">Refresh Colors</span>
-          <span className="sm:hidden">Refresh</span>
-        </Button>
+    <>
+      <div className="ad-toolbar">
+        <p className="ad-note ad-grow">Live numbers, counted {timeAgo(o.generated_at)}.</p>
+        <RefreshButton onClick={() => refetch()} busy={isFetching && !scoring} />
+        <RefreshButton onClick={recalculate} busy={scoring} label="Recalculate segments" />
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid gap-3 md:gap-4 grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="col-span-2 md:col-span-1">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-xl md:text-2xl font-bold">{stats?.totalUsers || 0}</div>
-          </CardContent>
-        </Card>
+      <div className="ad-stats">
+        <AdminStat label="Accounts" value={a.total} hint={`${a.with_profile} with a profile, ${a.without_profile} without`} to="/admin/users" />
+        <AdminStat label="New this week" value={a.new_7d} hint={`${a.new_30d} in the last 30 days`} />
+        <AdminStat label="Seen in the last 30 days" value={a.active_30d} hint={`${pct(a.active_30d, a.total)}% of all accounts`} to="/admin/analytics" />
+        <AdminStat label="Certified members" value={c.certified} hint={`${c.exams_passed} exams passed in total`} />
+        <AdminStat label="Companies" value={m.organizations} hint={`${m.organizations_with_members} have a team member`} to="/admin/organizations" />
+        <AdminStat label="Open jobs" value={m.jobs_open} hint={`${m.applications} application${m.applications === 1 ? '' : 's'} so far`} />
+      </div>
 
-          {Object.entries(COLOR_CONFIG).map(([color, config]) => (
-            <Card key={color} className={config.bgClass}>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-xs md:text-sm font-medium">
-                  <span className="mr-1 md:mr-2">{config.pattern}</span>
-                  <span className="hidden sm:inline">{config.label}</span>
-                  <span className="sm:hidden">{color}</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-xl md:text-2xl font-bold">
-                  {stats?.colorCounts[color as keyof typeof stats.colorCounts] || 0}
-                </div>
-                <p className="text-xs mt-1 opacity-80 line-clamp-2">
-                  {config.description}
-                </p>
-              </CardContent>
-            </Card>
+      <div className="ad-grid is-wide">
+        <AdminPanel title="Sign-ups" description="New accounts per week, last 12 weeks.">
+          <AdminColumns label="New accounts per week" points={o.signups_weekly.map((w) => ({ label: weekLabel(w.week), value: w.users }))} />
+        </AdminPanel>
+        <AdminPanel title="Who is on LANSA" description="Accounts by the type they chose.">
+          <AdminBars showShare rows={(['job_seeker', 'employer', 'mentor', 'not_set'] as const).map((t) => ({ label: userTypeLabel(t), value: a[t], tone: t === 'not_set' ? 'mango' as const : undefined }))} />
+        </AdminPanel>
+      </div>
+
+      <AdminPanel title="Engagement segments" description={`How the ${seg.total} members with a profile are scored right now.`}
+        action={<Link to="/admin/trends" className="text-sm font-semibold text-primary inline-flex items-center gap-1">See trends <ChevronRight className="h-4 w-4" /></Link>}>
+        <div className="ad-stats">
+          {SEGMENTS.map((s) => (
+            <AdminStat key={s.key} tone={s.tone} label={s.label} value={seg.totals[s.key]} hint={`${pct(seg.totals[s.key], seg.total)}% · ${s.meaning}`} />
           ))}
         </div>
+      </AdminPanel>
 
-        {/* Certification Stats */}
-        <div className="grid gap-3 md:gap-4 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-sm md:text-base">
-                <Award className="h-4 w-4 md:h-5 md:w-5" />
-                Certification Status
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span>Certified</span>
-                  <span className="font-bold">{stats?.certifiedCount || 0}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Non-Certified</span>
-                  <span className="font-bold">
-                    {(stats?.totalUsers || 0) - (stats?.certifiedCount || 0)}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-sm md:text-base">
-                <TrendingUp className="h-4 w-4 md:h-5 md:w-5" />
-                Recent Activity
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                {stats?.recentWalls?.length || 0} recent events
-              </p>
-              <div className="mt-4 space-y-2">
-                {stats?.recentWalls?.slice(0, 3).map((event) => (
-                  <div key={event.id} className="text-xs text-muted-foreground truncate">
-                    {event.outcome} - {new Date(event.created_at).toLocaleDateString()}
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Narrative Hint */}
-        <Card className="bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-blue-900 dark:text-blue-100">
-              <AlertCircle className="h-5 w-5" />
-              Insights
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-sm text-blue-800 dark:text-blue-200">
-            <p>Most students reach the certification wall within 3 sessions. Monitor engagement patterns to identify users ready for upgrade.</p>
-          </CardContent>
-        </Card>
+      <div className="ad-grid is-2">
+        <AdminPanel title="Hiring" description="Everything employers and candidates did, all time.">
+          <AdminBars rows={[
+            { label: 'Times an employer showed interest', value: m.interest_shown },
+            { label: 'Times an employer passed', value: m.passes, tone: 'mango' },
+            { label: 'Matches', value: m.matches, tone: 'lagoon' },
+            { label: 'Job applications', value: m.applications, tone: 'blue' },
+          ]} />
+        </AdminPanel>
+        <AdminPanel title="Certification" description="Exams are free right now.">
+          <AdminBars of={Math.max(1, c.exams_started)} rows={[
+            { label: 'Exams started', value: c.exams_started },
+            { label: 'Exams finished', value: c.exams_finished, tone: 'blue' },
+            { label: 'Exams passed', value: c.exams_passed, tone: 'lagoon', note: `${pct(c.exams_passed, c.exams_finished)}% of finished` },
+          ]} />
+        </AdminPanel>
       </div>
-    );
-  }
+
+      <div className="ad-grid is-wide">
+        <AdminPanel title="Latest activity" description="The most recent real events across LANSA.">
+          {o.recent.length ? (
+            <ul className="ad-feed">
+              {o.recent.map((r, i) => {
+                const Icon = FEED_ICON[r.kind] ?? UserPlus;
+                return (
+                  <li key={`${r.at}-${i}`}>
+                    <span className="ad-feed-icon"><Icon aria-hidden="true" /></span>
+                    <p>{r.label}<small>{FEED_NOTE[r.kind] ?? 'Activity'}</small></p>
+                    <time dateTime={r.at}>{timeAgo(r.at)}</time>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : <AdminEmpty title="Nothing has happened yet">Sign-ups, certifications, jobs and matches show up here.</AdminEmpty>}
+        </AdminPanel>
+        <AdminPanel title="Needs attention" description="Things only an admin is likely to notice.">
+          <ul className="ad-feed">
+            {attention.map((item) => (
+              <li key={item.label}>
+                <p>{item.label}</p>
+                <Link to={item.to} className="inline-flex items-center gap-1 font-bold tabular-nums text-primary" aria-label={`${item.label}: ${item.value}`}>
+                  {item.value}<ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </AdminPanel>
+      </div>
+    </>
+  );
+}

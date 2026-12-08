@@ -23,10 +23,10 @@ import {
 } from '@/components/ui/alert-dialog';
 
 const SEGMENT_COLORS = {
-  purple: '#9333ea',
-  green: '#10b981',
-  orange: '#f59e0b',
-  red: '#ef4444'
+  purple: '#1FB5AC',
+  green: '#2F7BEA',
+  orange: '#FF9F1C',
+  red: '#F2667A'
 };
 
 const SEGMENT_TOOLTIPS = {
@@ -58,7 +58,7 @@ function segmentLabel(seg: string | null): string {
 function SegmentBadge({ segment }: { segment: string | null }) {
   if (!segment) return <span className="text-muted-foreground text-xs">-</span>;
   const colors: Record<string, string> = {
-    purple: 'bg-purple-100 text-purple-700 border-purple-200',
+    purple: 'bg-[hsl(var(--lansa-lagoon)/0.12)] text-[hsl(var(--lansa-lagoon-ink))] border-[hsl(var(--lansa-lagoon)/0.4)]',
     green: 'bg-green-100 text-green-700 border-green-200',
     orange: 'bg-orange-100 text-orange-700 border-orange-200',
     red: 'bg-red-100 text-red-700 border-red-200',
@@ -250,7 +250,7 @@ export function SegmentStatisticsWidget() {
                 { color: 'bg-red-400', label: 'Drifting', desc: '"Come back" nudge' },
                 { color: 'bg-orange-400', label: 'Underused', desc: 'Next feature suggestion' },
                 { color: 'bg-green-500', label: 'Engaged', desc: '"Keep going" push' },
-                { color: 'bg-purple-500', label: 'Advocate', desc: 'Recognition email ⭐' },
+                { color: 'bg-lagoon', label: 'Advocate', desc: 'Recognition email ⭐' },
               ].map(item => (
                 <div key={item.label} className="flex items-start gap-1.5">
                   <div className={`w-2 h-2 rounded-full ${item.color} mt-0.5 shrink-0`} />
@@ -430,7 +430,7 @@ export function SegmentStatisticsWidget() {
                           'Recovery': 'bg-emerald-50 text-emerald-700 border-emerald-200',
                           'Engaged': 'bg-green-50 text-green-700 border-green-200',
                           'Underused': 'bg-orange-50 text-orange-700 border-orange-200',
-                          'Advocate ⭐': 'bg-purple-50 text-purple-700 border-purple-200',
+                          'Advocate ⭐': 'bg-[hsl(var(--lansa-lagoon)/0.1)] text-[hsl(var(--lansa-lagoon-ink))] border-[hsl(var(--lansa-lagoon)/0.4)]',
                         };
                         const broadcastColor = 'bg-blue-50 text-blue-700 border-blue-200';
                         return (

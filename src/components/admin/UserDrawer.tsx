@@ -558,10 +558,10 @@ export function UserDrawer({ userId, open, onClose, onUpdate }: UserDrawerProps)
                 >
                   {[
                     { value: 'none', label: 'None (Auto)' },
-                    { value: 'purple', label: '🟣 Advocate' },
-                    { value: 'green', label: '🟢 Engaged' },
-                    { value: 'orange', label: '🟠 Underused' },
-                    { value: 'red', label: '🔴 Drifting' },
+                    { value: 'purple', label: 'Advocate' },
+                    { value: 'green', label: 'Engaged' },
+                    { value: 'orange', label: 'Underused' },
+                    { value: 'red', label: 'Drifting' },
                   ].map(({ value, label }) => (
                     <Tooltip key={value}>
                       <TooltipTrigger asChild>

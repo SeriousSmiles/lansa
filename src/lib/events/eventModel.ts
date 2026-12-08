@@ -124,7 +124,7 @@ export function guestSteps(role: GuestRole | null, questionCount: number, signed
 export const normalizePassCode = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 /** Query roots holding one person's private event data; keys carry the user id and are dropped on account change. */
-export const PRIVATE_EVENT_QUERY_ROOTS = ['connections', 'my-events', 'shared-card', 'event-reg', 'event-card', 'organizer-events', 'organizer-orgs', 'organizer-event', 'organizer-event-regs', 'event-report', 'seeker-home-stats', 'profile-completion', 'notification-history', 'event-journey', 'resource-progress', 'content-video-marks', 'coach-messages', 'coach-usage', 'coach-profile'];
+export const PRIVATE_EVENT_QUERY_ROOTS = ['connections', 'my-events', 'shared-card', 'event-reg', 'event-card', 'organizer-events', 'organizer-orgs', 'organizer-event', 'organizer-event-regs', 'event-report', 'seeker-home-stats', 'profile-completion', 'notification-history', 'event-journey', 'resource-progress', 'content-video-marks', 'coach-messages', 'coach-usage', 'coach-profile', 'admin-overview', 'admin-dataset'];
 
 export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 export const isSafeSlug = (v: unknown): v is string => typeof v === 'string' && SLUG_RE.test(v);

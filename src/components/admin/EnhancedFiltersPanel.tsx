@@ -101,14 +101,14 @@ export function EnhancedFiltersPanel({
                   onValueChange={(value) => updateFilter('colorFilter', value)}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="All colors" />
+                    <SelectValue placeholder="All segments" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Colors</SelectItem>
-                    <SelectItem value="purple">Purple (Advocate)</SelectItem>
-                    <SelectItem value="green">Green (Engaged)</SelectItem>
-                    <SelectItem value="orange">Orange (Underused)</SelectItem>
-                    <SelectItem value="red">Red (Drifting)</SelectItem>
+                    <SelectItem value="all">All segments</SelectItem>
+                    <SelectItem value="purple">Advocate</SelectItem>
+                    <SelectItem value="green">Engaged</SelectItem>
+                    <SelectItem value="orange">Underused</SelectItem>
+                    <SelectItem value="red">Drifting</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

@@ -157,13 +157,6 @@ export default function AdminMentors() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Mentor Approval</h1>
-        <p className="text-sm text-muted-foreground">
-          Review and approve mentor accounts before they can publish content.
-        </p>
-      </div>
-
       {/* Stats row */}
       <div className="grid grid-cols-3 gap-3">
         {(["pending", "approved", "rejected"] as const).map((status) => {

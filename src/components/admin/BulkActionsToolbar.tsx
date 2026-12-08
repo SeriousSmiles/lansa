@@ -58,27 +58,27 @@ export function BulkActionsToolbar({
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm">
               <UserCheck className="h-4 w-4 mr-2" />
-              Assign Color
+              Set segment
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Admin Color Override</DropdownMenuLabel>
+            <DropdownMenuLabel>Set segment by hand</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => onAssignColor('purple')}>
-              <div className="w-3 h-3 rounded-full bg-purple-500 mr-2" />
-              Purple (Advocate)
+              <div className="w-3 h-3 rounded-full bg-lagoon mr-2" />
+              Advocate
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onAssignColor('green')}>
-              <div className="w-3 h-3 rounded-full bg-green-500 mr-2" />
-              Green (Engaged)
+              <div className="w-3 h-3 rounded-full bg-[hsl(215_85%_55%)] mr-2" />
+              Engaged
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onAssignColor('orange')}>
-              <div className="w-3 h-3 rounded-full bg-orange-500 mr-2" />
-              Orange (Underused)
+              <div className="w-3 h-3 rounded-full bg-mango mr-2" />
+              Underused
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onAssignColor('red')}>
-              <div className="w-3 h-3 rounded-full bg-red-500 mr-2" />
-              Red (Drifting)
+              <div className="w-3 h-3 rounded-full bg-coral mr-2" />
+              Drifting
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => onAssignColor(null)}>

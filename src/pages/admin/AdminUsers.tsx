@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -13,7 +14,10 @@ import { UserDrawer } from '@/components/admin/UserDrawer';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { EnhancedFiltersPanel, FilterOptions } from '@/components/admin/EnhancedFiltersPanel';
 import { BulkActionsToolbar } from '@/components/admin/BulkActionsToolbar';
-import { exportUsersToCSV, UserExportData } from '@/utils/csvExport';
+import { useAdminExport, useAdminMembers, useAdminOverview } from '@/hooks/admin/useAdminData';
+import { AdminStat } from '@/components/admin/adminUi';
+import { EXPORTS } from '@/lib/admin/adminExport';
+import { SEGMENTS, pct, segmentMatrix, userTypeLabel } from '@/lib/admin/adminModel';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -48,8 +52,15 @@ export default function AdminUsers() {
   const [selectedUserIds, setSelectedUserIds] = useState<Set<string>>(new Set());
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   
+  const [searchParams] = useSearchParams();
+  const { exportRows } = useAdminExport();
+  const { data: overview } = useAdminOverview();
+  const { data: members } = useAdminMembers();
+  // Account type, certification and sign-in come from the admin summary, not the profile copy.
+  const memberMap = useMemo(() => new Map((members ?? []).map((m) => [m.user_id, m])), [members]);
+
   const [filters, setFilters] = useState<FilterOptions>({
-    search: '',
+    search: searchParams.get('search') ?? '',
     colorFilter: 'all',
     userType: 'all',
     certifiedFilter: 'all',
@@ -68,58 +79,15 @@ export default function AdminUsers() {
         { event: '*', schema: 'public', table: 'user_profiles' },
         () => {
           queryClient.invalidateQueries({ queryKey: ['admin-users'] });
-          queryClient.invalidateQueries({ queryKey: ['admin-users-stats'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-dataset'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-overview'] });
         }
       )
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [queryClient]);
 
-  const { data: stats } = useQuery({
-    queryKey: ['admin-users-stats'],
-    queryFn: async () => {
-      const { data: allUsers } = await supabase
-        .from('user_profiles')
-        .select('certified, color_admin, color_auto, last_active_at');
-
-      if (!allUsers) return null;
-
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-      const activeUsers = allUsers.filter(u => 
-        u.last_active_at && new Date(u.last_active_at) > thirtyDaysAgo
-      ).length;
-
-      const certifiedUsers = allUsers.filter(u => u.certified).length;
-
-      const colorCounts = {
-        purple: 0,
-        green: 0,
-        orange: 0,
-        red: 0,
-        unassigned: 0
-      };
-
-      allUsers.forEach(user => {
-        const color = getEffectiveColor(user.color_admin, user.color_auto);
-        if (color) {
-          colorCounts[color as keyof typeof colorCounts]++;
-        } else {
-          colorCounts.unassigned++;
-        }
-      });
-
-      return {
-        total: allUsers.length,
-        active: activeUsers,
-        certified: certifiedUsers,
-        colors: colorCounts
-      };
-    }
-  });
-
-  const { data: users, isLoading, refetch } = useQuery({
+  const { data: profileRows, isLoading, refetch } = useQuery({
     queryKey: ['admin-users', filters],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -140,15 +108,7 @@ export default function AdminUsers() {
       }
       
       if (filters.colorFilter !== 'all') {
-        filtered = filtered.filter(u => 
-          u.color_admin === filters.colorFilter || u.color_auto === filters.colorFilter
-        );
-      }
-      
-      if (filters.certifiedFilter === 'certified') {
-        filtered = filtered.filter(u => u.certified);
-      } else if (filters.certifiedFilter === 'not_certified') {
-        filtered = filtered.filter(u => !u.certified);
+        filtered = filtered.filter(u => getEffectiveColor(u.color_admin, u.color_auto) === filters.colorFilter);
       }
       
       if (filters.onboardingFilter === 'completed') {
@@ -171,35 +131,29 @@ export default function AdminUsers() {
         filtered = filtered.filter(u => !u.visible_to_employers);
       }
       
-      if (filters.dateRange !== 'all') {
-        const days = filters.dateRange === '7days' ? 7 : filters.dateRange === '30days' ? 30 : 90;
-        const dateThreshold = new Date();
-        dateThreshold.setDate(dateThreshold.getDate() - days);
-        filtered = filtered.filter(u => u.last_active_at && new Date(u.last_active_at) > dateThreshold);
-      }
-      
       return filtered;
     }
   });
 
-  // Fetch auth sign-in data for last_sign_in_at fallback display
-  const { data: authData } = useQuery({
-    queryKey: ['admin-users-auth-data'],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('get_users_with_auth_data');
-      if (error) {
-        console.warn('Could not fetch auth data:', error.message);
-        return [] as { user_id: string; last_sign_in_at: string | null }[];
-      }
-      return (data || []) as { user_id: string; last_sign_in_at: string | null }[];
-    },
-    staleTime: 60_000, // cache for 1 min, auth data changes rarely
-  });
+  const isCertified = (u: { user_id: string; certified?: boolean | null }) => memberMap.get(u.user_id)?.certified ?? !!u.certified;
+  const typeOf = (userId: string) => memberMap.get(userId)?.user_type ?? 'not_set';
+  const lastSeenOf = (u: { user_id: string; last_active_at?: string | null }) => memberMap.get(u.user_id)?.last_seen ?? u.last_active_at ?? null;
 
-  // Build a lookup map: user_id → last_sign_in_at
-  const authDataMap = new Map<string, string | null>(
-    (authData || []).map(r => [r.user_id, r.last_sign_in_at])
-  );
+  const users = useMemo(() => {
+    let list = profileRows ?? [];
+    if (filters.certifiedFilter === 'certified') list = list.filter((u) => isCertified(u));
+    else if (filters.certifiedFilter === 'not_certified') list = list.filter((u) => !isCertified(u));
+    if (filters.userType !== 'all') list = list.filter((u) => typeOf(u.user_id) === filters.userType);
+    if (filters.dateRange !== 'all') {
+      const days = filters.dateRange === '7days' ? 7 : filters.dateRange === '30days' ? 30 : 90;
+      const since = Date.now() - days * 86_400_000;
+      list = list.filter((u) => { const seen = lastSeenOf(u); return !!seen && new Date(seen).getTime() > since; });
+    }
+    return list;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileRows, memberMap, filters.certifiedFilter, filters.userType, filters.dateRange]);
+
+  const authDataMap = useMemo(() => new Map((members ?? []).map((m) => [m.user_id, m.last_sign_in_at])), [members]);
 
   const { containerRef, isRefreshing: isPulling } = usePullToRefresh({
     onRefresh: async () => {
@@ -285,52 +239,12 @@ export default function AdminUsers() {
     setSelectedUserIds(newSelection);
   };
 
-  const handleExportSelected = () => {
-    if (!users) return;
-    const selectedUsers = users.filter(u => selectedUserIds.has(u.user_id));
-    const exportData: UserExportData[] = selectedUsers.map(user => ({
-      user_id: user.user_id,
-      name: user.name,
-      email: user.email,
-      user_type: null,
-      title: user.title,
-      location: user.location,
-      color_admin: user.color_admin,
-      color_auto: user.color_auto,
-      intent: user.intent,
-      certified: user.certified,
-      created_at: user.created_at,
-      last_active_at: user.last_active_at,
-      onboarding_completed: user.onboarding_completed,
-      visible_to_employers: user.visible_to_employers,
-      skills: user.skills,
-    }));
-    exportUsersToCSV(exportData);
-    toast({ title: `Exported ${selectedUsers.length} users to CSV` });
+  const exportMembers = (ids: string[]) => {
+    const rows = ids.map((id) => memberMap.get(id)).filter(Boolean) as unknown as Record<string, unknown>[];
+    exportRows('Members', EXPORTS.users.file, rows, EXPORTS.users.columns);
   };
-
-  const handleExportAll = () => {
-    if (!users) return;
-    const exportData: UserExportData[] = users.map(user => ({
-      user_id: user.user_id,
-      name: user.name,
-      email: user.email,
-      user_type: null,
-      title: user.title,
-      location: user.location,
-      color_admin: user.color_admin,
-      color_auto: user.color_auto,
-      intent: user.intent,
-      certified: user.certified,
-      created_at: user.created_at,
-      last_active_at: user.last_active_at,
-      onboarding_completed: user.onboarding_completed,
-      visible_to_employers: user.visible_to_employers,
-      skills: user.skills,
-    }));
-    exportUsersToCSV(exportData);
-    toast({ title: `Exported ${users.length} users to CSV` });
-  };
+  const handleExportSelected = () => exportMembers(Array.from(selectedUserIds));
+  const handleExportAll = () => exportMembers((users ?? []).map((u) => u.user_id));
 
   const handleAssignColor = (color: UserColor | null) => {
     bulkUpdateMutation.mutate({
@@ -388,82 +302,14 @@ export default function AdminUsers() {
         <ProfileCompletionFunnelPanel />
         
         {/* Stats Overview */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2 md:gap-3 mb-4 md:mb-6">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="p-2 md:p-3 rounded-lg border bg-card cursor-help">
-                <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
-                  Total <InfoTooltip content="Total users with a completed user_profiles row. Does not include 6 users who signed up but abandoned onboarding." />
-                </div>
-                <div className="text-xl md:text-2xl font-bold">{stats?.total || 0}</div>
-              </div>
-            </TooltipTrigger>
-            <TooltipContent className="text-xs max-w-xs">Users with a completed profile. auth.users has 145 total (6 incomplete signups excluded).</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="p-2 md:p-3 rounded-lg border bg-card cursor-help">
-                <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
-                  Active <InfoTooltip content="Users who had a tracked action (user_actions or chat message) in the last 30 days, based on last_active_at." />
-                </div>
-                <div className="text-xl md:text-2xl font-bold text-green-600">{stats?.active || 0}</div>
-              </div>
-            </TooltipTrigger>
-            <TooltipContent className="text-xs max-w-xs">Had at least one tracked action in the last 30 days (last_active_at within 30d).</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="p-2 md:p-3 rounded-lg border bg-card cursor-help">
-                <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
-                  Certified <InfoTooltip content="Users with lansa_certified = true in user_certifications. Indicates they passed the Lansa certification exam." />
-                </div>
-                <div className="text-xl md:text-2xl font-bold text-blue-600">{stats?.certified || 0}</div>
-              </div>
-            </TooltipTrigger>
-            <TooltipContent className="text-xs max-w-xs">Passed the Lansa certification exam.</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="p-2 md:p-3 rounded-lg border bg-purple-50 dark:bg-purple-950/20 cursor-help">
-                <div className="text-xs text-purple-700 dark:text-purple-300 mb-1">🟣 Advocate</div>
-                <div className="text-xl md:text-2xl font-bold text-purple-600">{stats?.colors.purple || 0}</div>
-              </div>
-            </TooltipTrigger>
-            <TooltipContent className="text-xs max-w-xs">Advocate, Consistently uses Lansa for its core purpose, creates outputs, and returns regularly. Highest engagement score.</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="p-2 md:p-3 rounded-lg border bg-green-50 dark:bg-green-950/20 cursor-help">
-                <div className="text-xs text-green-700 dark:text-green-300 mb-1">🟢 Engaged</div>
-                <div className="text-xl md:text-2xl font-bold text-green-600">{stats?.colors.green || 0}</div>
-              </div>
-            </TooltipTrigger>
-            <TooltipContent className="text-xs max-w-xs">Engaged, Actively using 2–3+ key features in the last 30 days. Strong positive signal.</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="p-2 md:p-3 rounded-lg border bg-orange-50 dark:bg-orange-950/20 cursor-help">
-                <div className="text-xs text-orange-700 dark:text-orange-300 mb-1">🟠 Underused</div>
-                <div className="text-xl md:text-2xl font-bold text-orange-600">{stats?.colors.orange || 0}</div>
-              </div>
-            </TooltipTrigger>
-            <TooltipContent className="text-xs max-w-xs">Underused, Completed onboarding and has used some features, but activity is infrequent or limited to 1 tool.</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="p-2 md:p-3 rounded-lg border bg-red-50 dark:bg-red-950/20 cursor-help">
-                <div className="text-xs text-red-700 dark:text-red-300 mb-1">🔴 Drifting</div>
-                <div className="text-xl md:text-2xl font-bold text-red-600">{stats?.colors.red || 0}</div>
-              </div>
-            </TooltipTrigger>
-            <TooltipContent className="text-xs max-w-xs">Drifting, No meaningful action in 21+ days. Score halved by recency penalty. Automated nudge email sent when entering this segment.</TooltipContent>
-          </Tooltip>
+        <div className="ad-stats mb-4 md:mb-6">
+          <AdminStat label="Accounts" value={overview?.accounts.total ?? '–'} hint={overview ? `${overview.accounts.with_profile} with a profile (listed here), ${overview.accounts.without_profile} without` : undefined} />
+          <AdminStat label="Seen in the last 30 days" value={overview?.accounts.active_30d ?? '–'} hint="Signed in or did something in the app" />
+          <AdminStat label="Certified" value={overview?.certification.certified ?? '–'} hint={overview ? `${overview.certification.verified} verified for employers` : undefined} />
+          {SEGMENTS.map((seg) => {
+            const matrix = overview ? segmentMatrix(overview.segments) : null;
+            return <AdminStat key={seg.key} tone={seg.tone} label={seg.label} value={matrix ? matrix.totals[seg.key] : '–'} hint={matrix ? `${pct(matrix.totals[seg.key], matrix.total)}% · ${seg.meaning}` : seg.meaning} />;
+          })}
         </div>
 
         {/* Enhanced Filters */}
@@ -479,7 +325,7 @@ export default function AdminUsers() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground">
-              {users?.length || 0} users found
+              {users?.length || 0} of {profileRows?.length || 0} members shown
             </span>
           </div>
           <Button
@@ -488,7 +334,7 @@ export default function AdminUsers() {
             onClick={handleExportAll}
           >
             <Download className="h-4 w-4 mr-2" />
-            Export All CSV
+            Export list as CSV
           </Button>
         </div>
 
@@ -566,13 +412,13 @@ export default function AdminUsers() {
                   <th className="h-12 px-4 text-left align-middle font-medium">
                     <Tooltip>
                       <TooltipTrigger asChild><span className="cursor-help">Segment</span></TooltipTrigger>
-                      <TooltipContent className="text-xs max-w-xs">Engagement segment calculated by the scoring engine (color_auto), or admin-overridden (color_admin). Purple=Advocate, Green=Engaged, Orange=Underused, Red=Drifting.</TooltipContent>
+                      <TooltipContent className="text-xs max-w-xs">Engagement segment from automatic scoring, or the one an admin set by hand.</TooltipContent>
                     </Tooltip>
                   </th>
                   <th className="h-12 px-4 text-left align-middle font-medium">
                     <Tooltip>
                       <TooltipTrigger asChild><span className="cursor-help">Certified</span></TooltipTrigger>
-                      <TooltipContent className="text-xs">Whether this user has passed the Lansa certification exam (lansa_certified = true).</TooltipContent>
+                      <TooltipContent className="text-xs">Whether this member has passed a LANSA certification exam.</TooltipContent>
                     </Tooltip>
                   </th>
                   <th className="h-12 px-4 text-left align-middle font-medium">
@@ -584,7 +430,7 @@ export default function AdminUsers() {
                   <th className="h-12 px-4 text-left align-middle font-medium">
                     <Tooltip>
                       <TooltipTrigger asChild><span className="cursor-help">Last Active</span></TooltipTrigger>
-                      <TooltipContent className="text-xs max-w-xs">Date of the user's last tracked action (user_actions insert or chat message). Updated automatically by DB triggers. Blank = never tracked.</TooltipContent>
+                      <TooltipContent className="text-xs max-w-xs">Date of the member's last tracked activity, or their last sign-in when nothing was tracked yet.</TooltipContent>
                     </Tooltip>
                   </th>
                   <th className="h-12 px-4 text-left align-middle font-medium">Actions</th>
@@ -614,7 +460,7 @@ export default function AdminUsers() {
                               {user.name || 'Unnamed User'}
                             </div>
                             <div className="text-xs text-muted-foreground">
-                              {user.email}
+                              {user.email} · {userTypeLabel(typeOf(user.user_id))}
                             </div>
                           </div>
                         </div>
@@ -634,9 +480,9 @@ export default function AdminUsers() {
                       </td>
                       <td className="p-4">
                         <span className={`text-sm font-medium ${
-                          user.certified ? 'text-green-600' : 'text-muted-foreground'
+                          isCertified(user) ? 'text-[hsl(var(--lansa-lagoon-ink))]' : 'text-muted-foreground'
                         }`}>
-                          {user.certified ? 'Yes' : 'No'}
+                          {isCertified(user) ? 'Yes' : 'No'}
                         </span>
                       </td>
                       <td className="p-4">
@@ -659,8 +505,8 @@ export default function AdminUsers() {
                               </TooltipTrigger>
                               <TooltipContent className="text-xs max-w-xs">
                                 {isFromSignIn
-                                  ? 'Last sign-in from auth.users (no tracked actions yet)'
-                                  : 'Last tracked action (user_actions or chat message)'
+                                  ? 'Last sign-in (no tracked activity yet)'
+                                  : 'Last tracked activity in the app'
                                 }
                               </TooltipContent>
                             </Tooltip>
@@ -712,13 +558,13 @@ export default function AdminUsers() {
             <AlertDialogHeader>
               <AlertDialogTitle>Confirm Deletion</AlertDialogTitle>
               <AlertDialogDescription>
-                Are you sure you want to delete {selectedUserIds.size} user(s)? This action cannot be undone and will permanently remove all user data.
+                Delete the profile of {selectedUserIds.size} member(s)? This cannot be undone. It removes their profile; their sign-in account stays, so they can sign in and set up again.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction onClick={confirmDelete}>
-                Delete Users
+                Delete profiles
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

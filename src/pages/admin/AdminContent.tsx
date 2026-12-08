@@ -23,10 +23,7 @@ export default function AdminContent() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Content Management</h1>
-          <p className="text-muted-foreground">Manage video content for the Content Library</p>
-        </div>
+        <p className="ad-note">Videos shown in the Resources library.</p>
         {!showForm && (
           <Button onClick={() => setShowForm(true)} className="gap-2">
             <Plus className="h-4 w-4" /> Add Video

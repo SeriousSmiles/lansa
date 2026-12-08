@@ -58,9 +58,9 @@
 - [ ] Later: sort the candidate deck by dossier tags against open jobs; show "how they approach work" highlights on candidate cards
 
 ## Admin environment revamp
-- [x] Correct data sources: admin-only overview and list summaries, admin read access for segment emails, member actions, account type and certification; daily segment snapshots
-- [ ] New admin shell (grouped navigation, Back to app, phone menu) and shared admin look
-- [ ] Rebuild Home, Organizations, Payments and Settings on the corrected numbers; fix Users certified, account type and last seen
-- [ ] Finish Analytics, History, Handbook (Documents) and Support (member lookup + needs-attention lists, no inbox by owner's choice)
-- [ ] CSV exports for members, organizations, jobs, applications, certifications, payments, events and segment history
-- [ ] Verify on phone and desktop with example data; live signed-in admin check stays with the owner
+- [x] Correct data sources: admin-only overview and list summaries, admin read access for segment emails, member actions, account type and certification; nightly segment counts
+- [x] New admin shell (grouped navigation, Back to app, phone menu) and shared admin look
+- [x] Rebuild Home, Organizations, Payments and Settings on the corrected numbers; fix Members certified, account type and last seen
+- [x] Finish Analytics, History, Handbook and Support (member lookup + needs-attention lists; no inbox by owner's choice)
+- [x] CSV exports for members, organizations, jobs, applications, certification exams, payments, events, pass emails and segment history (checked with example data, phone and desktop)
+- [ ] Verify the admin area signed in with live data (blocked: user-managed Supabase cannot provide a sandbox session)

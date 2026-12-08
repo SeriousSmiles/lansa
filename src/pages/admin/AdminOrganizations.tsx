@@ -1,91 +1,80 @@
-import { Card } from '@/components/ui/card';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import { LoadingSpinner } from '@/components/loading/LoadingSpinner';
-import { Building2, RefreshCw } from 'lucide-react';
-import { usePullToRefresh } from '@/hooks/usePullToRefresh';
+import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Input } from '@/components/ui/input';
+import { useAdminDataset } from '@/hooks/admin/useAdminData';
+import { AdminEmpty, AdminError, AdminLoading, AdminPanel, AdminPill, AdminStat, AdminTable, ExportButton, type AdminColumn } from '@/components/admin/adminUi';
+import { formatDay } from '@/lib/admin/adminModel';
+
+interface OrgRow {
+  id: string; name: string; industry: string | null; size_range: string | null; city: string | null; country: string | null; website: string | null;
+  plan_type: string | null; verification_status: string | null; is_active: boolean; created_at: string; members: number;
+  contact_email: string | null; jobs: number; jobs_open: number; applications: number;
+}
+interface JobRow { id: string; title: string; organization: string | null; category: string | null; location: string | null; open: boolean; posted_at: string | null; applications: number }
+
+const orgColumns: AdminColumn<OrgRow>[] = [
+  { header: 'Company', cell: (o) => <><strong>{o.name}</strong><small>{[o.industry, o.city].filter(Boolean).join(' · ') || 'No details added'}</small></> },
+  { header: 'Contact', cell: (o) => o.contact_email ?? <span className="text-muted-foreground">No team member</span> },
+  { header: 'Team', num: true, cell: (o) => o.members },
+  { header: 'Open jobs', num: true, cell: (o) => <>{o.jobs_open}{o.jobs > o.jobs_open ? <small>{o.jobs} posted</small> : null}</> },
+  { header: 'Applications', num: true, cell: (o) => o.applications },
+  { header: 'Status', cell: (o) => !o.is_active ? <AdminPill quiet>Inactive</AdminPill>
+      : o.verification_status === 'verified' ? <AdminPill tone="lagoon">Verified</AdminPill>
+      : o.members === 0 ? <AdminPill tone="coral">Empty</AdminPill> : <AdminPill tone="mango">Not verified</AdminPill> },
+  { header: 'Created', cell: (o) => formatDay(o.created_at) },
+];
+const jobColumns: AdminColumn<JobRow>[] = [
+  { header: 'Job', cell: (j) => <><strong>{j.title}</strong><small>{[j.category, j.location].filter(Boolean).join(' · ')}</small></> },
+  { header: 'Company', cell: (j) => j.organization ?? '–' },
+  { header: 'Applications', num: true, cell: (j) => j.applications },
+  { header: 'Status', cell: (j) => j.open ? <AdminPill tone="lagoon">Open</AdminPill> : <AdminPill quiet>Closed</AdminPill> },
+  { header: 'Posted', cell: (j) => formatDay(j.posted_at) },
+];
 
 export default function AdminOrganizations() {
-  const { data: organizations, isLoading, refetch } = useQuery({
-    queryKey: ['admin-organizations'],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from('organizations')
-        .select(`
-          *,
-          organization_memberships(count)
-        `)
-        .eq('is_active', true)
-        .order('created_at', { ascending: false });
+  const orgs = useAdminDataset<OrgRow>('organizations');
+  const jobs = useAdminDataset<JobRow>('jobs');
+  const [params, setParams] = useSearchParams();
+  const q = params.get('q') ?? '';
 
-      return data || [];
-    }
-  });
+  const rows = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    const all = orgs.data ?? [];
+    return needle ? all.filter((o) => [o.name, o.industry, o.city, o.contact_email].some((v) => (v || '').toLowerCase().includes(needle))) : all;
+  }, [orgs.data, q]);
 
-  const { containerRef, isRefreshing: isPulling } = usePullToRefresh({
-    onRefresh: async () => {
-      await refetch();
-    }
-  });
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <LoadingSpinner />
-      </div>
-    );
-  }
+  if (orgs.isLoading) return <AdminLoading />;
+  if (orgs.error) return <AdminError error={orgs.error} onRetry={() => orgs.refetch()} />;
+  const all = orgs.data ?? [];
+  const sum = (f: (o: OrgRow) => number) => all.reduce((n, o) => n + f(o), 0);
 
   return (
-    <div ref={containerRef}>
-      {isPulling && (
-        <div className="text-center py-2 md:hidden">
-          <RefreshCw className="h-5 w-5 animate-spin mx-auto text-primary" />
-        </div>
-      )}
-      
-      <div className="grid gap-3 md:gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-        {organizations?.map((org) => (
-          <Card key={org.id} className="p-4 md:p-6">
-            <div className="flex items-start gap-3 md:gap-4">
-              <div className="p-2 md:p-3 bg-primary/10 rounded-lg flex-shrink-0">
-                <Building2 className="h-5 w-5 md:h-6 md:w-6 text-primary" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-semibold truncate text-sm md:text-base">{org.name}</h3>
-                <p className="text-xs md:text-sm text-muted-foreground mt-1 truncate">
-                  {org.industry || 'No industry set'}
-                </p>
-                <div className="mt-3 md:mt-4 space-y-1.5 md:space-y-2 text-xs md:text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Members:</span>
-                    <span className="font-medium">
-                      {Array.isArray(org.organization_memberships) ? org.organization_memberships.length : 0}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Size:</span>
-                    <span className="font-medium">{org.size_range || 'N/A'}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Created:</span>
-                    <span className="font-medium">
-                      {new Date(org.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' })}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Card>
-        ))}
+    <>
+      <div className="ad-stats">
+        <AdminStat label="Companies" value={all.length} hint={`${all.filter((o) => !o.is_active).length} inactive`} />
+        <AdminStat label="With a team member" value={all.filter((o) => o.members > 0).length} hint={`${all.filter((o) => o.members === 0).length} have nobody linked`} />
+        <AdminStat label="Verified" value={all.filter((o) => o.verification_status === 'verified').length} />
+        <AdminStat label="Open jobs" value={sum((o) => o.jobs_open)} hint={`${sum((o) => o.jobs)} posted in total`} />
+        <AdminStat label="Applications" value={sum((o) => o.applications)} />
       </div>
 
-      {organizations?.length === 0 && (
-        <Card className="p-12 text-center">
-          <Building2 className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-          <p className="text-muted-foreground">No organizations found</p>
-        </Card>
-      )}
-    </div>
+      <AdminPanel flush title="All companies" description={`${rows.length} of ${all.length} shown.`}
+        action={<div className="ad-toolbar"><ExportButton kind="organizations" /></div>}>
+        <div className="px-[18px] pb-3">
+          <Input value={q} placeholder="Search company, industry, city or contact"
+            aria-label="Search companies" className="max-w-md"
+            onChange={(e) => setParams((prev) => { const next = new URLSearchParams(prev); e.target.value ? next.set('q', e.target.value) : next.delete('q'); return next; }, { replace: true })} />
+        </div>
+        <AdminTable columns={orgColumns} rows={rows} keyOf={(o) => o.id}
+          empty={<AdminEmpty title={all.length ? 'No company matches that search' : 'No companies yet'}>{all.length ? 'Try a shorter search.' : 'Companies appear here once an employer creates one.'}</AdminEmpty>} />
+      </AdminPanel>
+
+      <AdminPanel flush title="Jobs" description="Every job posted on LANSA."
+        action={<div className="ad-toolbar"><ExportButton kind="jobs" label="Export jobs" /><ExportButton kind="applications" label="Export applications" /></div>}>
+        {jobs.error ? <AdminEmpty title="Jobs could not be loaded">Please refresh the page.</AdminEmpty>
+          : <AdminTable columns={jobColumns} rows={jobs.data ?? []} keyOf={(j) => j.id}
+              empty={<AdminEmpty title={jobs.isLoading ? 'Loading jobs…' : 'No jobs posted yet'} />} />}
+      </AdminPanel>
+    </>
   );
 }

@@ -1,217 +1,77 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { LoadingSpinner } from '@/components/loading/LoadingSpinner';
-import { TrendingUp, Users, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
-import { usePullToRefresh } from '@/hooks/usePullToRefresh';
+import { useAdminDataset, useAdminOverview } from '@/hooks/admin/useAdminData';
+import { AdminEmpty, AdminError, AdminLoading, AdminPanel, AdminPill, AdminStat, AdminTable, ExportButton, type AdminColumn } from '@/components/admin/adminUi';
+import { formatDay, formatMoney, pct } from '@/lib/admin/adminModel';
+
+interface PaymentRow { id: string; name: string | null; email: string | null; payment_type: string; amount: number; currency: string; status: string; provider: string | null; created_at: string; completed_at: string | null }
+
+const TYPE_LABEL: Record<string, string> = { certification_exam: 'Certification exam', employer_subscription: 'Employer plan', mentor_subscription: 'Mentor plan' };
+const typeLabel = (t: string) => TYPE_LABEL[t] ?? t.replace(/_/g, ' ').replace(/^./, (ch) => ch.toUpperCase());
+
+const columns: AdminColumn<PaymentRow>[] = [
+  { header: 'Paid by', cell: (p) => <><strong>{p.name || 'Deleted account'}</strong><small>{p.email}</small></> },
+  { header: 'For', cell: (p) => typeLabel(p.payment_type) },
+  { header: 'Amount', num: true, cell: (p) => `${p.currency} ${Number(p.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}` },
+  { header: 'Status', cell: (p) => p.status === 'completed' ? <AdminPill tone="lagoon">Completed</AdminPill> : <AdminPill tone="mango">{typeLabel(p.status)}</AdminPill> },
+  { header: 'Through', cell: (p) => p.provider ? typeLabel(p.provider) : '–' },
+  { header: 'Date', cell: (p) => formatDay(p.completed_at ?? p.created_at) },
+];
 
 export default function AdminPricing() {
-  const { data: stats, isLoading, refetch } = useQuery({
-    queryKey: ['admin-pricing-stats'],
+  const overview = useAdminOverview();
+  const payments = useAdminDataset<PaymentRow>('payments');
+  const wall = useQuery({
+    queryKey: ['admin-pricing-wall'],
     queryFn: async () => {
-      const { data: allEvents } = await supabase
-        .from('pricing_wall_events')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      const last7Days = new Date();
-      last7Days.setDate(last7Days.getDate() - 7);
-
-      const last30Days = new Date();
-      last30Days.setDate(last30Days.getDate() - 30);
-
-      const events7d = allEvents?.filter(e => new Date(e.created_at) >= last7Days) || [];
-      const events30d = allEvents?.filter(e => new Date(e.created_at) >= last30Days) || [];
-
-      const fired30d = events30d.filter(e => e.outcome === 'fired').length;
-      const converted30d = events30d.filter(e => e.outcome === 'paid').length;
-      const ignored30d = events30d.filter(e => e.outcome === 'ignored').length;
-
-      const conversionRate = fired30d > 0 ? (converted30d / fired30d * 100).toFixed(1) : '0';
-
-      return {
-        fired7d: events7d.filter(e => e.outcome === 'fired').length,
-        fired30d,
-        converted30d,
-        ignored30d,
-        conversionRate,
-        recentEvents: allEvents?.slice(0, 50) || []
-      };
-    }
+      const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+      const { data, error } = await supabase.from('pricing_wall_events').select('outcome, created_at').gte('created_at', since);
+      if (error) throw error;
+      const count = (o: string) => (data ?? []).filter((e) => e.outcome === o).length;
+      return { total: data?.length ?? 0, fired: count('fired'), opened: count('info_opened'), paid: count('paid'), dismissed: count('dismissed'), ignored: count('ignored') };
+    },
   });
 
-  const { containerRef, isRefreshing: isPulling } = usePullToRefresh({
-    onRefresh: async () => {
-      await refetch();
-    }
-  });
+  if (overview.isLoading) return <AdminLoading />;
+  if (overview.error || !overview.data) return <AdminError error={overview.error} onRetry={() => overview.refetch()} />;
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <LoadingSpinner />
-      </div>
-    );
-  }
+  const groups = overview.data.payments;
+  const done = groups.filter((g) => g.status === 'completed');
+  const currency = done[0]?.currency ?? 'XCG';
+  const collected = done.reduce((n, g) => n + g.amount_cents, 0);
+  const open = groups.filter((g) => g.status !== 'completed').reduce((n, g) => n + g.payments, 0);
+  const w = wall.data;
 
   return (
-    <div ref={containerRef} className="space-y-4 md:space-y-6">
-      {isPulling && (
-        <div className="text-center py-2 md:hidden">
-          <RefreshCw className="h-5 w-5 animate-spin mx-auto text-primary" />
-        </div>
-      )}
-      
-      {/* KPI Cards */}
-        <div className="grid gap-3 md:gap-4 grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs md:text-sm font-medium">Wall (7d)</CardTitle>
-              <Users className="h-3 w-3 md:h-4 md:w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-xl md:text-2xl font-bold">{stats?.fired7d || 0}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs md:text-sm font-medium">Wall (30d)</CardTitle>
-              <Users className="h-3 w-3 md:h-4 md:w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-xl md:text-2xl font-bold">{stats?.fired30d || 0}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs md:text-sm font-medium">Converted</CardTitle>
-              <CheckCircle className="h-3 w-3 md:h-4 md:w-4 text-green-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-xl md:text-2xl font-bold">{stats?.converted30d || 0}</div>
-              <p className="text-xs text-muted-foreground mt-1">
-                {stats?.conversionRate}%
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs md:text-sm font-medium">Ignored</CardTitle>
-              <XCircle className="h-3 w-3 md:h-4 md:w-4 text-orange-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-xl md:text-2xl font-bold">{stats?.ignored30d || 0}</div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Funnel Overview */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-sm md:text-base">
-              <TrendingUp className="h-4 w-4 md:h-5 md:w-5" />
-              Certification Funnel (30d)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3 md:space-y-4">
-              <div className="flex items-center gap-2 md:gap-4">
-                <div className="w-20 md:w-32 text-xs md:text-sm font-medium">Wall</div>
-                <div className="flex-1 bg-blue-100 dark:bg-blue-900/20 h-6 md:h-8 rounded flex items-center px-2 md:px-3">
-                  <span className="text-xs md:text-sm font-bold">{stats?.fired30d || 0}</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 md:gap-4">
-                <div className="w-20 md:w-32 text-xs md:text-sm font-medium">Paid</div>
-                <div 
-                  className="bg-green-100 dark:bg-green-900/20 h-6 md:h-8 rounded flex items-center px-2 md:px-3"
-                  style={{ width: `${Math.max((stats?.converted30d || 0) / (stats?.fired30d || 1) * 100, 5)}%` }}
-                >
-                  <span className="text-xs md:text-sm font-bold">{stats?.converted30d || 0}</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 md:gap-4">
-                <div className="w-20 md:w-32 text-xs md:text-sm font-medium">Ignored</div>
-                <div 
-                  className="bg-orange-100 dark:bg-orange-900/20 h-6 md:h-8 rounded flex items-center px-2 md:px-3"
-                  style={{ width: `${Math.max((stats?.ignored30d || 0) / (stats?.fired30d || 1) * 100, 5)}%` }}
-                >
-                  <span className="text-xs md:text-sm font-bold">{stats?.ignored30d || 0}</span>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Recent Events - Mobile: Card List, Desktop: Table */}
-        <div className="md:hidden space-y-2">
-          <h3 className="font-semibold text-sm mb-2">Recent Events</h3>
-          {stats?.recentEvents.slice(0, 20).map((event) => (
-            <Card key={event.id} className="p-3">
-              <div className="flex justify-between items-start mb-2">
-                <span className={`
-                  text-sm font-medium
-                  ${event.outcome === 'paid' ? 'text-green-600' : ''}
-                  ${event.outcome === 'ignored' ? 'text-orange-600' : ''}
-                  ${event.outcome === 'dismissed' ? 'text-red-600' : ''}
-                `}>
-                  {event.outcome}
-                </span>
-                <span className="text-xs text-muted-foreground capitalize">{event.wall}</span>
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {new Date(event.created_at).toLocaleString('en-US', { 
-                  month: 'short', 
-                  day: 'numeric', 
-                  hour: '2-digit', 
-                  minute: '2-digit' 
-                })}
-              </div>
-            </Card>
-          ))}
-        </div>
-
-        <Card className="hidden md:block">
-          <CardHeader>
-            <CardTitle>Recent Pricing Wall Events</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="border-b">
-                  <tr className="text-left text-sm">
-                    <th className="p-2 font-medium">Timestamp</th>
-                    <th className="p-2 font-medium">Wall Type</th>
-                    <th className="p-2 font-medium">Outcome</th>
-                    <th className="p-2 font-medium">User ID</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {stats?.recentEvents.map((event) => (
-                    <tr key={event.id} className="border-b text-sm hover:bg-muted/50">
-                      <td className="p-2">{new Date(event.created_at).toLocaleString()}</td>
-                      <td className="p-2 capitalize">{event.wall}</td>
-                      <td className="p-2">
-                        <span className={`
-                          ${event.outcome === 'paid' ? 'text-green-600' : ''}
-                          ${event.outcome === 'ignored' ? 'text-orange-600' : ''}
-                          ${event.outcome === 'dismissed' ? 'text-red-600' : ''}
-                          font-medium
-                        `}>
-                          {event.outcome}
-                        </span>
-                      </td>
-                      <td className="p-2 font-mono text-xs">{event.user_id.substring(0, 8)}...</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
+    <>
+      <div className="ad-stats">
+        <AdminStat label="Collected" value={formatMoney(collected, currency)} hint={`${done.reduce((n, g) => n + g.payments, 0)} completed payments, all time`} />
+        {done.map((g) => (
+          <AdminStat key={g.payment_type} label={typeLabel(g.payment_type)} value={formatMoney(g.amount_cents, g.currency)} hint={`${g.payments} payment${g.payments === 1 ? '' : 's'}`} />
+        ))}
+        <AdminStat label="Not completed" value={open} hint="Started but never finished" tone={open ? 'mango' : undefined} />
       </div>
-    );
-  }
+
+      <AdminPanel flush title="Payments" description="Every payment recorded, newest first." action={<ExportButton kind="payments" />}>
+        {payments.error ? <AdminEmpty title="Payments could not be loaded">Please refresh the page.</AdminEmpty>
+          : <AdminTable columns={columns} rows={payments.data ?? []} keyOf={(p) => p.id}
+              empty={<AdminEmpty title={payments.isLoading ? 'Loading payments…' : 'No payments yet'} />} />}
+      </AdminPanel>
+
+      <AdminPanel title="Certification price screen" description="How members reacted when they were shown the exam fee, last 30 days.">
+        {!w || w.total === 0 ? (
+          <AdminEmpty title="Nobody has seen the price screen in the last 30 days">
+            Certification is free right now, so the price screen is switched off. These numbers return when the fee does.
+          </AdminEmpty>
+        ) : (
+          <div className="ad-stats">
+            <AdminStat label="Shown" value={w.fired} />
+            <AdminStat label="Opened the details" value={w.opened} />
+            <AdminStat label="Paid" value={w.paid} hint={`${pct(w.paid, w.fired)}% of those shown`} tone="lagoon" />
+            <AdminStat label="Closed it" value={w.dismissed + w.ignored} tone="mango" />
+          </div>
+        )}
+      </AdminPanel>
+    </>
+  );
+}

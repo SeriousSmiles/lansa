@@ -1,6 +1,7 @@
 export type UserColor = 'purple' | 'green' | 'orange' | 'red';
 export type IntentStage = 'upgrade_ready' | 'downgrade_risk' | 'cancel_risk' | 'none';
 
+/** Segment looks use the LANSA supporting palette (lagoon, blue, mango, coral) so admin stays on-brand. */
 export const COLOR_CONFIG: Record<UserColor, {
   label: string;
   bgClass: string;
@@ -11,33 +12,33 @@ export const COLOR_CONFIG: Record<UserColor, {
 }> = {
   purple: {
     label: 'Advocate',
-    bgClass: 'bg-purple-100 dark:bg-purple-900/20',
-    textClass: 'text-purple-700 dark:text-purple-300',
-    borderClass: 'border-purple-300 dark:border-purple-700',
+    bgClass: 'bg-[hsl(var(--lansa-lagoon)/0.1)]',
+    textClass: 'text-[hsl(var(--lansa-lagoon-ink))]',
+    borderClass: 'border-[hsl(var(--lansa-lagoon)/0.4)]',
     description: 'Promoter, referrer, testimonial-giver',
     pattern: '⬤'
   },
   green: {
     label: 'Engaged',
-    bgClass: 'bg-green-100 dark:bg-green-900/20',
-    textClass: 'text-green-700 dark:text-green-300',
-    borderClass: 'border-green-300 dark:border-green-700',
+    bgClass: 'bg-[hsl(215_85%_55%/0.1)]',
+    textClass: 'text-[hsl(220_75%_34%)]',
+    borderClass: 'border-[hsl(215_85%_55%/0.4)]',
     description: 'Active, gets value, quiet',
     pattern: '▲'
   },
   orange: {
     label: 'Underused',
-    bgClass: 'bg-orange-100 dark:bg-orange-900/20',
-    textClass: 'text-orange-700 dark:text-orange-300',
-    borderClass: 'border-orange-300 dark:border-orange-700',
+    bgClass: 'bg-[hsl(var(--lansa-mango)/0.1)]',
+    textClass: 'text-[hsl(var(--lansa-mango-ink))]',
+    borderClass: 'border-[hsl(var(--lansa-mango)/0.4)]',
     description: '1-2 features, not full potential, at risk',
     pattern: '■'
   },
   red: {
     label: 'Drifting',
-    bgClass: 'bg-red-100 dark:bg-red-900/20',
-    textClass: 'text-red-700 dark:text-red-300',
-    borderClass: 'border-red-300 dark:border-red-700',
+    bgClass: 'bg-[hsl(var(--lansa-coral)/0.1)]',
+    textClass: 'text-[hsl(var(--lansa-coral-ink))]',
+    borderClass: 'border-[hsl(var(--lansa-coral)/0.4)]',
     description: 'Barely logs in, cancellation risk',
     pattern: '◆'
   }
