@@ -7,6 +7,8 @@ import { closeCoach, openCoach, useCoachOpen } from "@/lib/coach/coachStore";
 import { CoachPanel } from "./CoachPanel";
 
 const TUCK_KEY = "lansa.coach.tucked";
+// Temporarily hide the floating entry; the Everything in LANSA entry stays available.
+const SHOW_FLOATING_COACH = false;
 const readTucked = () => { try { return localStorage.getItem(TUCK_KEY) === "1"; } catch { return false; } };
 
 /** The coach's two parts: a button that can be tucked against the screen edge, and the chat itself. Seekers only. */
@@ -24,7 +26,7 @@ export function CoachDock({ userId }: { userId: string }) {
 
   return (
     <>
-      {showCoachButtonOn(pathname) && !open && (
+      {SHOW_FLOATING_COACH && showCoachButtonOn(pathname) && !open && (
         <div className="seeker-theme co-launch" data-tucked={tucked || undefined}>
           {tucked ? (
             <button type="button" className="co-launch-tab" onClick={() => tuck(false)} aria-label="Show the LANSA coach button">
