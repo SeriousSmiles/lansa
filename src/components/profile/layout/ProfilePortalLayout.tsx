@@ -86,7 +86,7 @@ export function ProfilePortalLayout({
     >
       {/* No ref={mainContentRef} here, Portal v2 skips the gsap fade-in
           to keep the page render instant and prevent flicker. */}
-      <main className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mt-2">
+      <main className="seeker-theme pe-desktop mt-2 min-w-0">
         {children}
       </main>
     </PortalPageShell>

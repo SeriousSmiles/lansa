@@ -63,7 +63,7 @@ export function NativeProfileLayout({ profile, userId, headerActions, children }
                 <button className="sk-next-btn" onClick={() => navigate(nextRoute)}>Add it now<ChevronRight size={16} /></button>
               </section>
             )}
-            <main className="grid grid-cols-1 gap-4 min-w-0 sk-profile-editors">{children}</main>
+            <main className="min-w-0 sk-profile-editors">{children}</main>
             <ProofOfWork items={proof} onAdd={() => navigate("/feed?compose=1")} />
             <ProfileVisibilityGroup userId={userId} onChange={setVisibility} />
             <EmployerGroup label="Import & documents">

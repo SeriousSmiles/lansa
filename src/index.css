@@ -2630,7 +2630,7 @@ button.ew-stat:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -24p
 @media (min-width: 860px) {
   .pp-wrap { padding-inline: 40px; }
   .pp-hero { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 56px; padding-block: 48px 56px; }
-  .pp-photo-wrap { margin-inline: 0; }
+  .pp-photo-wrap { margin-inline: 0; align-self: start; }
   .pp-photo-seals { right: -18px; bottom: 28px; }
   .pp-body { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 64px; align-items: start; padding-bottom: 80px; }
   .pp-aside { position: sticky; top: 84px; }
@@ -2655,3 +2655,74 @@ button.ew-stat:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -24p
 .os-footer { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 20px 18px; }
 .os-footer > span { font-size: 13px; font-weight: 600; color: hsl(var(--muted-foreground)); }
 .os-owner { border-top: 1px solid hsl(var(--border) / .8); background: hsl(var(--muted)); }
+
+/* Profile editor in the public profile's shape: .pe wraps an editable .pp-hero and .pp-body (see components/profile/shared/AGENTS.md). */
+.pe { min-width: 0; }
+.pe .pp-hero { padding-block: 4px 8px; }
+.pe .pp-body { padding-bottom: 8px; }
+.pe .pp-aside { position: static; }
+.pe-photo-btn { position: absolute; left: 12px; bottom: 12px; gap: 6px; box-shadow: 0 10px 24px -12px hsl(var(--primary) / .5); }
+.pe-name { font: 200 clamp(34px, 6.2vw, 64px)/1.04 'Urbanist', sans-serif; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.pe-name strong { font-weight: 900; }
+.pe-field { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.pe-field .pp-title, .pe-field .pp-location { margin-top: 0; }
+.pe-field [data-empty="true"] { color: hsl(var(--muted-foreground)); font-weight: 500; }
+.pe-pencil { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: hsl(var(--card)); color: hsl(var(--action-ink)); box-shadow: inset 0 0 0 1px hsl(var(--border)); transition: background-color .15s ease; }
+.pe-pencil:hover { background: hsl(var(--dashboard-blue-surface)); }
+.pe-pencil:focus-visible, .pe-cert-cta:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; }
+.pe-field-form { display: grid; gap: 10px; margin-top: 10px; }
+.pe-contact { margin-top: 14px; padding-top: 6px; border-top: 1px solid hsl(var(--border)); }
+.pe-contact-row { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 15px; overflow-wrap: anywhere; }
+.pe-contact > .pe-contact-row { margin-top: 8px; }
+.pe-contact-row svg { flex-shrink: 0; color: hsl(var(--muted-foreground)); }
+.pe-cert-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding: 16px 18px; border-radius: 22px; background: hsl(var(--lansa-mango) / .14); font-size: 13.5px; color: hsl(var(--foreground) / .8); }
+.pe-cert-cta strong { display: block; font: 800 15.5px/1.3 'Urbanist', sans-serif; color: hsl(var(--foreground)); }
+.pe-cert-cta svg { flex-shrink: 0; }
+
+/* The existing editors, flattened into the public page's sections. */
+.pe .pe-lists, .pe .pe-sections { display: flex; flex-direction: column; }
+.pe :is(.pe-lists, .content-section) > .rounded-lg { padding: 26px 0; border: 0; border-top: 1px solid hsl(var(--border)); border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.pe :is(.pe-lists, .content-section) > .rounded-lg > div { padding: 0; }
+.pe :is(.pe-lists, .content-section) > .rounded-lg > .flex-col { padding-bottom: 14px; }
+.pe-sections .items-center > h2, .pe-sections .items-center > div > h2, .pe-lists .items-center > h3, .pe-lists > .rounded-lg > .flex-col > h3 { font: 800 22px/1.25 'Urbanist', sans-serif; letter-spacing: -0.02em; color: hsl(var(--foreground)) !important; }
+.pe-sections .items-center > h2 > svg, .pe-sections .items-center > div > .rounded-full { display: none; }
+.pe-sections .items-center > h3 { font: 800 17px/1.3 'Urbanist', sans-serif; }
+.pe :is(.pe-lists, .pe-sections) .items-start h3, .pe-lists h4 { font: 800 17px/1.3 'Urbanist', sans-serif; letter-spacing: -0.01em; }
+.pe :is(.pe-lists, .pe-sections) :is(p.text-gray-600, p.text-sm.text-muted-foreground, p.text-foreground\/80) { font-size: 15.5px; line-height: 1.65; color: hsl(var(--foreground) / .82); white-space: pre-line; overflow-wrap: anywhere; }
+.pe :is(.pe-lists, .pe-sections) button:is(.h-8.w-8, .h-11.w-11) { width: 40px; height: 40px; border-radius: 50%; border: 0 !important; background: hsl(var(--card)); color: hsl(var(--action-ink)) !important; box-shadow: inset 0 0 0 1px hsl(var(--border)); }
+.pe :is(.pe-lists, .pe-sections) button:is(.h-8.w-8, .h-11.w-11):hover { background: hsl(var(--dashboard-blue-surface)); }
+.pe :is(.pe-lists, .pe-sections) .space-x-1 { gap: 6px; }
+.pe :is(.pe-lists, .pe-sections) button.gap-1\.5 { height: 40px; padding-inline: 14px; border-radius: 999px; font-weight: 700; color: hsl(var(--foreground)); box-shadow: inset 0 0 0 1px hsl(var(--border)); }
+.pe-lists .p-3.border.rounded-lg { padding: 4px 0; border: 0; background: none; }
+.pe-lists .p-4.border.rounded-lg { border-radius: 18px; }
+.pe-lists button.p-1 { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; opacity: 1; }
+.pe-lists button.p-1:not(.text-red-500) { color: hsl(var(--action-ink)) !important; }
+.pe-lists .flex-wrap > .group.relative { padding: 7px 8px 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: hsl(var(--dashboard-blue-surface)) !important; border-color: transparent !important; color: hsl(var(--foreground)) !important; }
+.pe-lists .flex-wrap > .group.relative > button { display: grid; place-items: center; width: 22px; height: 22px; margin-left: 6px; border-radius: 50%; opacity: 1; background: hsl(var(--card)); color: hsl(var(--muted-foreground)); }
+.pe-lists .mb-2 > .font-medium { font: 700 15.5px/1.3 'Urbanist', sans-serif; }
+.pe-lists .mb-2 > .font-medium + div { padding: 0; border: 0; background: none !important; font: 400 12.5px/1.4 'Public Sans', sans-serif; color: hsl(var(--muted-foreground)) !important; }
+.pe-lists .h-2.rounded-full { height: 6px; background: hsl(var(--border)); }
+.pe-lists [role="radiogroup"] > div.p-3.rounded-lg { padding: 12px 14px; border: 1px solid hsl(var(--border)); border-radius: 18px; background: none; }
+.pe-lists [role="radiogroup"] > div.p-3.rounded-lg:has([data-state="checked"]) { border-color: hsl(var(--action-ink)); background: hsl(var(--dashboard-blue-surface)); }
+.pe-lists > .rounded-lg > .flex-col > p { font-size: 14px; }
+.pe-sections .rounded-xl.border { border-radius: 20px; box-shadow: none; }
+.pe-sections .content-section:first-child > .rounded-lg, .pe-sections > :first-child:not(.content-section) + .content-section > .rounded-lg { border-top-color: hsl(var(--border)); }
+
+/* Desktop portal page: the hero and body fill the canvas like the public page. */
+.pe-desktop { background: none; }
+@media (min-width: 860px) { .pe .pp-hero { padding-block: 12px 40px; } .pe .pp-body { gap: 56px; } }
+
+/* Phone: the hero leads, then the next-step card, then the sections. */
+.sk-profile-editors, .sk-profile-editors > .pe { display: contents; }
+.ee-body > .sk-next { order: 2; }
+.sk-profile-editors .pe-body { order: 3; }
+.sk-profile-editors ~ * { order: 4; }
+.sk-profile-editors .pe-hero { order: 1; }
+
+/* The owner's preview embeds the public document inside the phone screen. */
+.pp-embed { display: flex; flex-direction: column; min-width: 0; }
+.pp-embed .pp-hero { padding-block: 4px 28px; }
+.pp-embed .pp-body { padding-bottom: 12px; }
+.pp-embed .pp-identity h1 { font-size: clamp(34px, 6.2vw, 64px); }
+.pp-embed-note { margin-bottom: 16px; padding: 12px 16px; border-radius: 18px; font-size: 14px; background: hsl(var(--dashboard-blue-surface)); color: hsl(var(--dashboard-blue-text)); }
+.pp-embed-note.is-hidden { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }

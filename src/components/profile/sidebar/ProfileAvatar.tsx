@@ -16,12 +16,15 @@ interface ProfileAvatarProps {
   userName: string;
   profileImage?: string;
   onUploadProfileImage?: (file: File) => Promise<string>;
+  /** Replaces the round avatar with the caller's own control that opens the upload dialog. */
+  trigger?: (open: () => void) => React.ReactNode;
 }
 
 export function ProfileAvatar({ 
   userName, 
   profileImage, 
-  onUploadProfileImage 
+  onUploadProfileImage,
+  trigger
 }: ProfileAvatarProps) {
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -106,8 +109,8 @@ export function ProfileAvatar({
   };
 
   return (
-    <div className="relative group">
-      {profileImage ? (
+    <div className={trigger ? "contents" : "relative group"}>
+      {trigger ? trigger(() => setIsUploadingImage(true)) : profileImage ? (
         <Avatar className="w-24 h-24 border-4 border-white">
           <AvatarImage src={profileImage} alt={userName} />
           <AvatarFallback className="bg-[#FF6B4A] text-white text-4xl font-bold">
@@ -120,7 +123,7 @@ export function ProfileAvatar({
         </div>
       )}
       
-      {onUploadProfileImage && (
+      {onUploadProfileImage && !trigger && (
         <Button 
           variant="ghost" 
           size="sm" 

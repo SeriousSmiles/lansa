@@ -1,6 +1,5 @@
 
 import { useSidebarHandlers } from "@/hooks/useSidebarHandlers";
-import { SidebarPersonalInfo } from "./sidebar/SidebarPersonalInfo";
 import { SkillsList } from "./sidebar/SkillsList";
 import { LanguagesList } from "./sidebar/LanguagesList";
 import { CertificationsList } from "./sidebar/CertificationsList";
@@ -101,27 +100,7 @@ export function ProfileSidebar({
   };
 
   return (
-    <div className="lg:col-span-4 space-y-8">
-      {/* Personal info card */}
-      <SidebarPersonalInfo
-        userName={userName}
-        role={role}
-        email={email}
-        title={title}
-        phoneNumber={phoneNumber}
-        profileImage={profileImage}
-        highlightColor={highlightColor}
-        location={location}
-        onUpdateUserName={handleUpdateUserName}
-        onUpdateTitle={handleUpdateTitle}
-        onUpdatePhoneNumber={handleUpdatePhoneNumber}
-        onUpdateLocation={onUpdateLocation}
-        onUploadProfileImage={handleUploadProfileImage}
-      />
-
-      {/* Professional Stage */}
-      <ProfessionalStageSelector />
-
+    <div className="pe-lists">
       {/* Skills */}
       <SkillsList
         skills={skills}
@@ -156,6 +135,9 @@ export function ProfileSidebar({
         highlightColor={highlightColor}
         userId={userId}
       />
+
+      {/* Professional Stage */}
+      <ProfessionalStageSelector />
     </div>
   );
 }

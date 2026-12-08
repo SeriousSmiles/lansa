@@ -118,12 +118,7 @@ export function ProfilePage() {
         onPaletteChange={profile.updatePalette}
         onModeToggle={profile.toggleMode}
       >
-        <ProfileContent
-          profile={profile}
-          textColor={profile.coverColor}
-          navigate={navigate}
-          variant="portal"
-        />
+        <ProfileContent profile={profile} />
       </ProfilePortalLayout>
 
       <PostOnboardingChoice

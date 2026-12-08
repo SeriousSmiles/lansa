@@ -39,3 +39,8 @@
 ## Seeker phone navigation
 - [x] Smart centre button opening Everything in LANSA, grouped menu, Feed moved into the menu (checked on a test copy at phone size)
 - [ ] Verify the new bar signed in on a real phone (blocked: user-managed Supabase cannot provide a sandbox session)
+
+## Profile edit page in the public-profile look
+- [x] Phone Preview shows the public page layout (shared ProfileDocument; checked with example data)
+- [x] Phone and computer Edit: large photo, thin/bold name, certification badges, flat editable sections (checked with example data)
+- [ ] Verify photo upload and saving each field signed in (blocked: user-managed Supabase cannot provide a sandbox session)
