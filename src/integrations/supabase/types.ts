@@ -4088,6 +4088,33 @@ export type Database = {
         Args: { p_draft: string }
         Returns: undefined
       }
+      discover_candidates: {
+        Args: {
+          p_certified_only?: boolean
+          p_context?: Database["public"]["Enums"]["match_context"]
+          p_limit?: number
+          p_skills?: string[]
+        }
+        Returns: {
+          about_text: string
+          achievements: Json
+          biggest_challenge: string
+          cert_sectors: string[]
+          cover_color: string
+          education: Json
+          experiences: Json
+          highlight_color: string
+          is_certified: boolean
+          languages: Json
+          location: string
+          name: string
+          professional_goal: string
+          profile_image: string
+          skills: string[]
+          title: string
+          user_id: string
+        }[]
+      }
       event_check_in: {
         Args: { p_campaign_id: string; p_code: string }
         Returns: Json

@@ -1,8 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { SwipeContext } from "./swipeService";
-import { fetchCertSectors } from '@/services/certSealService';
+import { orderSectors } from '@/components/common/certSealModel';
 
-// Use mock data for demo purposes
 export interface DiscoveryProfile {
   user_id: string;
   name: string;
@@ -55,75 +54,19 @@ export const discoveryService = {
     strictErrors: boolean = false
   ): Promise<DiscoveryProfile[]> {
     try {
-      // Step 1: Fetch already-swiped candidate IDs to exclude them
-      const { data: swipeHistory, error: historyError } = await supabase
-        .from('swipes')
-        .select('target_user_id')
-        .eq('swiper_user_id', userId)
-        .eq('context', context);
-
-      if (strictErrors && historyError) throw historyError;
-      const swipedIds = swipeHistory?.map(s => s.target_user_id) || [];
-
-      // Mobile scans a stable, bounded page at a time before applying the display limit.
-      // Otherwise uncertified or non-matching rows in the first page can create a false empty state.
-      const certifiedUserIds = new Set<string>();
-      const loadCertifications = async () => {
-        let offset = 0;
-        do {
-          let certQuery = supabase.from('user_certifications').select('user_id, lansa_certified, verified').eq('lansa_certified', true).eq('verified', true);
-          if (strictErrors) certQuery = certQuery.order('user_id').range(offset, offset + 199);
-          const { data, error } = await certQuery;
-          if (error) { if (strictErrors) throw error; console.error('Error fetching certifications:', error); return; }
-          data?.forEach(cert => certifiedUserIds.add(cert.user_id));
-          if (!strictErrors || !data || data.length < 200) break;
-          offset += 200;
-        } while (true);
-      };
-      if (strictErrors) await loadCertifications();
-      const makeQuery = () => {
-        let query = supabase.from('user_profiles_public').select('*').neq('user_id', userId);
-        if (swipedIds.length) query = query.not('user_id', 'in', `(${swipedIds.join(',')})`);
-        return query;
-      };
-      const first = await (strictErrors ? makeQuery().order('user_id').range(0, 99) : makeQuery().limit(limit));
-      if (first.error) throw first.error;
-      const publicProfiles = [...(first.data || [])];
-      if (strictErrors) {
-        let batchLength = first.data?.length || 0;
-        let offset = 100;
-        const requestedSkills = filters.skills || [];
-        const isEligible = (profile: typeof publicProfiles[number]) => {
-          if (!profile.name?.trim() || (certifiedOnly && !certifiedUserIds.has(profile.user_id))) return false;
-          if (!requestedSkills.length) return true;
-          const skills: unknown[] = Array.isArray(profile.skills) ? profile.skills : [];
-          return requestedSkills.some(skill => skills.some(value => {
-            const name = typeof value === 'string' ? value : value && typeof value === 'object' && 'name' in value ? value.name : null;
-            return typeof name === 'string' && name.toLowerCase().includes(skill.toLowerCase());
-          }));
-        };
-        while (batchLength === 100 && publicProfiles.filter(isEligible).length < limit) {
-          const batch = await makeQuery().order('user_id').range(offset, offset + 99);
-          if (batch.error) throw batch.error;
-          publicProfiles.push(...(batch.data || []));
-          batchLength = batch.data?.length || 0;
-          offset += 100;
-        }
-      }
+      // One database search does the certified + verified check, the "already decided" exclusion,
+      // the blank-name check, the skill filter and the limit, and returns each person's passed exams.
+      const { data, error } = await supabase.rpc('discover_candidates', {
+        p_context: context,
+        p_skills: filters.skills?.length ? filters.skills : null,
+        p_limit: limit,
+        p_certified_only: certifiedOnly,
+      });
+      if (error) throw error;
+      const publicProfiles = (data || []).filter(profile => profile.user_id !== userId);
       if (!publicProfiles.length) return [];
-      if (!strictErrors) await loadCertifications();
       {
-        // Convert database records to DiscoveryProfile format
         const discoveryProfiles: DiscoveryProfile[] = publicProfiles
-          .filter(profile => {
-            // Quality filter: skip blank/whitespace-only names
-            if (!profile.name || !profile.name.trim()) return false;
-            // Apply certification filter at application level
-            if (certifiedOnly) {
-              return certifiedUserIds.has(profile.user_id);
-            }
-            return true;
-          })
           .map(profile => ({
             user_id: profile.user_id,
             name: profile.name || 'Professional',
@@ -140,7 +83,8 @@ export const discoveryService = {
             professional_goal: profile.professional_goal,
             biggest_challenge: profile.biggest_challenge,
             location: profile.location,
-            isCertified: certifiedOnly ? true : certifiedUserIds.has(profile.user_id),
+            isCertified: !!profile.is_certified,
+            certSectors: profile.is_certified ? orderSectors(profile.cert_sectors || []) : [],
             experiences: Array.isArray(profile.experiences)
               ? profile.experiences
                   .slice(0, strictErrors ? undefined : 3)
@@ -175,23 +119,7 @@ export const discoveryService = {
               : []
           }));
 
-        // Seals are decoration: a failed read falls back to the single general seal.
-        const sectorMap = await fetchCertSectors(discoveryProfiles.map(p => p.user_id)).catch(() => new Map<string, string[]>());
-        discoveryProfiles.forEach((p: DiscoveryProfile) => { p.certSectors = p.isCertified ? sectorMap.get(p.user_id) ?? [] : []; });
-
-        // Apply skill filtering if provided
-        let filteredProfiles = discoveryProfiles;
-        if (filters.skills && filters.skills.length > 0) {
-          filteredProfiles = discoveryProfiles.filter(profile =>
-            (filters.skills || []).some(skill => 
-              profile.skills.some(profileSkill => 
-                typeof profileSkill === 'string' && profileSkill.toLowerCase().includes(skill.toLowerCase())
-              )
-            )
-          );
-        }
-
-        return strictErrors ? filteredProfiles.slice(0, limit) : filteredProfiles;
+        return discoveryProfiles;
       }
 
       return [];
