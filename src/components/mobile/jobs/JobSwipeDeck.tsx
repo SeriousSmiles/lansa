@@ -170,7 +170,7 @@ export function JobSwipeDeck({
       <div className="flex flex-col items-center justify-center text-center py-16 px-6">
         <p className="text-base text-foreground">You're all caught up</p>
         <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-          You've reviewed every match. Check Saved & applied, or come back later for more.
+          You've reviewed every match. Check Saved & applied, or go through the ones you skipped again.
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {lastAction && (
@@ -179,7 +179,7 @@ export function JobSwipeDeck({
               {isUndoing ? "Restoring…" : "Undo last swipe"}
             </Button>
           )}
-          {onRefresh && <Button variant="outline" onClick={onRefresh}>Reload feed</Button>}
+          {onRefresh && <Button variant="outline" onClick={onRefresh}>See skipped jobs again</Button>}
         </div>
       </div>
     );

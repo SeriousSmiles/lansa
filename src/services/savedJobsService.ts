@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { JobListing } from "@/services/jobFeedService";
-import { savedJobIdsFromSwipes } from "@/components/mobile/jobs/jobSwipeDeckModel";
+import { savedJobIdsFromSwipes, type JobSwipeHistoryRow } from "@/components/mobile/jobs/jobSwipeDeckModel";
 
 const CTX = 'job' as any; // enum value 'job' on match_context
 
@@ -34,7 +34,8 @@ export const savedJobsService = {
     // existing decision instead of silently accepting a duplicate that stays "left".
     const { error: updateError } = await supabase
       .from('swipes')
-      .update({ direction: opts.direction, target_user_id: target } as any)
+      // Refresh the time so a re-skipped vacancy goes to the back of later visits.
+      .update({ direction: opts.direction, target_user_id: target, created_at: new Date().toISOString() } as any)
       .eq('swiper_user_id', opts.swiperId)
       .eq('context', CTX)
       .eq('job_listing_id', opts.job.id);
@@ -56,6 +57,20 @@ export const savedJobsService = {
       return [];
     }
     return Array.from(savedJobIdsFromSwipes((data || []) as any));
+  },
+
+  /** Every vacancy decision with its time; orderDeckForVisit turns it into the deck order. */
+  async getJobSwipeHistory(swiperId: string): Promise<JobSwipeHistoryRow[]> {
+    const { data, error } = await supabase
+      .from('swipes')
+      .select('job_listing_id, direction, created_at')
+      .eq('swiper_user_id', swiperId)
+      .eq('context', CTX);
+    if (error) {
+      console.error('getJobSwipeHistory failed', error);
+      return [];
+    }
+    return (data || []) as any;
   },
 
   async getSavedJobs(swiperId: string): Promise<JobListing[]> {

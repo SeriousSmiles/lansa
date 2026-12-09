@@ -21,7 +21,7 @@ import { SavedJobsList } from "@/components/mobile/jobs/SavedJobsList";
 import { savedJobsService } from "@/services/savedJobsService";
 import type { JobListing } from "@/services/jobFeedService";
 import { cn } from "@/lib/utils";
-import { withoutId } from "@/components/mobile/jobs/jobSwipeDeckModel";
+import { orderDeckForVisit, withoutId, type JobSwipeHistoryRow } from "@/components/mobile/jobs/jobSwipeDeckModel";
 
 type MobileTab = "discover" | "saved";
 
@@ -44,7 +44,9 @@ export default function LearningJobFeed() {
     t === "saved" ? p.set("tab", "saved") : p.delete("tab");
     setSearchParams(p, { replace: true });
   };
-  const [swipedIds, setSwipedIds] = useState<Set<string>>(new Set());
+  // null until loaded, so the deck never reshuffles under the member's thumb.
+  const [swipeHistory, setSwipeHistory] = useState<JobSwipeHistoryRow[] | null>(null);
+  const [deckVisit, setDeckVisit] = useState(0);
   const [sessionSwiped, setSessionSwiped] = useState<Set<string>>(new Set());
   const [filters, setFilters] = useState<LearningFeedFilters>({
     categories: [],
@@ -64,11 +66,11 @@ export default function LearningJobFeed() {
     if (!user || !isMobile) return;
     let alive = true;
     setSessionSwiped(new Set());
-    savedJobsService.getDiscoveryExcludedJobIds(user.id).then((ids) => {
-      if (alive) setSwipedIds(new Set(ids));
+    savedJobsService.getJobSwipeHistory(user.id).then((rows) => {
+      if (alive) setSwipeHistory(rows);
     });
     return () => { alive = false; };
-  }, [user, isMobile]);
+  }, [user, isMobile, deckVisit]);
 
   const checkCertification = async () => {
     if (!user) return;
@@ -85,7 +87,9 @@ export default function LearningJobFeed() {
   const loadJobs = async () => {
     try {
       setLoading(true);
-      const response = await learningJobFeedService.fetchJobs(filters);
+      // The phone deck needs the whole list so skipped vacancies can queue behind new ones.
+      const onPhone = window.matchMedia("(max-width: 767px)").matches;
+      const response = await learningJobFeedService.fetchJobs(onPhone ? { ...filters, limit: 100 } : filters);
       setJobs(response.jobs);
       setIsTeaser(response.teaser);
       setHasRecommendations(response.has_recommendations);
@@ -111,10 +115,10 @@ export default function LearningJobFeed() {
   };
 
   const deckJobs = useMemo(
-    () => (jobs as unknown as JobListing[]).filter(
-      (j) => !swipedIds.has(j.id) && !sessionSwiped.has(j.id)
-    ),
-    [jobs, swipedIds, sessionSwiped]
+    () => orderDeckForVisit(jobs, swipeHistory ?? []).filter(
+      (j) => !sessionSwiped.has(j.id)
+    ) as unknown as JobListing[],
+    [jobs, swipeHistory, sessionSwiped]
   );
 
   const handleJobSwiped = (jobId: string) => {
@@ -123,7 +127,14 @@ export default function LearningJobFeed() {
 
   const handleJobUndone = (jobId: string) => {
     setSessionSwiped((prev) => withoutId(prev, jobId));
-    setSwipedIds((prev) => withoutId(prev, jobId));
+    setSwipeHistory((prev) => prev && prev.filter((row) => row.job_listing_id !== jobId));
+  };
+
+  // Starts a fresh pass: new vacancies first, then the ones skipped earlier.
+  const startNewDeckVisit = () => {
+    setSwipeHistory(null);
+    setDeckVisit((n) => n + 1);
+    loadJobs();
   };
 
   const handleApply = async (jobId: string) => {
@@ -245,16 +256,17 @@ export default function LearningJobFeed() {
         ) : (
           <div className="flex-1 min-h-0 flex flex-col px-3 pt-2">
             {mobileFilterSheet}
-            {loading ? (
+            {loading || swipeHistory === null ? (
               <div className="flex-1 flex justify-center items-center">
                 <Loader2 className="w-8 h-8 animate-spin text-primary" />
               </div>
             ) : (
               <JobSwipeDeck
+                key={deckVisit}
                 jobs={deckJobs}
                 swiperId={user.id}
                 onOpenDetails={(j) => setSelectedJob(j as unknown as LearningJobListing)}
-                onRefresh={loadJobs}
+                onRefresh={startNewDeckVisit}
                 onJobSwiped={handleJobSwiped}
                 onJobUndone={handleJobUndone}
               />

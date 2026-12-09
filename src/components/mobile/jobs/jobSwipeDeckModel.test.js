@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { restoreJobToDeck, savedJobIdsFromSwipes, withoutId } from './jobSwipeDeckModel';
+import { orderDeckForVisit, restoreJobToDeck, savedJobIdsFromSwipes, withoutId } from './jobSwipeDeckModel';
 
 describe('vacancy swiper history', () => {
   test('passed vacancies return on later visits while saved vacancies stay excluded', () => {
@@ -25,5 +25,29 @@ describe('vacancy swiper history', () => {
     expect(next.has('job-a')).toBe(false);
     expect(next.has('job-b')).toBe(true);
     expect(exclusions.has('job-a')).toBe(true);
+  });
+
+  test('a new visit shows never-seen vacancies first, then skipped ones oldest skip first', () => {
+    const jobs = [{ id: 'skipped-recent' }, { id: 'new-a' }, { id: 'skipped-old' }, { id: 'new-b' }];
+    const deck = orderDeckForVisit(jobs, [
+      { job_listing_id: 'skipped-recent', direction: 'left', created_at: '2026-12-07T10:00:00Z' },
+      { job_listing_id: 'skipped-old', direction: 'left', created_at: '2026-11-01T10:00:00Z' },
+    ]);
+    expect(deck.map((job) => job.id)).toEqual(['new-a', 'new-b', 'skipped-old', 'skipped-recent']);
+  });
+
+  test('saved and applied vacancies never resurface in the deck', () => {
+    const jobs = [
+      { id: 'saved' },
+      { id: 'applied', user_application_status: 'pending' },
+      { id: 'skipped-then-applied', user_application_status: 'pending' },
+      { id: 'skipped' },
+    ];
+    const deck = orderDeckForVisit(jobs, [
+      { job_listing_id: 'saved', direction: 'right', created_at: '2026-12-01T10:00:00Z' },
+      { job_listing_id: 'skipped-then-applied', direction: 'left', created_at: '2026-12-01T10:00:00Z' },
+      { job_listing_id: 'skipped', direction: 'left', created_at: '2026-12-01T10:00:00Z' },
+    ]);
+    expect(deck.map((job) => job.id)).toEqual(['skipped']);
   });
 });

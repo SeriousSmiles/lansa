@@ -4,3 +4,6 @@
 - useUnreadChatCount is one shared store and one realtime channel per user; never open a per-component channel for a badge.
 - OrganizationProvider reads and subscribes only when the account is not a job seeker or mentor; notificationService shares one short-lived user_type read across its list/badge reads.
 - Ship photos as .webp (about 1600px wide); multi-megabyte PNGs slow the public pages.
+
+# Vacancy deck order
+- The phone Jobs deck order comes only from orderDeckForVisit in jobSwipeDeckModel (tested) fed by savedJobsService.getJobSwipeHistory; the page waits for that history before showing cards so the order never changes mid-visit.

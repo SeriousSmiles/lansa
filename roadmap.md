@@ -32,6 +32,7 @@
 ## Vacancy swiper
 - [x] Make Undo restore the exact latest vacancy in the visible deck and persist the deletion safely.
 - [x] Let passed vacancies return on later visits while keeping saved vacancies out of the discovery deck.
+- [x] Each visit shows new vacancies first, then skipped ones (oldest skip first); applied vacancies stay out.
 - [x] Verify Undo, final-card recovery, later-visit refilling and repeat saves with isolated phone data.
 - [ ] Verify with a live signed-in account (blocked: user-managed Supabase cannot provide a sandbox session).
 
