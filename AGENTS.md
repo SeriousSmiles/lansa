@@ -69,6 +69,7 @@
 - Personal blueprints share in-flight work by user ID, save only the card column, and show a labeled unsaved profile-based plan when AI fails; viewing a card must never complete onboarding or trap browser Back.
 - UnifiedAuthProvider runs its account checks once per signed-in user (one parallel batch); token refreshes/tab-focus re-sign-ins for the same user only update the session, and a localStorage snapshot (no tokens) renders returning visits instantly while it refreshes. Reuse its certification/role state instead of re-querying per screen.
 - Per-user screen data (e.g. profile-completion) goes through TanStack Query with a user-scoped key listed in PRIVATE_EVENT_QUERY_ROOTS so revisits are instant and account switches clear it.
+- Lazy pages, session-user reads, shared badge channel, webp photos: src/AGENTS.md.
 
 # Avatars
 - Show a person's photo or company logo when one exists; initials or an icon only when missing or failed. Notification surfaces resolve senders via hooks/useNotificationPerson.

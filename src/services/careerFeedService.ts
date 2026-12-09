@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth/sessionUser";
 import { validatePost, type FeedCategory, type FeedFilter, type PostDraft, type ImageRatio } from "@/components/feed/careerFeedModel";
 import { prepareFeedImage } from "@/components/feed/feedImage";
 import { fetchCertSectors } from "@/services/certSealService";
@@ -69,7 +70,7 @@ export const careerFeedService = {
     if (!validation.ok) throw new Error("Check your post before publishing.");
     let path: string | null = null;
     if (file) {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await getSessionUser();
       if (!user) throw new Error("Sign in to post a picture.");
       const blob = await prepareFeedImage(file, ratio);
       path = `${user.id}/${crypto.randomUUID()}.webp`;

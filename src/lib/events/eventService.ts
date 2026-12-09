@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { getSessionUser } from "@/lib/auth/sessionUser";
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { todayIn } from './contactCard';
 import type { Answers, EventCampaign, GuestRole } from './eventModel';
@@ -54,7 +55,7 @@ export async function checkIn(campaignId: string, code: string) {
 
 /** Events the signed-in user can organise (owner/admin/manager of the host org). */
 export async function fetchOrganizerEvents(): Promise<(EventCampaign & { organizations: { name: string } | null })[]> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user } } = await getSessionUser();
   if (!user) return [];
   const { data: mem } = await supabase.from('organization_memberships').select('organization_id')
     .eq('user_id', user.id).eq('is_active', true).in('role', ['owner', 'admin', 'manager']);
@@ -183,7 +184,7 @@ export async function fetchListedEvents(): Promise<EventCampaign[]> {
 
 /** Registrations of the signed-in user, with their event (for "My events"). */
 export async function fetchMyEvents() {
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user } } = await getSessionUser();
   if (!user) return [];
   const { data, error } = await supabase.from('event_registrations').select(`id, campaign_id, event_campaigns(${COLS})`).eq('user_id', user.id);
   if (error) throw error;
@@ -191,7 +192,7 @@ export async function fetchMyEvents() {
 }
 
 export async function fetchOrganizerOrgs(): Promise<{ id: string; name: string }[]> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user } } = await getSessionUser();
   if (!user) return [];
   const { data } = await supabase.from('organization_memberships').select('organization_id, organizations(id, name)')
     .eq('user_id', user.id).eq('is_active', true).in('role', ['owner', 'admin', 'manager']);
@@ -199,7 +200,7 @@ export async function fetchOrganizerOrgs(): Promise<{ id: string; name: string }
 }
 
 export async function createEvent(input: { organization_id: string; slug: string; title: string; listing_status?: 'listed' | 'unlisted' }) {
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user } } = await getSessionUser();
   if (!user) throw new Error('Sign in to create an event.');
   const { data, error } = await supabase.from('event_campaigns').insert({ ...input, created_by: user.id, is_published: false, listing_status: input.listing_status || 'unlisted' } as any).select('id').single();
   if (error) throw new Error(error.code === '23505' ? 'That link is already taken. Try another.' : error.message);

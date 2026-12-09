@@ -1,5 +1,7 @@
 
 import * as React from "react";
+import { lazy, Suspense } from "react";
+import { LoadingSpinner } from "@/components/loading/LoadingSpinner";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,70 +15,69 @@ import { ScrollToTop } from "@/components/common/ScrollToTop";
 import { EventIntentResolver } from "@/components/events/EventIntentResolver";
 import { PrivateQueryReset } from "@/components/events/PrivateQueryReset";
 import { AppShell } from "@/components/mobile/app/AppShell";
-import { CoachLauncher } from "@/components/coach/CoachLauncher";
-import Index from "./pages/Index";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import AuthCallback from "./pages/AuthCallback";
-import Help from "./pages/Help";
-import Privacy from "./pages/Privacy";
-import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
-import NotAllowed from "./pages/NotAllowed";
-import Onboarding from "./pages/Onboarding";
-import ProfileStarter from "./pages/ProfileStarter";
-import Profile from "./pages/Profile";
-import SharedProfile from "./pages/SharedProfile";
-import ResumeEditor from "./pages/ResumeEditor";
-import ResumePrint from "./pages/ResumePrint";
-import Dashboard from "./pages/Dashboard";
-import BrowseCandidates from "./pages/BrowseCandidates";
-import EmployerDashboard from "./pages/EmployerDashboard";
-import OrganizationSettings from "./pages/OrganizationSettings";
-import Resources from "./pages/Resources";
-import ResourceDetail from "./pages/ResourceDetail";
-import ContentLibrary from "./pages/ContentLibrary";
-import MentorDashboard from "./pages/MentorDashboard";
-import Card from "./pages/Card";
-import LearningJobFeed from "./pages/LearningJobFeed";
-import Feed from "./pages/Feed";
-import DevTools from "./pages/DevTools";
-import Certification from "./pages/Certification";
-import VerifyCertification from "./pages/VerifyCertification";
-import Notifications from "./pages/Notifications";
-import Chat from "./pages/Chat";
-import AdminHome from "./pages/admin/AdminHome";
-import AdminUsers from "./pages/admin/AdminUsers";
-import AdminOrganizations from "./pages/admin/AdminOrganizations";
-import AdminUpdates from "./pages/admin/AdminUpdates";
-import AdminPricing from "./pages/admin/AdminPricing";
-import AdminSettings from "./pages/admin/AdminSettings";
-import AdminTrends from "./pages/admin/AdminTrends";
-import AdminAnalytics from "./pages/admin/AdminAnalytics";
-import AdminHistorical from "./pages/admin/AdminHistorical";
-import AdminDocuments from "./pages/admin/AdminDocuments";
-import AdminSupport from "./pages/admin/AdminSupport";
-import AdminContent from "./pages/admin/AdminContent";
-import AdminMentors from "./pages/admin/AdminMentors";
-import ForBusiness from "./pages/ForBusiness";
-import Pricing from "./pages/Pricing";
-import EventCampaign from "./pages/events/EventCampaign";
-import EventPass from "./pages/events/EventPass";
-import OrganizerEvents from "./pages/events/OrganizerEvents";
-import OrganizerEventDetail from "./pages/events/OrganizerEventDetail";
-import EventCard from "./pages/events/EventCard";
-import EventScan from "./pages/events/EventScan";
-import ContactLink from "./pages/events/ContactLink";
-import EventsDiscover from "./pages/events/EventsDiscover";
-import Connections from "./pages/Connections";
+const CoachLauncher = lazy(() => import("@/components/coach/CoachLauncher").then((m) => ({ default: m.CoachLauncher })));
+const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const AuthCallback = lazy(() => import("./pages/AuthCallback"));
+const Help = lazy(() => import("./pages/Help"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Terms = lazy(() => import("./pages/Terms"));
+const NotAllowed = lazy(() => import("./pages/NotAllowed"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
+const ProfileStarter = lazy(() => import("./pages/ProfileStarter"));
+const Profile = lazy(() => import("./pages/Profile"));
+const SharedProfile = lazy(() => import("./pages/SharedProfile"));
+const ResumeEditor = lazy(() => import("./pages/ResumeEditor"));
+const ResumePrint = lazy(() => import("./pages/ResumePrint"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const BrowseCandidates = lazy(() => import("./pages/BrowseCandidates"));
+const EmployerDashboard = lazy(() => import("./pages/EmployerDashboard"));
+const OrganizationSettings = lazy(() => import("./pages/OrganizationSettings"));
+const Resources = lazy(() => import("./pages/Resources"));
+const ResourceDetail = lazy(() => import("./pages/ResourceDetail"));
+const ContentLibrary = lazy(() => import("./pages/ContentLibrary"));
+const MentorDashboard = lazy(() => import("./pages/MentorDashboard"));
+const Card = lazy(() => import("./pages/Card"));
+const LearningJobFeed = lazy(() => import("./pages/LearningJobFeed"));
+const Feed = lazy(() => import("./pages/Feed"));
+const DevTools = lazy(() => import("./pages/DevTools"));
+const Certification = lazy(() => import("./pages/Certification"));
+const VerifyCertification = lazy(() => import("./pages/VerifyCertification"));
+const Notifications = lazy(() => import("./pages/Notifications"));
+const Chat = lazy(() => import("./pages/Chat"));
+const AdminHome = lazy(() => import("./pages/admin/AdminHome"));
+const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
+const AdminOrganizations = lazy(() => import("./pages/admin/AdminOrganizations"));
+const AdminUpdates = lazy(() => import("./pages/admin/AdminUpdates"));
+const AdminPricing = lazy(() => import("./pages/admin/AdminPricing"));
+const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
+const AdminTrends = lazy(() => import("./pages/admin/AdminTrends"));
+const AdminAnalytics = lazy(() => import("./pages/admin/AdminAnalytics"));
+const AdminHistorical = lazy(() => import("./pages/admin/AdminHistorical"));
+const AdminDocuments = lazy(() => import("./pages/admin/AdminDocuments"));
+const AdminSupport = lazy(() => import("./pages/admin/AdminSupport"));
+const AdminContent = lazy(() => import("./pages/admin/AdminContent"));
+const AdminMentors = lazy(() => import("./pages/admin/AdminMentors"));
+const ForBusiness = lazy(() => import("./pages/ForBusiness"));
+const Pricing = lazy(() => import("./pages/Pricing"));
+const EventCampaign = lazy(() => import("./pages/events/EventCampaign"));
+const EventPass = lazy(() => import("./pages/events/EventPass"));
+const OrganizerEvents = lazy(() => import("./pages/events/OrganizerEvents"));
+const OrganizerEventDetail = lazy(() => import("./pages/events/OrganizerEventDetail"));
+const EventCard = lazy(() => import("./pages/events/EventCard"));
+const EventScan = lazy(() => import("./pages/events/EventScan"));
+const ContactLink = lazy(() => import("./pages/events/ContactLink"));
+const EventsDiscover = lazy(() => import("./pages/events/EventsDiscover"));
+const Connections = lazy(() => import("./pages/Connections"));
 
 import { UnifiedAuthProvider } from "./contexts/UnifiedAuthProvider";
 import { OrganizationProvider } from "./contexts/OrganizationContext";
 import { NotificationProvider } from "./contexts/NotificationContext";
 import { Guard } from "./components/auth/Guard";
-import { AdminLayout } from "./components/admin/AdminLayout";
+const AdminLayout = lazy(() => import("./components/admin/AdminLayout").then((m) => ({ default: m.AdminLayout })));
 import { DefaultRoute } from "./components/auth/DefaultRoute";
 import { PasswordRecoveryRedirect } from "./components/auth/PasswordRecoveryRedirect";
 
@@ -110,6 +111,8 @@ const App: React.FC = () => {
             <EventIntentResolver />
             <PrivateQueryReset />
             <AppShell>
+              {/* Each screen is its own download, fetched when first opened. */}
+              <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background"><LoadingSpinner /></div>}>
               <Routes>
                 {/* Public routes */}
                 <Route path="/" element={<DefaultRoute />} />
@@ -247,8 +250,9 @@ const App: React.FC = () => {
                 {/* 404, any unmatched route */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </Suspense>
             </AppShell>
-            <CoachLauncher />
+            <Suspense fallback={null}><CoachLauncher /></Suspense>
             </BrowserRouter>
             </TooltipProvider>
           </NotificationProvider>

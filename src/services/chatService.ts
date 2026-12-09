@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth/sessionUser";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 
 export interface ChatThread {
@@ -39,7 +40,7 @@ export const chatService = {
    * Get all chat threads for the current user, enriched with other party info.
    */
   async getThreadsForUser(): Promise<ChatThread[]> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await getSessionUser();
     if (!user) return [];
 
     const { data: threads, error } = await supabase
@@ -179,7 +180,7 @@ export const chatService = {
     senderDisplayName?: string,
     senderOrgId?: string
   ): Promise<ChatMessage> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await getSessionUser();
     if (!user) throw new Error('Not authenticated');
 
     const { data, error } = await supabase
@@ -212,7 +213,7 @@ export const chatService = {
    * Mark all unread messages in a thread as read.
    */
   async markThreadRead(threadId: string): Promise<void> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await getSessionUser();
     if (!user) return;
 
     await supabase
@@ -299,7 +300,7 @@ export const chatService = {
    * Get a single thread by ID, direct query, no full-list fetch.
    */
   async getThread(threadId: string): Promise<ChatThread | null> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await getSessionUser();
     if (!user) return null;
 
     const { data: thread, error } = await supabase
@@ -376,7 +377,7 @@ export const chatService = {
    * Get total unread message count across all threads.
    */
   async getTotalUnreadCount(): Promise<number> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await getSessionUser();
     if (!user) return 0;
 
     // First get all thread IDs the user participates in

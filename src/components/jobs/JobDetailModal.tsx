@@ -10,6 +10,7 @@ import { getJobLogo } from "@/utils/getJobLogo";
 import { formatDistanceToNow } from "date-fns";
 import { savedJobsService } from "@/services/savedJobsService";
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth/sessionUser";
 import { toast } from "sonner";
 
 interface JobDetailModalProps {
@@ -29,7 +30,7 @@ export function JobDetailModal({ job, isOpen, onClose, onApply }: JobDetailModal
     setIsSaved(false);
     let cancelled = false;
     (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await getSessionUser();
       if (!user || cancelled) return;
       const saved = await savedJobsService.isJobSaved(user.id, job.id);
       if (!cancelled) setIsSaved(saved);
@@ -43,7 +44,7 @@ export function JobDetailModal({ job, isOpen, onClose, onApply }: JobDetailModal
     if (saving) return;
     setSaving(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await getSessionUser();
       if (!user) {
         toast.error("Please sign in to save jobs");
         return;

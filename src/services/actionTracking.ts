@@ -1,5 +1,6 @@
 
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth/sessionUser";
 
 export type ActionType = 
   // Core navigation
@@ -43,7 +44,7 @@ export async function trackUserAction(
   metadata: ActionMetadata = {}
 ): Promise<void> {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await getSessionUser();
     
     if (!user) {
       console.warn('Cannot track action: user not authenticated');

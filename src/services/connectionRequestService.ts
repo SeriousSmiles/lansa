@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth/sessionUser";
 import { notificationService } from "./notificationService";
 
 export interface ConnectionRequest {
@@ -34,7 +35,7 @@ export const connectionRequestService = {
     jobListingId?: string,
     source: 'browse' | 'job_application' | 'candidate_initiated' = 'browse'
   ): Promise<ConnectionRequest> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await getSessionUser();
     if (!user) throw new Error('Not authenticated');
 
     // Check for existing pending request
@@ -134,7 +135,7 @@ export const connectionRequestService = {
    * Get all pending requests received by the current user (candidate side).
    */
   async getPendingRequestsForUser(): Promise<ConnectionRequest[]> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await getSessionUser();
     if (!user) return [];
 
     const { data, error } = await supabase
@@ -174,7 +175,7 @@ export const connectionRequestService = {
    * Get all pending requests sent by the current user (employer side).
    */
   async getPendingSentRequests(): Promise<ConnectionRequest[]> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await getSessionUser();
     if (!user) return [];
 
     const { data, error } = await supabase

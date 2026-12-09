@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth/sessionUser";
 import { toast } from "sonner";
 
 export interface JobListing {
@@ -104,7 +105,7 @@ export const jobFeedService = {
 
   async getMyApplications(): Promise<any[]> {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await getSessionUser();
       if (!user) return [];
 
       // Query job_applications_v2 with job_listings_v2 and companies

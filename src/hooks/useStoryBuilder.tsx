@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { getSessionUser } from "@/lib/auth/sessionUser";
 import { useToast } from '@/hooks/use-toast';
 
 export interface StoryResponses {
@@ -35,7 +36,7 @@ export const useStoryBuilder = () => {
   // Fetch user context data from multiple tables
   const fetchUserContext = useCallback(async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await getSessionUser();
       if (!user) throw new Error('No authenticated user');
 
       // Get user profile
@@ -128,7 +129,7 @@ export const useStoryBuilder = () => {
     setIsLoading(true);
     
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await getSessionUser();
       if (!user) throw new Error('No authenticated user');
 
       const { data, error } = await supabase
@@ -161,7 +162,7 @@ export const useStoryBuilder = () => {
     storyData: Partial<UserStory> & { content: string; story_type: string }
   ) => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await getSessionUser();
       if (!user) throw new Error('No authenticated user');
 
       const { data, error } = await supabase

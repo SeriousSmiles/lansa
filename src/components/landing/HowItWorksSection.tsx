@@ -1,9 +1,9 @@
 import { motion, useScroll, useTransform, useMotionValue, MotionValue } from "framer-motion";
 import { UserPlus, Award, Briefcase, ArrowRight } from "lucide-react";
 import { useRef } from "react";
-import homepage5 from "@/assets/homepage-5.png";
-import homepage6 from "@/assets/homepage-6.png";
-import homepage7 from "@/assets/homepage-7.png";
+import homepage5 from "@/assets/homepage-5.webp";
+import homepage6 from "@/assets/homepage-6.webp";
+import homepage7 from "@/assets/homepage-7.webp";
 
 const steps = [
   {

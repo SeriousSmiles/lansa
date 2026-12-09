@@ -1,9 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 import { useUnifiedAuth } from '@/contexts/UnifiedAuthProvider';
 import { LoadingSpinner } from '@/components/loading/LoadingSpinner';
-import { useEffect } from 'react';
-import Index from '@/pages/Index';
+import { lazy, useEffect } from 'react';
 import { getRoleHomePath } from '@/utils/roleRoutes';
+
+// Signed-in members are redirected, so the public home page is only
+// downloaded for visitors who actually see it.
+const Index = lazy(() => import('@/pages/Index'));
 
 export function DefaultRoute() {
   const { loading, isAuthenticated, userType, hasCompletedOnboarding, isRefreshing, isAdmin } = useUnifiedAuth();

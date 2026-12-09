@@ -4,6 +4,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
+import { getSessionUser } from "@/lib/auth/sessionUser";
 import type {
   Organization,
   OrganizationMembership,
@@ -32,7 +33,7 @@ export const organizationService = {
   ): Promise<{ organization: Organization; membership: OrganizationMembership }> {
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await getSessionUser();
     if (!user) throw new Error('Not authenticated');
 
     // Check for duplicate organizations
@@ -115,7 +116,7 @@ export const organizationService = {
   async getUserOrganizations(): Promise<OrganizationMembership[]> {
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await getSessionUser();
     if (!user) return [];
 
     const { data, error } = await supabase
@@ -148,7 +149,7 @@ export const organizationService = {
   async getMembership(organizationId: string): Promise<OrganizationMembership | null> {
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await getSessionUser();
     if (!user) return null;
 
     const { data, error } = await supabase
@@ -183,7 +184,7 @@ export const organizationService = {
   async requestToJoinOrganization(organizationId: string): Promise<void> {
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await getSessionUser();
     if (!user) throw new Error('Not authenticated');
 
     // Check if user already has a membership (active or pending)

@@ -13,6 +13,7 @@ import { JobImageModal } from "./JobImageModal";
 import { getJobLogo } from "@/utils/getJobLogo";
 import { savedJobsService } from "@/services/savedJobsService";
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth/sessionUser";
 
 /** Parses structured fields from job description text */
 function parseJobDescription(description: string) {
@@ -128,7 +129,7 @@ function JobDetailContent({ job, onApply, disableApply, onClose }: Omit<JobDetai
     setIsSaved(false);
     let cancelled = false;
     (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await getSessionUser();
       if (!user || cancelled) return;
       const saved = await savedJobsService.isJobSaved(user.id, job.id);
       if (!cancelled) setIsSaved(saved);
@@ -152,7 +153,7 @@ function JobDetailContent({ job, onApply, disableApply, onClose }: Omit<JobDetai
       return;
     }
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await getSessionUser();
       if (!user) {
         toast.error("Please sign in to save jobs");
         return;

@@ -26,6 +26,7 @@ import { ResumeTemplate, PDFGenerationOptions } from "@/types/pdf";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { templateRegistry } from "./templateRegistry";
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth/sessionUser";
 
 interface PDFDownloadDialogProps {
   profileData: ProfileDataReturn;
@@ -97,7 +98,7 @@ export function PDFDownloadDialog({ profileData, children }: PDFDownloadDialogPr
 
       // Insert into resume_exports so the DB trigger track_resume_exported fires,
       // which inserts a user_actions row and recalculates the user's color score.
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await getSessionUser();
       if (user) {
         await supabase.from('resume_exports').insert({
           user_id: user.id,

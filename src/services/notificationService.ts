@@ -4,17 +4,40 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
+import { getSessionUser } from "@/lib/auth/sessionUser";
 import { excludesSeekerInterest, SEEKER_INTEREST_TYPES, selfMatchExclusion } from './notificationAudienceModel';
 
 // Shared by full history, dropdowns, badges and dashboard activity. Historical
 // records remain untouched; only their relevance to this environment changes.
+// The account type decides which alerts belong to this environment. It is read
+// once per user and shared by the list, badge and history reads that start
+// together, instead of once per read.
+const USER_TYPE_TTL_MS = 60_000;
+let userTypeCache: { userId: string; at: number; value: Promise<string | null | undefined> } | null = null;
+
+function storedUserType(userId: string) {
+  const now = Date.now();
+  if (userTypeCache && userTypeCache.userId === userId && now - userTypeCache.at < USER_TYPE_TTL_MS) {
+    return userTypeCache.value;
+  }
+  const value = (async () => {
+    const { data, error } = await supabase.from('user_answers')
+      .select('user_type').eq('user_id', userId).maybeSingle();
+    if (error) throw error;
+    return data?.user_type as string | null | undefined;
+  })();
+  const entry = { userId, at: now, value };
+  userTypeCache = entry;
+  // Never keep a failed read: the next call retries.
+  value.catch(() => { if (userTypeCache === entry) userTypeCache = null; });
+  return value;
+}
+
 async function notificationReadQuery(userId: string, head = false) {
-  const { data: answers, error } = await supabase.from('user_answers')
-    .select('user_type').eq('user_id', userId).maybeSingle();
-  if (error) throw error;
+  const userType = await storedUserType(userId);
   let query = supabase.from('notifications').select('*', { count: head ? 'exact' : undefined, head })
     .eq('user_id', userId).or(selfMatchExclusion(userId));
-  if (excludesSeekerInterest(answers?.user_type)) {
+  if (excludesSeekerInterest(userType)) {
     query = query.not('type', 'in', `(${SEEKER_INTEREST_TYPES.join(',')})`);
   }
   return { query };
@@ -85,7 +108,7 @@ export const notificationService = {
   async getUnreadNotifications(limit: number = 10): Promise<Notification[]> {
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await getSessionUser();
     if (!user) return [];
 
     const { query } = await notificationReadQuery(user.id);
@@ -107,7 +130,7 @@ export const notificationService = {
   ): Promise<Notification[]> {
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await getSessionUser();
     if (!user) return [];
 
     const { query } = await notificationReadQuery(user.id);
@@ -125,7 +148,7 @@ export const notificationService = {
   async getUnreadCount(): Promise<number> {
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await getSessionUser();
     if (!user) return 0;
 
     const { query } = await notificationReadQuery(user.id, true);
@@ -165,7 +188,7 @@ export const notificationService = {
   async markAllAsRead(): Promise<void> {
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await getSessionUser();
     if (!user) return;
 
     const { error } = await supabase

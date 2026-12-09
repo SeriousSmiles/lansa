@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Users, Building2, Globe } from "lucide-react";
-import homepage3 from "@/assets/homepage-3.png";
+import homepage3 from "@/assets/homepage-3.webp";
 
 const stats = [
   { icon: Users, value: "500+", label: "Certified Professionals" },

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { toast } from '@/hooks/use-toast';
 import QRCode from 'qrcode';
-import shareCardBgUrl from '@/assets/share-card-bg.png';
+import shareCardBgUrl from '@/assets/share-card-bg.webp';
 import lansaIconUrl from '@/assets/lansa-icon-brand.svg';
 
 const LANSA_URL = 'https://lansa.online';

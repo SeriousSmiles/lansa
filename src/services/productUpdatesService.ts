@@ -4,6 +4,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
+import { getSessionUser } from "@/lib/auth/sessionUser";
 
 export interface ProductUpdate {
   id: string;
@@ -44,7 +45,7 @@ export const productUpdatesService = {
   async getUnseenUpdatesCount(): Promise<number> {
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await getSessionUser();
     if (!user) return 0;
 
     // Get all published updates
@@ -74,7 +75,7 @@ export const productUpdatesService = {
   async markUpdateAsSeen(updateId: string): Promise<void> {
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await getSessionUser();
     if (!user) return;
 
     const { error } = await supabase
@@ -90,7 +91,7 @@ export const productUpdatesService = {
   async markAllUpdatesAsSeen(): Promise<void> {
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await getSessionUser();
     if (!user) return;
 
     const { data: updates, error: fetchError } = await supabase

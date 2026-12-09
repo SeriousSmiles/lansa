@@ -37,7 +37,10 @@ const ACTIVE_ORG_KEY = 'lansa_active_organization';
 
 export function OrganizationProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
-  const { refreshUserState } = useUserState();
+  const { refreshUserState, userType, loading: authLoading } = useUserState();
+  // Company data only matters to employers and to people still choosing an
+  // account type; job seekers and mentors skip the read and the live channel.
+  const orgEnabled = !!user?.id && !authLoading && userType !== 'job_seeker' && userType !== 'mentor';
   const refreshUserStateFn = refreshUserState;
   const [activeOrganization, setActiveOrganization] = useState<Organization | null>(null);
   const [activeMembership, setActiveMembership] = useState<OrganizationMembership | null>(
@@ -54,12 +57,15 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
    * Load user's organizations on auth
    */
   const loadOrganizations = useCallback(async () => {
-    if (!user?.id) {
+    if (!user?.id || !orgEnabled) {
       setOrganizations([]);
+      setHasPendingRequest(false);
       setActiveOrganization(null);
       setActiveMembership(null);
       setPendingMembership(null);
-      setIsLoading(false);
+      // Stay "loading" until the account type is known, so employer screens
+      // never flash an empty company while sign-in is still resolving.
+      setIsLoading(!!user?.id && authLoading);
       return;
     }
 
@@ -103,7 +109,7 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
     } finally {
       setIsLoading(false);
     }
-  }, [user?.id]);
+  }, [user?.id, orgEnabled, authLoading]);
 
   useEffect(() => {
     loadOrganizations();
@@ -111,9 +117,7 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
 
   // Phase 1: Real-time subscription for membership changes
   useEffect(() => {
-    if (!user?.id) return;
-
-    console.log('[OrganizationContext] Setting up real-time subscription for user:', user.id);
+    if (!user?.id || !orgEnabled) return;
 
     const channel = supabase
       .channel('org-membership-changes')
@@ -160,7 +164,7 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user?.id, loadOrganizations]);
+  }, [user?.id, orgEnabled, loadOrganizations]);
 
   /**
    * Switch active organization

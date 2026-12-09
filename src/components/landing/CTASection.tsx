@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import homepage1 from "@/assets/homepage-1.png";
+import homepage1 from "@/assets/homepage-1.webp";
 
 export const CTASection = () => {
   const navigate = useNavigate();
