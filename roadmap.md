@@ -101,5 +101,5 @@
 - [ ] Later: move candidate discovery filtering into the database; split the certification screen's certificate maker (1.5 MB) from the exam
 
 ## Logo animation
-- [ ] Animated LANSA mark: the arrow launches upward and the dot turns it into a person
+- [ ] Animated LANSA mark as a downloadable video (owner's choice): the arrow launches upward and the dot turns it into a person
 
