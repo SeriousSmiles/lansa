@@ -32,7 +32,9 @@ const Profile = lazy(() => import("./pages/Profile"));
 const SharedProfile = lazy(() => import("./pages/SharedProfile"));
 const ResumeEditor = lazy(() => import("./pages/ResumeEditor"));
 const ResumePrint = lazy(() => import("./pages/ResumePrint"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
+// Home is the destination of every seeker login. Keep it in the signed-in
+// shell so a stalled secondary download can never trap members after login.
+import Dashboard from "./pages/Dashboard";
 const BrowseCandidates = lazy(() => import("./pages/BrowseCandidates"));
 const EmployerDashboard = lazy(() => import("./pages/EmployerDashboard"));
 const OrganizationSettings = lazy(() => import("./pages/OrganizationSettings"));

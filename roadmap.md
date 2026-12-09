@@ -93,7 +93,8 @@
 - [ ] Member library (/content) still uses the older top bar for mentors
 
 ## Speed and load reduction
-- [x] Each screen downloads only when opened (first download cut from about 8 MB to under 1 MB); home and share-card pictures shrunk from about 14 MB to under 1 MB
+- [x] Fix the reported endless post-login loader by keeping seeker Home in the signed-in shell and verifying arrival with an isolated member session
+- [x] Each secondary screen downloads only when opened (first download cut from about 8 MB to under 1 MB); home and share-card pictures shrunk from about 14 MB to under 1 MB
 - [x] Removed repeated account checks from chat, notifications, updates, jobs, events and activity tracking
 - [x] One shared live connection for the unread-chat badge; company data skipped for job seekers and mentors
 - [x] Database index for profile reminders: already in place, nothing to add
@@ -101,5 +102,5 @@
 - [ ] Later: move candidate discovery filtering into the database; split the certification screen's certificate maker (1.5 MB) from the exam
 
 ## Logo animation
-- [ ] Animated LANSA mark as a downloadable video (owner's choice): the arrow launches upward and the dot turns it into a person
+- [x] Animated LANSA mark as a downloadable video (owner's choice): the arrow launches upward and the dot turns it into a person
 
