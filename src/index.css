@@ -3299,3 +3299,23 @@ textarea.mn-input { resize: vertical; min-height: 110px; line-height: 1.45; }
 /* Home hero: the confetti brand pattern sits at the edges, behind the faces and the headline */
 .home-hero-confetti { z-index: 0; opacity: .9; }
 @media (max-width: 767px) { .home-hero-confetti .lx-confetti:nth-child(n+11) { display: none; } }
+
+/* Brief, dismissible notices stay clear of the phone's bottom navigation. */
+.lansa-notice-viewport { top: calc(env(safe-area-inset-top, 0px) + 4px); pointer-events: none; }
+.lansa-notice { font-family: 'Public Sans', sans-serif; letter-spacing: 0; }
+.lansa-notice [data-title] { font-size: 14px; line-height: 1.4; }
+.lansa-notice [data-description] { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.lansa-notice [data-content], .lansa-notice > .grid { min-width: 0; overflow-wrap: anywhere; }
+.lansa-notices [data-sonner-toast] { border-radius: 8px; padding: 16px 44px 16px 16px; }
+.lansa-notices [data-close-button] {
+  left: auto; right: 0; top: 0; transform: none;
+  width: 44px; height: 44px; border: 0; border-radius: 8px;
+  background: transparent; color: hsl(var(--foreground)); box-shadow: none;
+}
+@media (max-width: 639px) {
+  .lansa-notices[data-sonner-toaster] {
+    top: calc(env(safe-area-inset-top, 0px) + 16px) !important;
+    bottom: auto !important; left: 16px !important; right: 16px !important;
+    width: auto !important; transform: none !important;
+  }
+}

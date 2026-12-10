@@ -10,3 +10,6 @@
 
 # Candidate discovery
 - Desktop and phone use discoveryService -> discover_candidates (SECURITY INVOKER, authenticated only) for eligibility, skill matching, swipe exclusions, bounded results and exam sectors; never fetch entire candidate/certification tables to filter in the browser, so requests stay small and existing RLS remains authoritative.
+
+# Temporary notices
+- Both toast systems use the shared `.lansa-notice*` presentation with safe-area top placement and visible dismiss controls, so phone notifications never occupy the bottom navigation.

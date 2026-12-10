@@ -68,7 +68,10 @@ export default function Dashboard() {
         if (!profileStatus.isProfileReady) {
           const toastShown = sessionStorage.getItem('profile-incomplete-toast');
           if (!toastShown) {
-            toast.info('Complete your profile to unlock all features');
+            toast.info('A little more about you goes a long way.', {
+              description: 'Your next step is waiting on Home — continue whenever you’re ready.',
+              id: 'profile-next-step',
+            });
             sessionStorage.setItem('profile-incomplete-toast', 'true');
           }
         }
@@ -103,8 +106,10 @@ export default function Dashboard() {
           localStorage.removeItem('highlightRecommendedActions');
           setTimeout(() => {
             if (mountedRef.current) {
-              toast.success("Welcome! Here are your recommended actions to get started.", {
-                duration: 5000
+              toast.success("Welcome to LANSA!", {
+                description: "Your next step is ready on Home. Let’s take it at your pace.",
+                id: 'home-welcome',
+                duration: 4500
               });
             }
           }, 500);

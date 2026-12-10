@@ -107,3 +107,8 @@
 ## Logo animation
 - [x] Animated LANSA mark as a downloadable video (owner's choice): the arrow launches upward and the dot turns it into a person
 
+## Friendly notifications
+- [x] Move both temporary message systems to safe-area top placement, use compact dismissible notices, and soften Home welcome/profile reminders.
+- [x] Verify both notice styles and dismissal on phone and desktop with isolated messages; build passes.
+- [ ] Verify automatic login reminders with a live account (blocked: user-managed Supabase cannot provide a sandbox session).
+
