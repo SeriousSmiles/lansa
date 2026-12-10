@@ -13,3 +13,6 @@
 
 # Temporary notices
 - Both toast systems use the shared `.lansa-notice*` presentation with safe-area top placement and visible dismiss controls, so phone notifications never occupy the bottom navigation.
+
+# Mobile admin entry
+- SeekerMenu, EmployerCompanyHub and MentorShell reuse AdminAccessButton with UnifiedAuthProvider's existing account check; keep /admin Guard and server policies authoritative so menu visibility never grants access or adds account queries.

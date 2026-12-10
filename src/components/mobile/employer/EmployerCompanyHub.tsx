@@ -6,6 +6,7 @@ import { useOrgPermissions } from "@/hooks/useOrgPermissions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { LansaIcon } from "@/components/common/LansaIcon";
+import { AdminAccessButton } from "@/components/common/AdminAccessButton";
 import { EmployerGroup, EmployerHeader, EmployerRow } from "./employerUi";
 
 export type CompanySection = "general" | "members" | "invitations" | "requests";
@@ -71,6 +72,7 @@ export function EmployerCompanyHub({ onOpenSection, onBack, title = "Company" }:
         </EmployerGroup>
 
         <EmployerGroup label="Account">
+          <AdminAccessButton className="w-full h-12 justify-start gap-3 px-4" />
           <EmployerRow glyph="bell" label="Notifications" onClick={() => navigate("/notifications")} />
           <EmployerRow glyph="help" label="Help" onClick={() => navigate("/help")} />
           <EmployerRow glyph="logout" label="Sign out" danger onClick={signOut} />

@@ -7,6 +7,7 @@ import { LansaIcon, type LansaIconName } from '@/components/common/LansaIcon';
 import { useAuth } from '@/contexts/UnifiedAuthProvider';
 import { SEEKER_MENU, seekerMenuItemFor } from './seekerNavModel';
 import { openCoach } from '@/lib/coach/coachStore';
+import { AdminAccessButton } from '@/components/common/AdminAccessButton';
 
 /** The one menu for every seeker page that has no tab; opened by the centre button and from Home. */
 export function SeekerMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -58,6 +59,7 @@ export function SeekerMenu({ open, onOpenChange }: { open: boolean; onOpenChange
           ))}
         </div>
         <div className="sk-menu-account">
+          <AdminAccessButton className="sk-menu-logout" onNavigate={() => onOpenChange(false)} />
           <Button variant="ghost" className="sk-menu-logout" onClick={logOut} disabled={signingOut}>
             <LansaIcon name="logout" size={20} />{signingOut ? 'Logging out…' : 'Log out'}
           </Button>

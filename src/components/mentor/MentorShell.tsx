@@ -6,6 +6,7 @@ import { MENTOR_TABS, mentorTypeLabel, type ApprovalStatus, type MentorTab } fro
 import type { MentorTier } from "@/lib/pricing/pricingModel";
 import { MentorAvatar, PlanPill, StatusPill } from "./mentorUi";
 import lansaIcon from "@/assets/lansa-icon-brand.svg";
+import { AdminAccessButton } from "@/components/common/AdminAccessButton";
 
 type Props = {
   tab: MentorTab;
@@ -63,6 +64,7 @@ export function MentorShell({ tab, onTab, name, image, mentorType, tier, status,
       <div className="mn-main">
         <header className="ee-header">
           <span className="mn-brand flex-1"><img src={lansaIcon} alt="" /><span>Lansa</span><span className="mn-studio">Mentor</span></span>
+          <AdminAccessButton iconOnly className="ee-icon-btn shrink-0 p-0" />
           <Link to="/content" className="ee-icon-btn" aria-label="Member library"><LansaIcon name="learn" size={22} /></Link>
           <button type="button" className="ee-icon-btn" aria-label="Log out" onClick={() => signOut()}><LansaIcon name="logout" size={22} /></button>
         </header>

@@ -1,4 +1,9 @@
 # Roadmap
+## Mobile admin access
+- [x] Add an existing-permissions-only Admin entry to seeker, employer and mentor mobile navigation.
+- [x] Verify all three mobile entries open /admin with isolated account responses; non-admin entries stay hidden and all six regression tests pass.
+- [ ] Verify with a live signed-in admin account (blocked: user-managed Supabase cannot provide a sandbox session).
+
 ## Password reset
 - [ ] Resolve the reported auth-email sending cap (blocked: SMTP and auth rate limits are managed in the owner's Supabase dashboard).
 - [x] Clarify email-limit errors and verify recovery and signed-in password-change behavior with isolated phone/desktop requests and regression tests.
