@@ -9,6 +9,8 @@ export const MAX_MEMBER_MESSAGE = 600;
 export const MAX_BLOCKS = 3;
 export const MAX_PLAN_STEPS = 4;
 export const MAX_QUICK_REPLIES = 3;
+/** A spoken interview answer of about 45 to 60 seconds. */
+export const MAX_PRACTICE_ANSWER = 750;
 
 /** Profile places the coach may suggest text for; the member always confirms before anything is saved. */
 export const COACH_FIELDS = {
@@ -44,7 +46,9 @@ export type CoachBlock =
   | { type: "profile_field"; title: string; body: string; field: CoachField; value: string }
   | { type: "action"; title: string; body: string; action: CoachAction }
   | { type: "tip"; title: string; body: string }
-  | { type: "plan"; title: string; body: string; steps: CoachPlanStep[] };
+  | { type: "plan"; title: string; body: string; steps: CoachPlanStep[] }
+  /** A practice answer the member says out loud: title is the interview question, steps are the structure, value is the draft. */
+  | { type: "answer"; title: string; body: string; value: string; steps: CoachPlanStep[] };
 
 export interface CoachReply { message: string; quick_replies: string[]; blocks: CoachBlock[]; topic: CoachTopic; signals: CoachSignal[] }
 
@@ -97,6 +101,18 @@ export function sanitizeReply(raw: unknown): CoachReply | null {
         steps.push({ title: stepTitle, body: stepBody, action });
       }
       if (steps.length >= 2) blocks.push({ type: "plan", title, body, steps });
+    } else if (o.type === "answer" && title) {
+      const value = text(o.value, MAX_PRACTICE_ANSWER);
+      const steps: CoachPlanStep[] = [];
+      for (const rawStep of Array.isArray(o.steps) ? o.steps : []) {
+        if (steps.length >= MAX_PLAN_STEPS || !rawStep || typeof rawStep !== "object") continue;
+        const step = rawStep as Record<string, unknown>;
+        const stepTitle = text(step.title, 70);
+        const stepBody = text(step.body, 300);
+        // A practice answer never carries buttons; its structure is read, not tapped.
+        if (stepTitle && stepBody) steps.push({ title: stepTitle, body: stepBody, action: null });
+      }
+      if (value) blocks.push({ type: "answer", title, body, value, steps });
     }
   }
   const topic = (COACH_TOPICS as readonly string[]).includes(r.topic as string) ? (r.topic as CoachTopic) : "other";
@@ -122,7 +138,7 @@ export const COACH_REPLY_SCHEMA = {
         additionalProperties: false,
         required: ["type", "title", "body", "field", "value", "action", "steps"],
         properties: {
-          type: { type: "string", enum: ["profile_field", "action", "tip", "plan"] },
+          type: { type: "string", enum: ["profile_field", "action", "tip", "plan", "answer"] },
           title: { type: "string" },
           body: { type: "string" },
           field: { type: ["string", "null"], enum: [...Object.keys(COACH_FIELDS), null] },

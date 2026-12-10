@@ -55,6 +55,33 @@ function FieldCard({ block, userId, profile }: { block: Extract<CoachBlock, { ty
   );
 }
 
+/** A practice answer to say out loud: the structure first, then a draft the member can copy and make their own. */
+function AnswerCard({ block }: { block: Extract<CoachBlock, { type: "answer" }> }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(block.value); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } catch { setCopied(false); }
+  };
+  return (
+    <div className="co-card" data-kind="answer">
+      <p className="co-card-eyebrow"><LansaIcon name="coach" size={16} />Practice answer</p>
+      <p className="co-card-title">“{block.title.replace(/^[“"']+|[”"']+$/g, "")}”</p>
+      {block.body && <p className="co-card-body">{block.body}</p>}
+      {block.steps.length > 0 && (
+        <ol className="co-answer-parts">
+          {block.steps.map((step, index) => (
+            <li key={`${step.title}-${index}`}><strong>{step.title}</strong><span>{step.body}</span></li>
+          ))}
+        </ol>
+      )}
+      <p className="co-answer-draft">{block.value}</p>
+      <div className="co-card-foot">
+        <button type="button" className="co-btn" onClick={copy}>{copied ? "Copied" : "Copy answer"}</button>
+        <span className="co-hint">Say it out loud, then send me your version</span>
+      </div>
+    </div>
+  );
+}
+
 export function CoachBlocks({ blocks, userId, profile }: { blocks: CoachBlock[]; userId: string; profile: Profile }) {
   const navigate = useNavigate();
   if (!blocks?.length) return null;
@@ -98,6 +125,7 @@ export function CoachBlocks({ blocks, userId, profile }: { blocks: CoachBlock[];
             </div>
           );
         }
+        if (b.type === "answer") return <AnswerCard key={i} block={b} />;
         if (b.type === "tip") {
           return (
             <div key={i} className="co-card" data-kind="tip">

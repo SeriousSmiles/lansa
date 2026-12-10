@@ -8,7 +8,8 @@ import {
 } from "./coachSpec.ts";
 import { coachInstructions } from "./prompt.ts";
 import {
-  conversationDirective, forwardMoveReply, recallForModel, replyNeedsCorrection, type CoachHistoryMessage,
+  conversationDirective, conversationFocus, focusDirective, forwardMoveReply, recallForModel, replyNeedsCorrection,
+  type CoachCorrection, type CoachHistoryMessage,
 } from "./conversation.ts";
 
 const Body = z.discriminatedUnion("action", [
@@ -21,6 +22,14 @@ const json = (data: unknown, status = 200) =>
 
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : v ?? null);
 const list = (v: unknown, n: number) => (Array.isArray(v) ? v.slice(0, n) : []);
+
+const CORRECTIONS: Record<CoachCorrection, string> = {
+  self_focus: "it talked about the coach, or asked whether the member meant the coach, when the member had not asked about you. The member is the candidate. Coach them on their own message in the light of the conversation; do not introduce yourself and do not offer options about your role",
+  repeated: "it repeated an earlier reply. Use the member's latest answer and different wording",
+  missing_practice_answer: "the member chose an interview question to practise and the draft had no \"answer\" block. Include one built from their profile, with brackets for any missing fact, and ask nothing first",
+  clarification_limit: "the clarification limit is exhausted. Ask no question, leave quick_replies empty and include a concrete block",
+  missing_next_step: "it gave no concrete block. Include one",
+};
 
 type ModelInput = { role: "user" | "assistant"; content: string }[];
 
@@ -83,7 +92,7 @@ Deno.serve(async (req) => {
       ).eq("user_id", userId).maybeSingle(),
       admin.from("cert_certifications").select("sector, level, date_issued").eq("user_id", userId),
       admin.from("ai_coach_messages").select("role, content, blocks, quick_replies").eq("user_id", userId)
-        .is("archived_at", null).order("created_at", { ascending: false }).limit(16),
+        .is("archived_at", null).order("created_at", { ascending: false }).limit(24),
       admin.from("ai_coach_topic_stats").select("topic, mentions").gte("usage_date", since),
       admin.from("job_listings_v2").select("category").eq("is_active", true).limit(200),
     ]);
@@ -108,7 +117,20 @@ Deno.serve(async (req) => {
       profile_is_public: !!p.is_public,
       visible_to_employers: !!p.visible_to_employers,
       lansa_certifications: (certs.data ?? []).map((c) => ({ sector: c.sector, level: c.level })),
+      profile_gaps: [] as string[],
     };
+    // Computed here so the coach starts from the facts instead of spending a reply discovering them.
+    snapshot.profile_gaps = [
+      !snapshot.headline && "no headline",
+      !snapshot.about && "About me is empty",
+      snapshot.skills.length < 3 && "fewer than 3 skills listed",
+      snapshot.experience.length === 0 && "no experience listed",
+      snapshot.languages.length === 0 && "no languages listed",
+      !snapshot.professional_goal && "no professional goal",
+      !snapshot.has_photo && "no photo",
+      snapshot.lansa_certifications.length === 0 && "no LANSA certification yet (needed to appear to employers)",
+      !snapshot.visible_to_employers && "not visible to employers",
+    ].filter((gap): gap is string => typeof gap === "string");
     const totals = new Map<string, number>();
     for (const t of topics.data ?? []) totals.set(t.topic, (totals.get(t.topic) ?? 0) + t.mentions);
     const themes = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([t]) => t.replace(/_/g, " "));
@@ -127,20 +149,23 @@ Deno.serve(async (req) => {
       content: m.role === "assistant" ? recallForModel(m.content, m.blocks ?? [], m.quick_replies ?? []) : m.content,
     }));
     const modelInput: ModelInput = [...earlier, { role: "user", content: parsed.data.text }];
-    const instructions = coachInstructions(snapshot, themes, hiring, conversationDirective(historyMessages));
+    const focus = conversationFocus(historyMessages, parsed.data.text);
+    const repliesLeftAfterThis = Math.max(0, DAILY_REPLY_LIMIT - Number(used ?? 0));
+    const instructions = coachInstructions(snapshot, themes, hiring,
+      `${conversationDirective(historyMessages)}\n${focusDirective(focus, repliesLeftAfterThis)}`);
     let reply = await generateCoachReply(instructions, modelInput);
     if (reply) {
-      const correction = replyNeedsCorrection(reply, historyMessages);
+      const correction = replyNeedsCorrection(reply, historyMessages, focus);
       if (correction) {
         // One changed, bounded correction is allowed; never keep generating in a loop.
         console.warn("coach loop prevented", correction);
         const rejected = reply;
-        const correctiveInstructions = `${instructions}\n\nCORRECTION REQUIRED\nYour previous draft was rejected because: ${correction}. Return a new reply that uses the member's latest answer and does not repeat any earlier wording. If the clarification limit is exhausted, ask no question, leave quick_replies empty and include a concrete block.`;
+        const correctiveInstructions = `${instructions}\n\nCORRECTION REQUIRED\nYour previous draft was rejected because ${CORRECTIONS[correction]}. Return a new reply that follows CURRENT CONVERSATION PROGRESS exactly and does not repeat any earlier wording.`;
         const corrected = await generateCoachReply(correctiveInstructions, modelInput);
         const rejectedHistory: CoachHistoryMessage[] = [...historyMessages, {
           role: "assistant", content: rejected.message, blocks: rejected.blocks, quick_replies: rejected.quick_replies,
         }];
-        reply = corrected && !replyNeedsCorrection(corrected, rejectedHistory) ? corrected : forwardMoveReply(rejected.topic);
+        reply = corrected && !replyNeedsCorrection(corrected, rejectedHistory, focus) ? corrected : forwardMoveReply(rejected.topic, focus);
       }
     }
     if (!reply) {

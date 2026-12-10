@@ -90,3 +90,19 @@ describe("coach button placement", () => {
     expect(showCoachButtonOn("/chat/1")).toBe(false);
   });
 });
+
+describe("practice answer card", () => {
+  it("keeps the interview question, structure and draft, and never a button", async () => {
+    const { sanitizeReply: clean } = await import("./coachModel");
+    const reply = clean({ message: "Here you go", quick_replies: [], topic: "interview", signals: [], blocks: [{
+      type: "answer", title: "Tell me about yourself", body: "They check clarity.", value: "Right now I design websites.", field: null, action: "browse_jobs",
+      steps: [{ title: "Present", body: "What you do now.", action: "browse_jobs" }],
+    }] });
+    expect(reply.blocks).toEqual([{ type: "answer", title: "Tell me about yourself", body: "They check clarity.", value: "Right now I design websites.", steps: [{ title: "Present", body: "What you do now.", action: null }] }]);
+  });
+
+  it("drops a practice answer that has no draft", async () => {
+    const { sanitizeReply: clean } = await import("./coachModel");
+    expect(clean({ message: "x", blocks: [{ type: "answer", title: "Why us?", body: "", value: "", steps: [] }] }).blocks).toEqual([]);
+  });
+});
