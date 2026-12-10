@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { grantMentorPlan, isMentorUpgrade, mentorPlanCents } from "../_shared/mentorPlans.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -33,7 +34,32 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { type, sector, amount } = await req.json();
+    const body = await req.json();
+    const { type, sector, tier } = body;
+    let amount = body.amount;
+
+    const json = (payload: unknown, status = 200) => new Response(JSON.stringify(payload), {
+      status, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+
+    // Mentor plans: the server sets the price and only moves an existing mentor up.
+    if (type === 'mentor_subscription') {
+      const cents = mentorPlanCents(tier);
+      if (cents === null) return json({ error: 'Unknown mentor plan' }, 400);
+
+      const { data: current, error: currentError } = await supabase
+        .from('mentor_subscriptions')
+        .select('tier')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (currentError) {
+        console.error('Mentor plan read error:', currentError);
+        return json({ error: 'Could not read the current plan' }, 500);
+      }
+      if (!current) return json({ error: 'Only mentors can buy a mentor plan' }, 403);
+      if (!isMentorUpgrade(current.tier, tier)) return json({ error: 'You already have this plan or a higher one' }, 409);
+      amount = cents;
+    }
 
     if (!type || !amount) {
       return new Response(JSON.stringify({ error: 'Missing required fields: type, amount' }), {
@@ -72,7 +98,7 @@ Deno.serve(async (req) => {
         currency: 'XCG',
         status: 'pending',
         provider: 'sentoo',
-        metadata: sector ? { sector } : {},
+        metadata: type === 'mentor_subscription' ? { tier } : sector ? { sector } : {},
         expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(), // 30 min expiry
       })
       .select()
@@ -102,6 +128,11 @@ Deno.serve(async (req) => {
         .from('payments')
         .update({ status: 'completed', completed_at: new Date().toISOString() })
         .eq('id', payment.id);
+
+      if (type === 'mentor_subscription' && !(await grantMentorPlan(supabase, user.id, tier))) {
+        await supabase.from('payments').update({ status: 'failed' }).eq('id', payment.id);
+        return json({ error: 'Payment could not be applied to your plan' }, 500);
+      }
 
       return new Response(JSON.stringify({
         payment_id: payment.id,

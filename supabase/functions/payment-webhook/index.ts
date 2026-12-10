@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { grantMentorPlan } from "../_shared/mentorPlans.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -14,6 +15,15 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, serviceKey);
+
+    // Only the payment provider may confirm payments: without the shared
+    // secret configured and matching, nothing is confirmed.
+    const webhookSecret = Deno.env.get('SENTOO_WEBHOOK_SECRET');
+    if (!webhookSecret || req.headers.get('x-webhook-secret') !== webhookSecret) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
 
     const body = await req.json();
     const { payment_id, provider_payment_id, status } = body;
@@ -51,6 +61,11 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Failed to update payment' }), {
         status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
+    }
+
+    if (payment.status === 'completed' && payment.payment_type === 'mentor_subscription') {
+      const granted = await grantMentorPlan(supabase, payment.user_id, payment.metadata?.tier);
+      if (!granted) console.error(`Payment ${payment_id} completed but the mentor plan was not applied`);
     }
 
     console.log(`Payment ${payment_id} updated to status: ${status}`);
