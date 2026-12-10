@@ -1,5 +1,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import { Resend } from 'npm:resend@4.0.0';
+import { C, esc, FROM, p as para, renderEmail, type BannerKey } from '../_shared/emailLayout.ts';
+import { cleanName } from '../_shared/emailPeople.ts';
+
+/** Copy marks emphasis with **double stars**; everything else is escaped. */
+const rich = (text: string) => esc(text).replace(/\*\*(.+?)\*\*/g, `<strong style="color:${C.navy}">$1</strong>`);
+/** Titles and subjects are plain text. */
+const plain = (text: string) => text.replace(/\*\*/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -73,13 +80,18 @@ Deno.serve(async (req) => {
       return jsonResponse({ message: 'User has no email' });
     }
 
-    // Check role (employer vs seeker)
-    const { data: roles } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', user_id);
-
-    const isEmployer = roles?.some(r => ['employer', 'business'].includes(r.role));
+    // Account type comes from user_answers (the source of truth), so employers never get
+    // job-seeker wording and mentors, who have their own journey, get neither.
+    const { data: answers } = await supabase
+      .from('user_answers')
+      .select('user_type')
+      .eq('user_id', user_id)
+      .maybeSingle();
+    const userType = answers?.user_type ?? null;
+    if (userType && userType !== 'job_seeker' && userType !== 'employer') {
+      return jsonResponse({ message: 'No progress email for this account type' });
+    }
+    const isEmployer = userType === 'employer';
 
     // Get action signal counts
     const { data: actions } = await supabase
@@ -95,7 +107,7 @@ Deno.serve(async (req) => {
 
     // Build role-specific email content
     const emailContent = buildEmailContent({
-      name: profile.name || 'there',
+      name: cleanName(profile.name) || 'there',
       email: profile.email,
       oldSegment: old_segment,
       newSegment: new_segment,
@@ -106,7 +118,7 @@ Deno.serve(async (req) => {
     });
 
     const { error } = await resend.emails.send({
-      from: 'Lansa <noreply@notification.lansa.online>',
+      from: FROM,
       to: [profile.email],
       subject: emailContent.subject,
       html: emailContent.html,
@@ -218,44 +230,16 @@ function buildEmailContent(p: EmailParams): { subject: string; html: string } {
     ctaText = 'See What\'s New';
   }
 
-  const LANSA_LOGO_B64 = 'PHN2ZyB3aWR0aD0iMTk1IiBoZWlnaHQ9IjI3OCIgdmlld0JveD0iMCAwIDE5NSAyNzgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik0xOTIuMjQgNzkuNDI5N0MxOTMuMzE1IDc5LjM3OCAxOTQuMjI1IDgwLjE3ODYgMTk0LjI5OSA4MS4yNDAyQzE5OC4yODEgMTM4LjI1NiAxNjIuNDQ0IDIwMC45OTggMTE1LjY0IDI1Mi43NDVDMTE0LjkzNCAyNTMuNTI1IDExMy42MzMgMjUyLjgyIDExMy44ODkgMjUxLjgwNUMxMTcuOTYgMjM1LjY1MiAxMTguNjA0IDIyMS4yODggMTE1LjgyMSAyMDguNzFDOTMuNTU4MyAyNDQuNjI5IDQxLjQ2MjQgMjcyLjE4NCAzLjE3OTY5IDI3Ny45NjRDMC4zODIgMjc4LjM4NiAtMS4wOTQ4NyAyNzUuMDgxIDAuOTYwOTM4IDI3My4xNTdDNTMuNjI4OCAyMjMuODgzIDcyLjMzNjIgMjAyLjE3NCA5MC4yMTM5IDE3NC4xNDNDNjMuOTk2NyAxODguMDA1IDQyLjMzNDIgMTk3Ljc4OCAyMi4wOTY3IDIwMS4yMThDMTkuOTIxNSAyMDEuNTg2IDE4LjIxMzkgMTk5LjQ4MiAxOC45NDYzIDE5Ny40MjRDNTEuNzQ5MSAxMDUuMjUyIDEzMC43MiA4Mi4zODkyIDE5Mi4yNCA3OS40Mjk3Wk0xMTUuMTcxIDBDMTM0LjkxMSAwIDE1MC45MTQgMTYuODkxNiAxNTAuOTE0IDM3LjcyODVDMTUwLjkxNCA1OC41NjU2IDEzNC45MTEgNzUuNDU4IDExNS4xNzEgNzUuNDU4Qzk1LjQzMDYgNzUuNDU3OSA3OS40Mjc3IDU4LjU2NTUgNzkuNDI3NyAzNy43Mjg1Qzc5LjQyNzkgMTYuODkxNyA5NS40MzA3IDAuMDAwMTA4OTUgMTE1LjE3MSAwWiIgZmlsbD0iIzFBMUY3MSIvPgo8L3N2Zz4=';
-
-  const html = `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${subject}</title></head>
-<body style="margin:0;padding:0;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;padding:40px 20px;">
-    <tr><td align="center">
-      <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;max-width:600px;width:100%;">
-        <!-- Header -->
-        <tr>
-          <td style="background:#1A1F71;padding:32px 40px;text-align:center;">
-            <img src="data:image/svg+xml;base64,${LANSA_LOGO_B64}" alt="Lansa" width="32" height="46" style="display:inline-block;" />
-            <p style="color:#ffffff;opacity:0.7;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin:12px 0 0;">Career Intelligence</p>
-          </td>
-        </tr>
-        <!-- Body -->
-        <tr>
-          <td style="padding:40px 40px 32px;">
-            <h1 style="color:#1A1F71;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3;">${headline}</h1>
-            <p style="color:#374151;font-size:16px;line-height:1.6;margin:0 0 28px;">${bodyText}</p>
-            <a href="${dashboardUrl}" style="display:inline-block;background:#1A1F71;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">${ctaText} →</a>
-          </td>
-        </tr>
-        <!-- Divider -->
-        <tr><td style="padding:0 40px;"><hr style="border:0;border-top:1px solid #e5e7eb;margin:0;" /></td></tr>
-        <!-- Footer -->
-        <tr>
-          <td style="padding:24px 40px;text-align:center;">
-            <p style="color:#9ca3af;font-size:12px;margin:0;">You're receiving this because you have a Lansa account.<br>
-            <a href="${dashboardUrl}" style="color:#6b7280;">Manage preferences</a></p>
-          </td>
-        </tr>
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`;
+  subject = plain(subject);
+  const html = renderEmail({
+    preheader: plain(bodyText).slice(0, 110),
+    banner: p.isEmployer ? 'hiring' : 'progress',
+    eyebrow: p.isEmployer ? 'Your hiring' : 'Your progress',
+    title: plain(headline),
+    body: para(rich(bodyText)),
+    cta: { label: plain(ctaText), url: dashboardUrl },
+    footer: 'You are receiving this because you have a Lansa account.',
+  });
 
   return { subject, html };
 }

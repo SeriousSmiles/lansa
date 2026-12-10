@@ -1,4 +1,11 @@
 # Roadmap
+## Emails
+- [x] One new design for every email (logo, painted banner, confetti, pill button) across notification, team, reminder, progress, product news and event pass emails.
+- [x] Match and interest emails always name the other side (employers by company); no blank names.
+- [x] Only the person who was waiting gets the "accepted" email; progress emails follow the account type; the sender reads recipients from the database.
+- [ ] See a real match email arrive in an inbox (blocked: needs a real match between two live accounts).
+- [ ] Decide whether new chat messages and connection requests should send emails (nothing creates those notices today, so those two emails never go out).
+
 ## Mobile admin access
 - [x] Add an existing-permissions-only Admin entry to seeker, employer and mentor mobile navigation.
 - [x] Verify all three mobile entries open /admin with isolated account responses; non-admin entries stay hidden and all six regression tests pass.

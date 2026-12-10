@@ -2121,6 +2121,7 @@ export type Database = {
         Row: {
           action_url: string | null
           created_at: string | null
+          emailed_at: string | null
           expires_at: string | null
           id: string
           message: string
@@ -2134,6 +2135,7 @@ export type Database = {
         Insert: {
           action_url?: string | null
           created_at?: string | null
+          emailed_at?: string | null
           expires_at?: string | null
           id?: string
           message: string
@@ -2146,6 +2148,7 @@ export type Database = {
         Update: {
           action_url?: string | null
           created_at?: string | null
+          emailed_at?: string | null
           expires_at?: string | null
           id?: string
           message?: string
@@ -4212,6 +4215,7 @@ export type Database = {
           share_token: string
         }[]
       }
+      notification_display_name: { Args: { p_user: string }; Returns: string }
       recompute_profile_completion: {
         Args: { _user_id: string }
         Returns: undefined
