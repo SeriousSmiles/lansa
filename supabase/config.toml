@@ -167,3 +167,6 @@ verify_jwt = false
 
 [functions.send-new-look-email]
 verify_jwt = false
+
+[functions.newsletter-unsubscribe]
+verify_jwt = false

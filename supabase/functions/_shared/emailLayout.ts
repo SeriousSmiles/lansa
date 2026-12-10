@@ -122,6 +122,8 @@ export interface EmailFrame {
   cta?: { label: string; url: string; color?: string };
   /** Why this person got the email. Plain text. */
   footer?: string;
+  /** Marketing mail only: the signed opt-out page for this recipient, shown as a visible footer link. */
+  unsubscribeUrl?: string;
 }
 
 export function renderEmail(f: EmailFrame): string {
@@ -143,7 +145,7 @@ export function renderEmail(f: EmailFrame): string {
   <tr><td style="padding:30px 0 0">${confetti()}</td></tr>
   <tr><td align="center" style="padding:20px 36px 30px;font-family:${FONT};font-size:12px;line-height:1.6;color:${C.muted}">
     <strong style="color:${C.navy}">Lansa</strong> &middot; Careers and hiring in Cura&ccedil;ao<br>
-    ${f.footer ? `${esc(f.footer)}<br>` : ''}<a href="${SITE}" style="color:${C.muted}">lansa.online</a>
+    ${f.footer ? `${esc(f.footer)}<br>` : ''}${f.unsubscribeUrl ? `<a href="${esc(f.unsubscribeUrl)}" style="color:${C.muted};text-decoration:underline">Unsubscribe from Lansa newsletters</a> &middot; ` : ''}<a href="${SITE}" style="color:${C.muted}">lansa.online</a>
   </td></tr>
 </table></td></tr></table></body></html>`;
 }

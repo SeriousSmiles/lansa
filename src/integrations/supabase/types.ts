@@ -1153,6 +1153,53 @@ export type Database = {
         }
         Relationships: []
       }
+      email_marketing_consents: {
+        Row: {
+          consented_at: string
+          email: string
+          source: string
+          user_id: string
+          wording: string
+        }
+        ComputedFields: never
+        Insert: {
+          consented_at?: string
+          email: string
+          source: string
+          user_id: string
+          wording: string
+        }
+        Update: {
+          consented_at?: string
+          email?: string
+          source?: string
+          user_id?: string
+          wording?: string
+        }
+        Relationships: []
+      }
+      email_suppressions: {
+        Row: {
+          created_at: string
+          email: string
+          scope: string
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          scope?: string
+          source?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          scope?: string
+          source?: string
+        }
+        Relationships: []
+      }
       event_campaigns: {
         Row: {
           accent: string

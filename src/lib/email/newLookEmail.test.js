@@ -3,7 +3,7 @@ import { AUDIENCE_LABEL, NEW_LOOK, NEW_LOOK_UPDATES } from '../../../supabase/fu
 import { generateNewLookEmail, NEW_LOOK_IMAGES } from '../../../supabase/functions/_shared/newLookEmail.ts';
 
 describe('Lansa got a new look newsletter', () => {
-  const { subject, html } = generateNewLookEmail('John');
+  const { subject, html } = generateNewLookEmail('John', 'https://lansa.online/unsubscribe?token=t');
 
   it('every update says who it is for', () => {
     for (const u of NEW_LOOK_UPDATES) {
@@ -41,6 +41,6 @@ describe('Lansa got a new look newsletter', () => {
 
   it('greets by first name and falls back when there is none', () => {
     expect(html).toContain('Hi John,');
-    expect(generateNewLookEmail(null).html).toContain('Hi there,');
+    expect(generateNewLookEmail(null, 'https://lansa.online/unsubscribe?token=t').html).toContain('Hi there,');
   });
 });

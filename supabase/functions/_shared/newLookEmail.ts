@@ -92,7 +92,9 @@ function tile(u: NewLookUpdate, i: number): string {
 const sectionTitle = (text: string) =>
   `<div style="margin:6px 0 16px;font-family:${FONT};font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:${C.orange}">${esc(text)}</div>`;
 
-export function generateNewLookEmail(firstName?: string | null): { subject: string; html: string } {
+/** `unsubscribeUrl` is required: a newsletter never renders without its opt-out link. */
+export function generateNewLookEmail(firstName: string | null | undefined, unsubscribeUrl: string): { subject: string; html: string } {
+  if (!/^https:\/\//.test(unsubscribeUrl || '')) throw new Error('The newsletter needs an unsubscribe link');
   const of = (layout: NewLookUpdate['layout']) => NEW_LOOK_UPDATES.filter((u) => u.layout === layout);
   const allUrl = link(NEW_LOOK.allChangesPath);
   const legend = `<div style="margin:0 0 26px">${audienceBadges(['everyone', 'job_seeker', 'employer', 'mentor'])}</div>`;
@@ -117,7 +119,8 @@ export function generateNewLookEmail(firstName?: string | null): { subject: stri
     html: renderEmail({
       preheader: NEW_LOOK.preheader, banner: null, hero: NEW_LOOK_IMAGES.hero,
       eyebrow: NEW_LOOK.eyebrow, title: NEW_LOOK.title, body,
-      footer: 'You are receiving this because you have a Lansa account.',
+      footer: 'You are receiving this newsletter from Lansa. Account emails such as sign-in, matches and messages are separate.',
+      unsubscribeUrl,
     }),
   };
 }

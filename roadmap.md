@@ -1,6 +1,9 @@
 # Roadmap
 ## "Lansa got a new look" newsletter
 - [x] Newsletter email with nine photo visuals, audience badges, single, two and three column sections and a "See all the changes" button.
+- [x] Newsletter unsubscribe: signed link in the footer and one-click inbox headers, opt-out page that works signed out, and sending to members locked to recorded opt-ins that have not unsubscribed.
+- [ ] Decide how members agree to newsletters (blocked: needs the owner's choice of where and with what wording; until then only "Send me a test" can send).
+- [ ] Publish so lansa.online/unsubscribe is live before any newsletter goes to members (blocked: publishing is the owner's call).
 - [x] Public /whats-new page listing every change with audience filters.
 - [x] Admin > Updates: preview, send me a test, send to all users (never twice to the same person).
 - [ ] Owner sends a test, approves the wording, then sends to all users (waits on owner).
