@@ -164,3 +164,6 @@ verify_jwt = true
 
 [functions.send-event-pass]
 verify_jwt = false
+
+[functions.send-new-look-email]
+verify_jwt = false

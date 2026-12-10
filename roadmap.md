@@ -1,4 +1,10 @@
 # Roadmap
+## "Lansa got a new look" newsletter
+- [x] Newsletter email with nine photo visuals, audience badges, single, two and three column sections and a "See all the changes" button.
+- [x] Public /whats-new page listing every change with audience filters.
+- [x] Admin > Updates: preview, send me a test, send to all users (never twice to the same person).
+- [ ] Owner sends a test, approves the wording, then sends to all users (waits on owner).
+
 ## Emails
 - [x] One new design for every email (logo, painted banner, confetti, pill button) across notification, team, reminder, progress, product news and event pass emails.
 - [x] Match and interest emails always name the other side (employers by company); no blank names.

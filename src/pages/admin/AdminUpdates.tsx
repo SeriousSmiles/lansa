@@ -19,6 +19,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { NewLookNewsletterCard } from '@/components/admin/updates/NewLookNewsletterCard';
 import { AVAILABLE_ICONS } from '@/components/admin/updates/IconPicker';
 
 const categoryConfig = {
@@ -136,6 +137,8 @@ export default function AdminUpdates() {
         </div>
       )}
       
+      <NewLookNewsletterCard />
+
       <div className="flex justify-end mb-4 md:mb-6">
         <Button onClick={handleCreate} size="sm" className="md:size-default">
           <Plus className="mr-2 h-4 w-4" />

@@ -65,6 +65,7 @@ const AdminContent = lazy(() => import("./pages/admin/AdminContent"));
 const AdminMentors = lazy(() => import("./pages/admin/AdminMentors"));
 const ForBusiness = lazy(() => import("./pages/ForBusiness"));
 const Pricing = lazy(() => import("./pages/Pricing"));
+const WhatsNew = lazy(() => import("./pages/WhatsNew"));
 const EventCampaign = lazy(() => import("./pages/events/EventCampaign"));
 const EventPass = lazy(() => import("./pages/events/EventPass"));
 const OrganizerEvents = lazy(() => import("./pages/events/OrganizerEvents"));
@@ -131,6 +132,7 @@ const App: React.FC = () => {
                 <Route path="/not-allowed" element={<NotAllowed />} />
                 <Route path="/for-business" element={<ForBusiness />} />
                 <Route path="/pricing" element={<Pricing />} />
+                <Route path="/whats-new" element={<WhatsNew />} />
                 {/* Event-scoped public campaign: own shell, no dashboard/onboarding guard */}
                 <Route path="/e/:slug" element={<EventCampaign />} />
                 <Route path="/e/:slug/pass" element={<EventPass />} />

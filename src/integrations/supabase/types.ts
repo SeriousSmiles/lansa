@@ -347,6 +347,28 @@ export type Database = {
         }
         Relationships: []
       }
+      broadcast_email_log: {
+        Row: {
+          campaign: string
+          email: string
+          sent_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign: string
+          email: string
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          campaign?: string
+          email?: string
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       business_onboarding_data: {
         Row: {
           business_services: string | null

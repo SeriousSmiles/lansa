@@ -6,3 +6,5 @@
 - Who gets an email is decided in `send-chat-email/notificationAudience` (tested in src/lib/email/emailRules.test.js); a notification with `metadata.skip_email` stays in-app only, used for the side that did the accepting.
 - Database triggers name people with `notification_display_name`, which app roles cannot execute; reuse it instead of reading `user_profiles.name`, which is blank for many employers.
 - Progress emails (send-segment-email, broadcast-segment-emails) read the account type from `user_answers.user_type` and skip types other than job seeker and employer.
+- The "new look" newsletter content lives once in `_shared/newLookContent.ts` (plain data, no imports) and feeds both `newLookEmail` and the /whats-new page; every update needs at least one audience.
+- Broadcasts to all members go through an admin-only function that claims each recipient in `broadcast_email_log` (campaign + user) before sending in Resend batches, so a retry never emails anyone twice; keep the HTML under 100 KB or Gmail clips it.

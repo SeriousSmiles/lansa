@@ -23,7 +23,7 @@ export const C = {
   navy: '#191f71', ink: '#1f2547', muted: '#5a6390', line: '#e4e9f5', page: '#f3f6fc', tint: '#f5f8ff',
   blue: '#2d7bef', orange: '#f5693d', mango: '#ff9f1c', coral: '#f2667a', lagoon: '#1fb5a8', black: '#111111',
 };
-const FONT = "'Urbanist','Public Sans','Segoe UI',Helvetica,Arial,sans-serif";
+export const FONT = "'Urbanist','Public Sans','Segoe UI',Helvetica,Arial,sans-serif";
 
 /** Escapes text that came from a person or the database before it goes into HTML. */
 export const esc = (s: unknown): string =>
@@ -112,6 +112,8 @@ export interface EmailFrame {
   preheader: string;
   /** Painted banner at the top; null for sober emails. */
   banner: BannerKey | null;
+  /** A one-off top picture (hosted https JPG) used instead of a family banner. */
+  hero?: { src: string; alt: string };
   eyebrow?: string;
   /** Plain text; escaped here. */
   title: string;
@@ -123,7 +125,7 @@ export interface EmailFrame {
 }
 
 export function renderEmail(f: EmailFrame): string {
-  const b = f.banner ? BANNERS[f.banner] : null;
+  const b = f.hero ?? (f.banner ? BANNERS[f.banner] : null);
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(f.title)}</title></head>
 <body style="margin:0;padding:0;background:${C.page};-webkit-text-size-adjust:100%">
