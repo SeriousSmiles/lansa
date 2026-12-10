@@ -100,7 +100,9 @@
 - [x] One shared live connection for the unread-chat badge; company data skipped for job seekers and mentors
 - [x] Database index for profile reminders: already in place, nothing to add
 - [ ] Verify signed-in badges and employer company loading with a live account (blocked: user-managed Supabase cannot provide a sandbox session)
-- [ ] Later: move candidate discovery filtering into the database; split the certification screen's certificate maker (1.5 MB) from the exam
+- [x] Move candidate discovery filtering, prior-decision exclusion and exam sectors into one database search; database rules and four app tests passed, existing permissions unchanged.
+- [ ] Verify the new search with a live signed-in employer on phone and desktop (blocked: user-managed Supabase cannot provide a sandbox session).
+- [ ] Later: split the certification screen's certificate maker (1.5 MB) from the exam
 
 ## Logo animation
 - [x] Animated LANSA mark as a downloadable video (owner's choice): the arrow launches upward and the dot turns it into a person

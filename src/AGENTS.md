@@ -7,3 +7,6 @@
 
 # Vacancy deck order
 - The phone Jobs deck order comes only from orderDeckForVisit in jobSwipeDeckModel (tested) fed by savedJobsService.getJobSwipeHistory; the page waits for that history before showing cards so the order never changes mid-visit.
+
+# Candidate discovery
+- Desktop and phone use discoveryService -> discover_candidates (SECURITY INVOKER, authenticated only) for eligibility, skill matching, swipe exclusions, bounded results and exam sectors; never fetch entire candidate/certification tables to filter in the browser, so requests stay small and existing RLS remains authoritative.
