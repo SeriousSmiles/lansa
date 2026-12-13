@@ -1,6 +1,7 @@
 from pathlib import Path
 p=Path('src/Gate.tsx')
 s=p.read_text().replace("import { useState }", "import { useEffect, useState }")
+s="import * as SecureStore from 'expo-secure-store';\n"+s
 s=s.replace("  const useSession = async () => {","""  const [authCheck, setAuthCheck] = useState('QA session starting');
   useEffect(() => {
     if (page !== 'login') return;
@@ -10,7 +11,11 @@ s=s.replace("  const useSession = async () => {","""  const [authCheck, setAuthC
       const auth = client().auth;
       report('QA session initialized');
       const { error } = await auth.getSession();
-      report(error ? 'QA session error ' + error.message : 'QA session ready');
+      if (error) throw error;
+      await SecureStore.setItemAsync('lansa-simulator-qa-session', 'verified');
+      const saved = await SecureStore.getItemAsync('lansa-simulator-qa-session');
+      await SecureStore.deleteItemAsync('lansa-simulator-qa-session');
+      report(saved === 'verified' ? 'QA session ready' : 'QA secure write failed');
     }).catch((err) => report('QA session error ' + (err?.message || String(err))));
     return () => { active = false; };
   }, [page]);

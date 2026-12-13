@@ -51,7 +51,16 @@ jobs:
           python3 "$GITHUB_WORKSPACE/mobile-qa/session-check.py"
           app="$RUNNER_TEMP/lansa-package/LANSA.app"
           npx --no-install expo export:embed --entry-file index.ts --platform ios --dev false --max-workers 3 --bundle-output "$app/main.jsbundle" --assets-dest "$app"
-          codesign --force --sign - "$app"
+          cat > "$RUNNER_TEMP/keychain-preview.plist" <<'ENTITLEMENTS'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>application-identifier</key><string>LANSASIM00.online.lansa.mobile</string>
+            <key>com.apple.developer.team-identifier</key><string>LANSASIM00</string>
+            <key>keychain-access-groups</key><array><string>LANSASIM00.online.lansa.mobile</string></array>
+          </dict></plist>
+          ENTITLEMENTS
+          codesign --force --sign - --entitlements "$RUNNER_TEMP/keychain-preview.plist" "$app"
           xcrun simctl install "$DEVICE_ID" "$app"
       - name: Check login, RSVP and the native event pass
         working-directory: mobile-qa
