@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 48
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -36,12 +36,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for attempt in $(seq 1 45); do
-            if gh run download 49166352030 --repo "$GITHUB_REPOSITORY" -n LANSA-iOS-simulator -D "$RUNNER_TEMP/lansa-package"; then break; fi
+          for attempt in $(seq 1 110); do
+            if gh run download 49170105429 --repo "$GITHUB_REPOSITORY" -n LANSA-iOS-simulator -D "$RUNNER_TEMP/lansa-package"; then break; fi
             sleep 15
           done
           ditto -x -k "$RUNNER_TEMP/lansa-package/LANSA-iOS-simulator.zip" "$RUNNER_TEMP/lansa-package"
-      - name: Exercise the revised JavaScript in the compiled release shell
+          xcrun simctl install "$DEVICE_ID" "$RUNNER_TEMP/lansa-package/LANSA.app"
+      - name: Exercise the exact simulator archive
+        working-directory: mobile-qa
+        run: |
+          set -o pipefail
+          xcodebuild test -project LansaProbe.xcodeproj -scheme Probe -configuration Debug -destination "id=$DEVICE_ID" -parallel-testing-enabled NO -only-testing:ProbeUITests/EventJourney/testGuestRegistersAndOpensPass -only-testing:ProbeUITests/EventJourney/testSignInAppearance -resultBundlePath "$RUNNER_TEMP/exact-ui" | tee "$RUNNER_TEMP/exact-test.log"
+      - name: Verify private session storage in the same simulator executable
         working-directory: phone/mobile
         env:
           CI: '1'
@@ -62,16 +68,17 @@ jobs:
           ENTITLEMENTS
           codesign --force --sign - --entitlements "$RUNNER_TEMP/keychain-preview.plist" "$app"
           xcrun simctl install "$DEVICE_ID" "$app"
-      - name: Check login, RSVP and the native event pass
+      - name: Check the session storage used by sign-in
         working-directory: mobile-qa
         run: |
           set -o pipefail
-          xcodebuild test -project LansaProbe.xcodeproj -scheme Probe -configuration Debug -destination "id=$DEVICE_ID" -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/event-ui" | tee "$RUNNER_TEMP/phone-test.log"
+          xcodebuild test-without-building -project LansaProbe.xcodeproj -scheme Probe -configuration Debug -destination "id=$DEVICE_ID" -parallel-testing-enabled NO -only-testing:ProbeUITests/EventJourney/testLoginScreenAndSessionStorage -resultBundlePath "$RUNNER_TEMP/event-ui" | tee "$RUNNER_TEMP/phone-test.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: LANSA-event-UI-verification
           path: |
+            ${{ runner.temp }}/exact-test.log
             ${{ runner.temp }}/event-ui.xcresult
             ${{ runner.temp }}/phone-test.log
           retention-days: 3

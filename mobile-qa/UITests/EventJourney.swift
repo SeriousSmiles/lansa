@@ -21,6 +21,13 @@ final class EventJourney: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
     }
+    func testSignInAppearance() throws {
+        continueAfterFailure = false
+        app.launch()
+        tap("Log in")
+        _ = visible("Welcome Back", timeout: 35)
+        saveScreen("Sign in as delivered")
+    }
     func testLoginScreenAndSessionStorage() throws {
         continueAfterFailure = false
         app.launch()
