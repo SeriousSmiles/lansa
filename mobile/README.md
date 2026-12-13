@@ -4,16 +4,26 @@ LANSA’s native iPhone and Android app opens at the event. Guests can register,
 
 ## Run the demo on a phone
 
-Use Node.js 24, npm, and Expo Go for SDK 58. Connect the phone and computer to the same Wi-Fi.
+Use Node.js 24, npm, and Expo Go for SDK 58. Connect your computer and phone to the same Wi-Fi.
+
+[Download the mobile branch](https://codeload.github.com/SeriousSmiles/lansa/zip/refs/heads/mobile/native-preview), unzip it, and open Terminal in the extracted `mobile` folder. If you use Git, you can also get there with these commands.
 
 ```sh
-git clone --single-branch --branch mobile/native-preview https://github.com/SeriousSmiles/lansa.git
+git clone --depth 1 --single-branch --branch mobile/native-preview https://github.com/SeriousSmiles/lansa.git
 cd lansa/mobile
-npm ci
+```
+
+Run `npm ci` in that folder the first time to install the project's dependencies.
+
+**On a physical iPhone**, tap the account icon in Expo Go and sign in. In Terminal, run `npx expo login` and use that same Expo account. [Expo's device instructions](https://docs.expo.dev/get-started/start-developing/)
+
+To start a demo, run this command in the `mobile` folder.
+
+```sh
 npm run demo
 ```
 
-Scan the terminal QR with Camera on iPhone or Expo Go on Android. Leave the terminal open during the demo. The LANSA artwork, type, intro film, event passes, and sample profiles ship with the app.
+A QR code appears in Terminal. Scan it with **Camera** on iPhone and tap **Open in Expo Go**, or choose **Scan QR code** in Expo Go on Android. Keep Terminal open and the computer awake while presenting. The next time, run `npm run demo` from the same folder. The LANSA artwork, type, intro film, event passes, and sample profiles ship with the app.
 
 ## Present Let’s Link
 
