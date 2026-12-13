@@ -1,63 +1,15 @@
-import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { useDestination, permitted, useVacancyAction } from './WorkspaceHome';
+import { useState } from 'react';
+import { Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Deck } from './Deck';
-import { Avatar, Button, C, Hero, Notice, Row, s, Screen, State, Tag, web } from './ui';
+import { Avatar, Button, C, Notice, Row, s, Screen, State, Tag } from './ui';
 import { canReview, canViewApplicants, dateLabel, statusLabel } from './model';
 import { tap, useAction, useNav, useResource, useWorkspace, type Routes } from './session';
 
-export function EmployerHome({
-  goJobs,
-  goDiscover,
-}: {
-  goJobs: () => void;
-  goDiscover: () => void;
-}) {
-  const { repo, returnEvent } = useWorkspace(),
-    org = repo.account.org,
-    r = useResource((r) => r.getCompanyJobs());
-  return (
-    <Screen refresh={r.reload}>
-      <View style={{ gap: 5 }}>
-        <Text style={s.over}>Employer workspace</Text>
-        <Text style={s.title}>{org?.name || 'Your company'}</Text>
-      </View>
-      <Hero
-        image="team"
-        over="Hiring"
-        title={'Meet your\nnext teammate.'}
-        cta="Discover talent"
-        onPress={goDiscover}
-      />
-      <View style={s.group}>
-        <Row icon="events" tint={C.sky} title="My event pass & connections" onPress={returnEvent} />
-      </View>
-      <Text style={s.h2}>Hiring activity</Text>
-      <View style={s.group}>
-        <Row
-          icon="jobs"
-          title="Your vacancies"
-          detail={
-            r.data
-              ? r.data.filter((j) => j.active).length + ' open opportunities'
-              : 'View open roles and their applicants'
-          }
-          onPress={goJobs}
-        />
-        <Row
-          icon="discover"
-          tint={C.sea}
-          title="Discover talent"
-          detail="Review certified professional profiles"
-          onPress={goDiscover}
-        />
-      </View>
-      <State error={r.error} onRetry={r.reload} />
-    </Screen>
-  );
-}
 export function CompanyScreen() {
-  const { repo, changeOrg } = useWorkspace(),
+  const go = useDestination();
+  const { repo, changeOrg, returnEvent } = useWorkspace(),
     { org, memberships, person } = repo.account;
   return (
     <Screen title="Company">
@@ -93,18 +45,52 @@ export function CompanyScreen() {
           </View>
         </>
       ) : null}
-      {!repo.isDemo ? (
-        <Button
-          tone="light"
-          label="Manage company on LANSA web"
-          icon="link"
-          onPress={() => web('/organization/settings')}
+      <Text style={s.h2}>Company workspace</Text>
+      <View style={s.group}>
+        <Row
+          title="Company details"
+          icon="company"
+          onPress={() => go('/organization/settings?section=general', 'Company details')}
         />
-      ) : null}
+        <Row
+          title="Team members"
+          icon="connections"
+          onPress={() => go('/organization/settings?section=members', 'Team members')}
+        />
+        <Row
+          title="Invitations"
+          icon="mail"
+          onPress={() => go('/organization/settings?section=invitations', 'Invitations')}
+        />
+        <Row
+          title="Join requests"
+          icon="teamAdd"
+          onPress={() => go('/organization/settings?section=requests', 'Join requests')}
+        />
+        <Row
+          title="Find events"
+          detail="Your passes & open events"
+          icon="events"
+          onPress={() => returnEvent('events')}
+        />
+        <Row
+          title="My connections"
+          detail="People you met at events"
+          icon="connections"
+          onPress={() => returnEvent('contacts')}
+        />
+        <Row
+          title="Organize events"
+          detail="Pages, guests & check-in"
+          icon="plus"
+          onPress={() => go('/organizer/events', 'Organize events')}
+        />
+      </View>
     </Screen>
   );
 }
 export function EmployerJobs() {
+  const manage = useVacancyAction();
   const { repo } = useWorkspace(),
     nav = useNav(),
     r = useResource((r) => r.getCompanyJobs());
@@ -114,6 +100,9 @@ export function EmployerJobs() {
         <Text style={s.over}>{repo.account.org?.name || 'Hiring'}</Text>
         <Text style={s.title}>Your vacancies</Text>
       </View>
+      {permitted(repo.account.org?.role, 'create_jobs') ? (
+        <Button label="Post a job" icon="plus" onPress={() => manage()} />
+      ) : null}
       <State
         loading={r.loading}
         error={r.error}
@@ -125,6 +114,9 @@ export function EmployerJobs() {
           <Tag label={j.active ? 'Open' : 'Closed'} color={j.active ? C.sea : C.soft} />
           <Text style={s.h2}>{j.title}</Text>
           <Text style={s.caption}>{[j.location, j.kind].filter(Boolean).join(' · ')}</Text>
+          {permitted(repo.account.org?.role, 'edit_jobs') ? (
+            <Button tone="plain" small label="Edit vacancy" icon="edit" onPress={() => manage(j)} />
+          ) : null}
           {canViewApplicants(repo.account) ? (
             <Button
               label="View applicants"
@@ -250,13 +242,28 @@ export function CandidateScreen() {
   const [excluded, setExcluded] = useState(new Set<string>()),
     [undo, setUndo] = useState<{ id: string; personId: string } | null>(null),
     [note, setNote] = useState('');
-  const current = r.data?.find((p) => !excluded.has(p.id));
+  const [query, setQuery] = useState('');
+  const current = r.data?.find(
+    (p) =>
+      !excluded.has(p.id) &&
+      [p.name, p.title, p.location, ...p.skills]
+        .join(' ')
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
   return (
     <Screen title="Discover" refresh={r.reload}>
       <View style={{ gap: 4 }}>
         <Text style={s.over}>{repo.account.org?.name || 'Hiring'}</Text>
         <Text style={s.title}>Discover talent</Text>
       </View>
+      <TextInput
+        style={s.input}
+        accessibilityLabel="Filter candidates"
+        placeholder="Filter by name, location or skill"
+        value={query}
+        onChangeText={setQuery}
+      />
       <State error={r.error} loading={r.loading} onRetry={r.reload} />
       {current ? (
         <Deck

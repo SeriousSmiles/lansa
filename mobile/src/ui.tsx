@@ -11,10 +11,10 @@ import {
   StyleSheet,
   Text,
   View,
-  type ViewStyle,
   RefreshControl,
   Alert,
 } from 'react-native';
+import { BrandLoader } from './BrandLoader';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type LansaIconName } from './Icon';
@@ -246,17 +246,20 @@ export function Screen({
   back = false,
   refresh,
   fixed = false,
+  hideHeader = false,
 }: {
   children: React.ReactNode;
   title?: string;
   back?: boolean;
   refresh?: () => void;
   fixed?: boolean;
+  hideHeader?: boolean;
 }) {
-  const ins = useSafeAreaInsets();
+  const ins = useSafeAreaInsets(),
+    nav = useNav();
   return (
     <View style={{ flex: 1, paddingTop: ins.top, backgroundColor: C.canvas }}>
-      <Header title={title} back={back} />
+      {!hideHeader ? <Header title={title} back={back || nav.canGoBack()} /> : null}
       {fixed ? (
         children
       ) : (
@@ -395,7 +398,7 @@ export function State({
   if (loading)
     return (
       <View style={s.state}>
-        <ActivityIndicator color={C.ink} />
+        <BrandLoader />
         <Text style={s.caption}>Loading…</Text>
       </View>
     );

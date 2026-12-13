@@ -1,3 +1,4 @@
+import type { Product } from './product';
 export type Role = 'seeker' | 'employer';
 export type Status = 'pending' | 'accepted' | 'declined' | 'withdrawn';
 export type Direction = 'left' | 'right';
@@ -89,6 +90,7 @@ export interface Decision {
 }
 
 export interface Repository {
+  product: Product;
   account: Account;
   isDemo: boolean;
   getJobs(): Promise<Jobs>;
@@ -127,7 +129,7 @@ export const canReview = (account: Account) =>
 export const canViewApplicants = (account: Account) =>
   canReview(account) || account.org?.role === 'member';
 export const dateLabel = (value: string) =>
-  new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  value ? new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
 export const initials = (name: string) =>
   name
     .trim()

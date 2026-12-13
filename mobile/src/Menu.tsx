@@ -1,51 +1,36 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Avatar, Button, C, Notice, Row, s, Screen, web } from './ui';
+import { Avatar, Button, C, Notice, Row, s, Screen } from './ui';
 import { useAction, useNav, useWorkspace } from './session';
+import { SEEKER_MENU } from '../../src/components/mobile/app/seekerNavModel';
+import { useDestination } from './WorkspaceHome';
+import type { LansaIconName } from './Icon';
 export function MenuScreen() {
-  const { repo } = useWorkspace(),
+  const go = useDestination(),
     nav = useNav();
   return (
-    <Screen title="More" back>
-      <Text style={s.h2}>Your tools</Text>
-      <View style={s.group}>
-        <Row
-          icon="card"
-          title="Digital card"
-          detail="Show your profile QR"
-          onPress={() => nav.navigate('Card')}
-        />
-        <Row
-          icon="saved"
-          tint={C.sea}
-          title="Saved & applied"
-          onPress={() => nav.navigate('Saved')}
-        />
-      </View>
-      {!repo.isDemo ? (
-        <>
-          <Text style={s.h2}>On LANSA web</Text>
+    <Screen title="Everything in LANSA" back>
+      {SEEKER_MENU.map((group) => (
+        <View key={group.title} style={{ gap: 8 }}>
+          <Text style={s.h2}>{group.title}</Text>
           <View style={s.group}>
-            {(
-              [
-                { title: 'Feed', path: '/feed', icon: 'feed' },
-                { title: 'Events', path: '/events', icon: 'events' },
-                { title: 'Connections', path: '/connections', icon: 'connections' },
-                { title: 'Resume editor', path: '/profile/resume-editor', icon: 'resume' },
-                { title: 'Certification', path: '/certification', icon: 'certified' },
-                { title: 'Career resources', path: '/resources', icon: 'learn' },
-              ] as const
-            ).map((item) => (
+            {group.items.map((item) => (
               <Row
-                key={item.path}
-                icon={item.icon}
-                title={item.title}
-                onPress={() => web(item.path)}
+                key={item.id}
+                icon={item.icon as LansaIconName}
+                tint={
+                  group.tone === 'mango' ? '#FFE9C7' : group.tone === 'lagoon' ? C.sea : C.peach
+                }
+                title={item.label}
+                onPress={() => go(item.route, item.label)}
               />
             ))}
           </View>
-        </>
-      ) : null}
+        </View>
+      ))}
+      <View style={s.group}>
+        <Row title="Account" icon="profile" onPress={() => nav.navigate('Account')} />
+      </View>
     </Screen>
   );
 }

@@ -1,3 +1,4 @@
+import { demoProductStore } from './demoProduct.ts';
 import {
   canReview,
   type Account,
@@ -49,7 +50,7 @@ const team: Person = {
   skills: ['Hiring'],
   art: 'team',
 };
-const jobs: Job[] = [
+const seedJobs: Job[] = [
   {
     id: 'demo-host',
     title: 'Guest Experience Host',
@@ -91,7 +92,9 @@ const jobs: Job[] = [
   },
 ];
 const today = () => new Date().toISOString();
-export function createRehearsal() {
+export function createRehearsal(eventCounts = async () => ({ connections: 0, eventsAttended: 0 })) {
+  const jobs = seedJobs.map((j) => ({ ...j }));
+  const productStore = demoProductStore();
   let serial = 0;
   const id = () => 'demo-row-' + ++serial;
   const history = new Map<string, History>();
@@ -109,9 +112,9 @@ export function createRehearsal() {
     employerPerson = { ...team },
     company = { ...org };
   function complete(role: Role, name: string, detail: string) {
-    if (role === 'seeker') seekerPerson = { ...kiara, name, title: detail };
+    if (role === 'seeker') seekerPerson = { ...seekerPerson, name, title: detail };
     else {
-      employerPerson = { ...team, name };
+      employerPerson = { ...employerPerson, name };
       company = { ...org, name: detail };
     }
   }
@@ -123,6 +126,7 @@ export function createRehearsal() {
     return {
       account,
       isDemo: true,
+      product: productStore(account, jobs, applications, history, id, eventCounts),
       async getJobs() {
         return {
           jobs,

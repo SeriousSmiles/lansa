@@ -70,10 +70,20 @@ const storage = {
   },
 };
 
+let workflowOwnsRefresh = false;
+export const workflowIsActive = () => workflowOwnsRefresh;
+export async function handoffRefresh(active: boolean) {
+  workflowOwnsRefresh = active;
+  const auth = client().auth;
+  if (active) await auth.stopAutoRefresh();
+  else if (AppState.currentState === 'active') await auth.startAutoRefresh();
+}
+
 function create() {
   const client = createClient<Database>(projectUrl, publicAnonKey, {
     auth: {
       storage,
+      flowType: 'pkce',
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
@@ -82,7 +92,9 @@ function create() {
   });
   if (Platform.OS !== 'web') {
     const sync = (state: string) =>
-      state === 'active' ? client.auth.startAutoRefresh() : client.auth.stopAutoRefresh();
+      state === 'active' && !workflowOwnsRefresh
+        ? client.auth.startAutoRefresh()
+        : client.auth.stopAutoRefresh();
     AppState.addEventListener('change', sync);
     if (AppState.currentState) sync(AppState.currentState);
   }

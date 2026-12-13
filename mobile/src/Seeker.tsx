@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import { useDestination } from './WorkspaceHome';
+import { useState } from 'react';
 import { Pressable, Share, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import QRCode from 'react-native-qrcode-svg';
 import { Deck } from './Deck';
-import { Icon } from './Icon';
-import { Avatar, Button, C, fonts, Hero, Notice, Photo, Row, s, Screen, State, Tag } from './ui';
+import { Avatar, Button, C, Notice, Photo, Row, s, Screen, State, Tag } from './ui';
 import {
   dateLabel,
   discoveryOrder,
@@ -15,72 +15,6 @@ import {
 } from './model';
 import { tap, useAction, useNav, useResource, useWorkspace, type Routes } from './session';
 
-export function SeekerHome({ goJobs }: { goJobs: () => void }) {
-  const { repo, returnEvent } = useWorkspace(),
-    nav = useNav(),
-    r = useResource((r) => r.getJobs());
-  const first = repo.account.person.name.split(' ')[0],
-    available = r.data ? discoveryOrder(r.data, new Set()) : [];
-  return (
-    <Screen refresh={r.reload}>
-      <View style={{ gap: 5 }}>
-        <Text style={s.over}>Your workspace</Text>
-        <Text style={s.title}>Bon dia, {first}.</Text>
-      </View>
-      <Hero
-        image="willemstad"
-        over="Opportunity discovery"
-        title={'Find your next\nopportunity.'}
-        cta="Explore jobs"
-        onPress={goJobs}
-      />
-      <View style={s.group}>
-        <Row icon="events" tint={C.sky} title="My event pass & connections" onPress={returnEvent} />
-      </View>
-      <Text style={s.h2}>Your activity</Text>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        {[
-          { label: 'Saved', value: r.data?.saved.length, icon: 'saved' as const, color: C.peach },
-          {
-            label: 'Applications',
-            value: r.data?.applications.length,
-            icon: 'apply' as const,
-            color: C.sea,
-          },
-        ].map((m) => (
-          <Pressable
-            key={m.label}
-            accessibilityRole="button"
-            accessibilityLabel={m.label}
-            onPress={() => nav.navigate('Saved')}
-            style={{ flex: 1, backgroundColor: m.color, borderRadius: 18, padding: 14, gap: 5 }}
-          >
-            <Icon name={m.icon} />
-            <Text style={[s.title, { fontSize: 27 }]}>{m.value ?? '–'}</Text>
-            <Text style={s.badgeText}>{m.label}</Text>
-          </Pressable>
-        ))}
-      </View>
-      <State error={r.error} onRetry={r.reload} />
-      {available.length > 0 ? (
-        <>
-          <Text style={s.h2}>Explore next</Text>
-          <View style={s.group}>
-            <JobRow job={available[0]} />
-          </View>
-        </>
-      ) : null}
-      <View style={s.group}>
-        <Row
-          icon="card"
-          title="Your digital card"
-          detail="Share your professional profile"
-          onPress={() => nav.navigate('Card')}
-        />
-      </View>
-    </Screen>
-  );
-}
 export function JobRow({ job, onPress }: { job: Job; onPress?: () => void }) {
   const nav = useNav();
   return (
@@ -98,7 +32,15 @@ export function JobsScreen() {
     r = useResource((r) => r.getJobs());
   const [dismissed, setDismissed] = useState(new Set<string>()),
     [note, setNote] = useState('');
-  const visible = r.data ? discoveryOrder(r.data, dismissed) : [],
+  const [query, setQuery] = useState('');
+  const visible = r.data
+      ? discoveryOrder(r.data, dismissed).filter((j) =>
+          [j.title, j.company, j.location, j.kind, ...j.skills]
+            .join(' ')
+            .toLowerCase()
+            .includes(query.trim().toLowerCase()),
+        )
+      : [],
     current = visible[0];
   return (
     <Screen title="Jobs" refresh={r.reload}>
@@ -119,6 +61,13 @@ export function JobsScreen() {
           onPress={() => nav.navigate('Saved')}
         />
       </View>
+      <TextInput
+        style={s.input}
+        accessibilityLabel="Search jobs"
+        placeholder="Search jobs, companies or skills"
+        value={query}
+        onChangeText={setQuery}
+      />
       <State loading={r.loading} error={r.error} onRetry={r.reload} />
       {current ? (
         <Deck
@@ -358,11 +307,90 @@ export function ProfileContents({ p }: { p: Person }) {
 }
 export function ProfileScreen() {
   const { repo } = useWorkspace(),
-    nav = useNav();
+    nav = useNav(),
+    go = useDestination(),
+    r = useResource((x) => x.product.profile()),
+    p = r.data || repo.account.person;
+  const [mode, setMode] = useState<'edit' | 'preview'>('edit');
+  const progress = useResource((x) => x.product.progress());
   return (
-    <Screen title="Profile">
-      <ProfileContents p={repo.account.person} />
-      <Button label="Show my digital card" icon="card" onPress={() => nav.navigate('Card')} />
+    <Screen title="Profile" refresh={r.reload}>
+      <State error={r.error} onRetry={r.reload} />
+      <View style={{ flexDirection: 'row', backgroundColor: C.soft, padding: 4, borderRadius: 16 }}>
+        {(['edit', 'preview'] as const).map((v) => (
+          <Pressable
+            key={v}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: mode === v }}
+            onPress={() => setMode(v)}
+            style={{
+              flex: 1,
+              minHeight: 42,
+              borderRadius: 12,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: mode === v ? C.white : 'transparent',
+            }}
+          >
+            <Text style={s.badgeText}>{v === 'edit' ? 'Edit' : 'Preview'}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Button
+        label="Resume builder"
+        icon="resume"
+        onPress={() => go('/profile/resume-editor', 'Resume editor')}
+      />
+      {mode === 'preview' ? (
+        <ProfileContents p={p} />
+      ) : (
+        <>
+          <View style={[s.panel, { backgroundColor: C.ink }]}>
+            <Text style={[s.caption, { color: '#E5EAFF' }]}>
+              Profile {progress.data?.score ?? '–'}% complete
+            </Text>
+            <Text style={[s.h2, { color: C.white }]}>
+              {progress.data?.profileStep?.label || 'Your professional profile'}
+            </Text>
+            <Text style={[s.body, { color: '#E5EAFF' }]}>
+              {p.name} · {p.title || 'Add your professional title'}
+            </Text>
+          </View>
+          <Button
+            label="Edit profile"
+            icon="edit"
+            onPress={() => nav.navigate('EditProfile', { person: p })}
+          />
+        </>
+      )}
+      <View style={s.group}>
+        <Row
+          icon="card"
+          title="Digital card"
+          detail="Share your profile QR"
+          onPress={() => nav.navigate('Card')}
+        />
+        <Row
+          icon="resume"
+          title="Resume editor"
+          detail="Work on your LANSA résumé"
+          onPress={() => go('/profile/resume-editor', 'Resume editor')}
+        />
+        <Row
+          icon="certified"
+          tint={C.peach}
+          title="Certification"
+          onPress={() => go('/certification', 'Certification')}
+        />
+        {!repo.isDemo ? (
+          <Row
+            icon="profile"
+            title="Full profile editor"
+            detail="Experience, education, skills and appearance"
+            onPress={() => go('/profile?edit=1', 'Profile editor')}
+          />
+        ) : null}
+      </View>
     </Screen>
   );
 }

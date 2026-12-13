@@ -1,65 +1,36 @@
-# LANSA mobile
+# LANSA for iOS and Android
 
-LANSA’s native iPhone and Android app opens at the event. Guests can register, show their admission pass, exchange contact cards, and revisit the people they met. They can then build a seeker profile or set up a hiring workspace using the same LANSA identity.
+The event-first React Native application uses Expo SDK 58 and the existing LANSA Supabase project. Mobile development lives on the `mobile/native-preview` branch.
 
-## Run the demo on a phone
+## Open it on your phone
 
-Use Node.js 24, npm, and Expo Go for SDK 58. Connect your computer and phone to the same Wi-Fi.
-
-[Download the mobile branch](https://codeload.github.com/SeriousSmiles/lansa/zip/refs/heads/mobile/native-preview), unzip it, and open Terminal in the extracted `mobile` folder. If you use Git, you can also get there with these commands.
+Install Node.js 24 LTS and Expo Go for SDK 58. Download this branch or run the following commands in Terminal.
 
 ```sh
-git clone --depth 1 --single-branch --branch mobile/native-preview https://github.com/SeriousSmiles/lansa.git
+git clone --branch mobile/native-preview --single-branch https://github.com/SeriousSmiles/lansa.git
 cd lansa/mobile
+npm ci
+npx expo start --go
 ```
 
-Run `npm ci` in that folder the first time to install the project's dependencies.
+Put your phone and computer on the same Wi-Fi. Scan the terminal QR with Camera on iPhone or with Expo Go on Android. Leave Terminal open during the demo. Allow local-network access if your phone asks. If the venue isolates devices on Wi-Fi, use `npx expo start --go --tunnel` and accept the Expo CLI tunnel helper prompt. On a physical iPhone, Expo Go requires the same Expo account on the phone and in Expo CLI. Run `npx expo login` on your computer and sign in to that account in Expo Go.
 
-**On a physical iPhone**, tap the account icon in Expo Go and sign in. In Terminal, run `npx expo login` and use that same Expo account. [Expo's device instructions](https://docs.expo.dev/get-started/start-developing/)
+## Rehearse the event
 
-To start a demo, run this command in the `mobile` folder.
+Swipe through the illustrated introduction and choose **Try the event demo**. Use **Individual** and **Get my pass**, then personalize the connection card and flip it to see its contact QR. Open **View my admission pass** for the door code. Choose **Scan a card** and **Try a sample contact card** to save a sample attendee. The standalone HTML also includes an offline preview of the sign-in page.
 
-```sh
-npm run demo
-```
+**Explore LANSA** leads to either a seeker profile or an employer workspace. Open **More** to see the seeker feed, résumé, certification, and resources. **Account** opens rehearsal controls, including the other role. Posting a sample vacancy, applying, and reviewing it share one in-memory rehearsal. Restarting clears the sample data. Live-only tools require a real account.
 
-A QR code appears in Terminal. Scan it with **Camera** on iPhone and tap **Open in Expo Go**, or choose **Scan QR code** in Expo Go on Android. Keep Terminal open and the computer awake while presenting. The next time, run `npm run demo` from the same folder. The LANSA artwork, type, intro film, event passes, and sample profiles ship with the app.
+## Live accounts
 
-## Present Let’s Link
+**Log in** uses the existing LANSA account and its database access rules. **Open my event** accepts a host invitation. The account’s role determines its professional workspace. Logged-in event registration, pass mail, card privacy, portrait uploads, and connections use the same tables, functions, and user permissions as LANSA web.
 
-1. Swipe through the three intro scenes and choose **Try the event demo**. Choose **Get my demo pass**, confirm the sample registration, and open **Show my admission pass**.
-2. Open **My contact card** and enable sharing. Choose **Scan a contact card** and **Try a sample contact card**. Preview Milan, choose **Save connection**, and find him in **People I met**.
-3. Choose **Explore LANSA**. Follow **Build my seeker profile** to explore opportunities or **Set up my hiring workspace** to discover candidates. From either workspace, **My event pass & connections** opens the same event again.
-4. For a two-sided hiring demo, apply to a vacancy as a seeker, open **Demo controls**, switch to the employer, and review the application under **Jobs**. An accepted application is visible when you switch back.
+The sign-in, event invitation, admission pass, and connection card use the original LANSA page components and stylesheet in an app-owned document. Its native adapter supplies the current attendee’s data. The scanner, share sheet, carousel, workspace navigation, feed, discovery decks, applications, and inbox use native controls. Résumé editing, certifications, organizer tools, full-profile editing, and the live hiring wizard open their existing LANSA routes in an isolated in-app browser.
 
-The rehearsal uses fictional people and local session data. Exit and re-enter the demo to start fresh. To present from a laptop without Wi-Fi, `npm run demo:html` makes `dist/LANSA-event-demo.html`. Open the file in a browser. The file contains its own fonts, motion, photos, and sample contact card.
+Email and password work with the current auth project. Google sign-in also requires the phone’s callback to be registered under Supabase Auth redirect URLs. A standalone install uses `lansa-mobile://auth/callback`. Expo Go uses the URL returned by `expo-linking` for the current Metro server. Use an allowed callback for the device you are testing.
 
-## Install the preview packages
+## Building
 
-The [native preview build](https://github.com/SeriousSmiles/lansa/actions/runs/49156026320) produces an Android phone package and an Apple Silicon iOS simulator package. Download the relevant artifact from the build summary and unzip it. Open the APK on an ARM64 Android phone. For iOS Simulator, unzip `LANSA-iOS-simulator.zip` and drag `LANSA.app` onto a running simulator. For a physical iPhone, use Expo Go as described above.
+`npm run typecheck` and `npm test` run the native source checks. `npm run export` produces iOS, Android and web bundles. `npm run demo:html` creates a single offline rehearsal file. The separate `mobile/demo-builds` workflow builds the Android ARM64 preview APK and Apple Silicon iOS simulator app.
 
-The build workflow lives on a separate `mobile/demo-builds` branch. Each run checks out the current `mobile/native-preview` source and keeps its downloads for 30 days. Choose **Re-run all jobs** in the build summary, or push an empty commit to `mobile/demo-builds` to generate a new set. The offline HTML can be regenerated from the same source at any time.
-
-## Live accounts and events
-
-**Open my live event** signs in to LANSA’s existing Supabase project. **I have an event invitation** opens the original LANSA registration URL. A listed event or a private invitation leads to its event questions and registration. Previously registered attendees can sign in with that email and open their pass directly. Guests control whether their event contact card can be shared. The admission QR and contact QR serve separate purposes.
-
-**Explore LANSA** opens an existing professional workspace for a completed account. For an incomplete account, continue through LANSA’s web onboarding with the registration email. Return to the app and select **I’ve completed setup**. Organization membership and account permissions come from the existing web service.
-
-The native package lives in `mobile/`. It uses the published client key, signed-in user permissions, existing Supabase functions, and the shared event-question model. Native sessions are stored in the platform keychain or keystore. Event data refreshes on return to the app and pull to refresh. Career views refresh on focus and subscribe to supported data changes. Development and package installation take place inside `mobile/`.
-
-## Checks and independent builds
-
-```sh
-npm run typecheck
-npm test
-npm run export
-```
-
-`npm run android` and `npm run ios` open local native development builds with the corresponding platform tools installed. For a distributable internal build, sign in to your Expo account and run one of the commands below inside `mobile/`. EAS will link the mobile project on first use. iPhone device distribution uses an Apple developer team and a registered device. The simulator profile is available for a Mac.
-
-```sh
-npx eas-cli@latest build --profile preview --platform android
-npx eas-cli@latest build --profile preview --platform ios
-npx eas-cli@latest build --profile simulator --platform ios
-```
+The read-only web-page snapshot is checked in at `src/reference/document.json`, so starting Expo needs only the mobile dependencies. After changing a canonical LANSA web screen, install the web development dependencies at the repository root and run `node mobile/scripts/build-surfaces.mjs` there to regenerate it. The phone source reuses the web event, profile journey, navigation, feed-validation and organization permission models directly.

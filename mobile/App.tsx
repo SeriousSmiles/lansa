@@ -1,24 +1,22 @@
+import { Gate } from './src/Gate';
+import { BrandLoader } from './src/BrandLoader';
+import { WorkflowProvider, useWorkflow } from './src/workflows/Workflow';
+import { SeekerDashboard, EmployerDashboard } from './src/WorkspaceHome';
+import {
+  FeedScreen,
+  ActivityScreen,
+  EditProfile,
+  ManageVacancy,
+  HiringMetrics,
+} from './src/Studio';
 import { presentationOnly } from './src/presentation';
-import { Intro } from './src/events/Intro';
 import { EventHub } from './src/events/EventHub';
 import { liveEvents } from './src/events/liveEvents';
-import { rehearsalEvents, inviteSlug, type Campaign, type Events } from './src/events/store';
+import { rehearsalEvents, type Campaign, type Events } from './src/events/store';
 import { returningLive, rememberLive } from './src/events/launch';
 import { NeedsOnboarding } from './src/live';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, StatusBar, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -30,34 +28,18 @@ import { liveRepository, loadAccount } from './src/live';
 import { type Organization, type Repository, type Role } from './src/model';
 import { Icon, type LansaIconName } from './src/Icon';
 import { AccountScreen, MenuScreen } from './src/Menu';
-import {
-  CandidateScreen,
-  CompanyScreen,
-  EmployerHome,
-  EmployerJobs,
-  ApplicantsScreen,
-} from './src/Employer';
+import { CandidateScreen, CompanyScreen, EmployerJobs, ApplicantsScreen } from './src/Employer';
 import {
   ProfileScreen,
   JobsScreen,
-  SeekerHome,
   VacancyScreen,
   SavedScreen,
   PublicPersonScreen,
   CardScreen,
 } from './src/Seeker';
 import { InboxScreen, ConversationScreen } from './src/Inbox';
-import { Avatar, Button, C, Fade, fonts, logo, Notice, art, s, web } from './src/ui';
-import {
-  reason,
-  tap,
-  useAction,
-  useMotion,
-  useNav,
-  useWorkspace,
-  WorkspaceContext,
-  type Routes,
-} from './src/session';
+import { C, Fade, fonts } from './src/ui';
+import { tap, useMotion, useNav, useWorkspace, WorkspaceContext, type Routes } from './src/session';
 
 const Stack = createNativeStackNavigator<Routes>();
 const navTheme = {
@@ -108,7 +90,7 @@ function Tabs() {
       ) : tab === 'profile' ? (
         <ProfileScreen />
       ) : (
-        <SeekerHome goJobs={() => select('jobs')} />
+        <SeekerDashboard />
       )
     ) : tab === 'jobs' ? (
       <EmployerJobs />
@@ -117,7 +99,7 @@ function Tabs() {
     ) : tab === 'company' ? (
       <CompanyScreen />
     ) : (
-      <EmployerHome goJobs={() => select('jobs')} goDiscover={() => select('discover')} />
+      <EmployerDashboard goJobs={() => select('jobs')} goDiscover={() => select('discover')} />
     );
   return (
     <View style={{ flex: 1, backgroundColor: C.canvas }}>
@@ -184,162 +166,11 @@ function Tabs() {
     </View>
   );
 }
-function Gate({ demo, enter }: { demo: () => void; enter: (id: string, email: string) => void }) {
-  const [inviting, setInviting] = useState(false),
-    [invitation, setInvitation] = useState('');
-  const [login, setLogin] = useState(false),
-    [email, setEmail] = useState(''),
-    [password, setPassword] = useState(''),
-    [hasSession, setHasSession] = useState(false);
-  const a = useAction(),
-    ins = useSafeAreaInsets();
-  const goLive = () =>
-    void a.run(async () => {
-      setLogin(true);
-      const { data, error } = await client().auth.getSession();
-      if (error) throw error;
-      if (data.session) {
-        setHasSession(true);
-        enter(data.session.user.id, data.session.user.email || '');
-      }
-    });
-  const signIn = () =>
-    void a.run(async () => {
-      const { data, error } = hasSession
-        ? await client().auth.getSession()
-        : await client().auth.signInWithPassword({ email: email.trim(), password });
-      if (error || !data.session) throw new Error(error?.message || 'Please sign in again.');
-      setHasSession(true);
-      setPassword('');
-      enter(data.session.user.id, data.session.user.email || '');
-    });
-  if (login)
-    return (
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1, backgroundColor: C.canvas }}
-      >
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{
-            paddingHorizontal: 24,
-            paddingTop: ins.top + 26,
-            paddingBottom: ins.bottom + 24,
-            gap: 17,
-          }}
-        >
-          <Image source={logo} resizeMode="contain" style={{ width: 114, height: 40 }} />
-          <View style={{ marginTop: 26, gap: 8 }}>
-            <Text style={s.over}>LANSA account</Text>
-            <Text style={s.title}>Welcome back.</Text>
-            <Text style={s.body}>
-              Use the email you registered with to open your event pass, contact card, and saved
-              connections.
-            </Text>
-          </View>
-          {!hasSession ? (
-            <>
-              <Text style={s.badgeText}>Email</Text>
-              <TextInput
-                accessibilityLabel="Email"
-                style={s.input}
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete="email"
-                keyboardType="email-address"
-                value={email}
-                onChangeText={setEmail}
-              />
-              <Text style={s.badgeText}>Password</Text>
-              <TextInput
-                accessibilityLabel="Password"
-                style={s.input}
-                secureTextEntry
-                autoComplete="current-password"
-                value={password}
-                onChangeText={setPassword}
-                onSubmitEditing={signIn}
-              />
-            </>
-          ) : null}
-          <Notice error text={a.error} />
-          <Button
-            label={hasSession ? 'Continue with my account' : 'Sign in'}
-            disabled={!hasSession && (!email.trim() || !password)}
-            busy={a.busy}
-            onPress={signIn}
-          />
-          {hasSession ? (
-            <Button
-              tone="light"
-              label="Use another account"
-              onPress={() =>
-                void a.run(async () => {
-                  const { error } = await client().auth.signOut({ scope: 'local' });
-                  if (error) throw error;
-                  setHasSession(false);
-                })
-              }
-            />
-          ) : null}
-          <Button tone="light" label="Open LANSA web" icon="link" onPress={() => web('/login')} />
-          <Button
-            tone="plain"
-            label="Back to preview"
-            disabled={a.busy}
-            onPress={() => {
-              setLogin(false);
-              setPassword('');
-            }}
-          />
-        </ScrollView>
-      </KeyboardAvoidingView>
-    );
-  if (inviting)
-    return (
-      <View
-        style={{
-          flex: 1,
-          paddingTop: ins.top + 25,
-          paddingHorizontal: 24,
-          gap: 16,
-          backgroundColor: C.canvas,
-        }}
-      >
-        <Image source={logo} resizeMode="contain" style={{ width: 110, height: 38 }} />
-        <Text style={s.title}>Open your invitation.</Text>
-        <Text style={s.body}>
-          Use the LANSA link from your event organizer. New attendees can register there, confirm
-          their email, then open their pass here with the same account.
-        </Text>
-        <TextInput
-          accessibilityLabel="Invitation link"
-          style={s.input}
-          autoCapitalize="none"
-          autoCorrect={false}
-          placeholder="https://lansa.online/e/…"
-          value={invitation}
-          onChangeText={setInvitation}
-        />
-        <Button
-          label="Open event registration"
-          disabled={!inviteSlug(invitation)}
-          onPress={() => web('/e/' + inviteSlug(invitation))}
-        />
-        <Button
-          label="I already registered"
-          tone="light"
-          onPress={() => {
-            setInviting(false);
-            goLive();
-          }}
-        />
-        <Button label="Back" tone="plain" onPress={() => setInviting(false)} />
-      </View>
-    );
-  return <Intro startDemo={demo} signIn={goLive} invite={() => setInviting(true)} />;
-}
 function Application() {
+  const workflow = useWorkflow();
+  const [landing, setLanding] = useState<'events' | 'contacts'>();
+  const [accountReady, setReady] = useState(false);
+  const [accountRole, setAccountRole] = useState<Role>();
   const [repo, setRepo] = useState<Repository | null>(null),
     [revision, bump] = useState(0),
     [epoch, setEpoch] = useState(0);
@@ -347,17 +178,20 @@ function Application() {
     service: Events;
     uid?: string;
     email?: string;
+    confirmedAt?: string;
   } | null>(null);
   const [restoring, setRestoring] = useState(true);
   const lastEvent = useRef<Campaign | null>(null);
   const rememberEvent = useCallback((event: Campaign) => {
     lastEvent.current = event;
   }, []);
-  const startLive = useCallback((uid: string, email: string) => {
+  const startLive = useCallback((uid: string, email: string, confirmedAt?: string) => {
+    setReady(false);
+    setLanding(undefined);
     lastEvent.current = null;
     void rememberLive(true);
     setRepo(null);
-    setEventSession({ service: liveEvents(uid), uid, email });
+    setEventSession({ service: liveEvents(uid), uid, email, confirmedAt });
   }, []);
   useEffect(() => {
     let active = true;
@@ -366,7 +200,11 @@ function Application() {
         if (!presentationOnly && (await returningLive())) {
           const { data } = await client().auth.getSession();
           if (active && data.session)
-            startLive(data.session.user.id, data.session.user.email || '');
+            startLive(
+              data.session.user.id,
+              data.session.user.email || '',
+              data.session.user.email_confirmed_at,
+            );
         }
       } catch {
         /* The welcome screen can retry sign-in. */
@@ -390,26 +228,56 @@ function Application() {
     });
     return () => data.subscription.unsubscribe();
   }, [eventSession]);
+  useEffect(() => {
+    const uid = eventSession?.uid;
+    if (!uid) return;
+    let current = true;
+    void loadAccount(uid)
+      .then((a) => {
+        if (current) {
+          setAccountRole(a.role);
+          setReady(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [eventSession?.uid]);
   const rehearsal = useRef(createRehearsal()),
     motion = useMotion();
   const invalidate = useCallback(() => bump((v) => v + 1), []);
   const enter = useCallback((value: Repository) => {
     setEpoch((v) => v + 1);
     setRepo(value);
+    setAccountRole(value.account.role);
+    setReady(true);
     bump(0);
   }, []);
-  const demo = (role: Role = 'seeker') => enter(rehearsal.current.repository(role));
+  const lastDemoRole = useRef<Role>('seeker');
+  const demo = (role: Role = 'seeker') => {
+    lastDemoRole.current = role;
+    enter(rehearsal.current.repository(role));
+  };
   const restart = () => {
     lastEvent.current = null;
-    rehearsal.current = createRehearsal();
+    const ev = rehearsalEvents();
+    rehearsal.current = createRehearsal(async () => ({
+      connections: (await ev.contacts()).length,
+      eventsAttended: 0,
+    }));
+    setLanding(undefined);
+    setReady(false);
     setRepo(null);
-    setEventSession({ service: rehearsalEvents() });
+    setEventSession({ service: ev });
   };
   const leave = async () => {
     if (eventSession?.uid) {
       const { error } = await client().auth.signOut({ scope: 'local' });
       if (error) throw error;
     }
+    setLanding(undefined);
+    setReady(false);
     await rememberLive(false);
     setRepo(null);
     setEventSession(null);
@@ -471,7 +339,7 @@ function Application() {
   if (restoring)
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={C.ink} />
+        <BrandLoader />
       </View>
     );
   if (!repo && eventSession) {
@@ -482,6 +350,11 @@ function Application() {
         initialEvent={lastEvent.current}
         rememberEvent={rememberEvent}
         email={eventSession.email}
+        uid={uid}
+        confirmedAt={eventSession.confirmedAt}
+        initialPage={landing}
+        accountReady={accountReady}
+        accountRole={accountRole}
         exit={leave}
         continueAs={async (role, displayName, detail) => {
           if (!uid) {
@@ -494,12 +367,21 @@ function Application() {
             return 'opened';
           } catch (error) {
             if (!(error instanceof NeedsOnboarding)) throw error;
-            web('/onboarding');
+            workflow({
+              path: '/onboarding',
+              title: 'Complete your LANSA account',
+              onReturn: () => {
+                void loadAccount(uid)
+                  .then((ac) => enter(liveRepository(ac)))
+                  .catch(() => {});
+              },
+            });
             return 'onboarding';
           }
         }}
         resume={async () => {
           if (uid) enter(liveRepository(await loadAccount(uid)));
+          else demo(lastDemoRole.current);
         }}
       />
     );
@@ -511,7 +393,10 @@ function Application() {
         repo,
         revision,
         invalidate,
-        returnEvent: () => setRepo(null),
+        returnEvent: (page) => {
+          setLanding(page);
+          setRepo(null);
+        },
         switchRole: () => {
           if (repo.isDemo) demo(repo.account.role === 'seeker' ? 'employer' : 'seeker');
         },
@@ -533,6 +418,15 @@ function Application() {
         >
           <Stack.Screen name="Workspace" component={Tabs} />
           <Stack.Screen name="Vacancy" component={VacancyScreen} />
+          <Stack.Screen name="Feed" component={FeedScreen} />
+          <Stack.Screen name="Activity" component={ActivityScreen} />
+          <Stack.Screen name="OwnProfile" component={ProfileScreen} />
+          <Stack.Screen name="EditProfile" component={EditProfile} />
+          <Stack.Screen name="JobList" component={JobsScreen} />
+          <Stack.Screen name="HiringJobs" component={EmployerJobs} />
+          <Stack.Screen name="Messages" component={InboxScreen} />
+          <Stack.Screen name="ManageVacancy" component={ManageVacancy} />
+          <Stack.Screen name="HiringMetrics" component={HiringMetrics} />
           <Stack.Screen name="Saved" component={SavedScreen} />
           <Stack.Screen name="Person" component={PublicPersonScreen} />
           <Stack.Screen name="Applicants" component={ApplicantsScreen} />
@@ -573,10 +467,12 @@ export default function App() {
           }}
         >
           {loaded || error ? (
-            <Application />
+            <WorkflowProvider>
+              <Application />
+            </WorkflowProvider>
           ) : (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-              <ActivityIndicator color={C.ink} />
+              <BrandLoader />
             </View>
           )}
         </View>

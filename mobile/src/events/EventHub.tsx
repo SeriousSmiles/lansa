@@ -1,3 +1,4 @@
+import { shareCard } from './shareCard';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AppState,
@@ -8,48 +9,27 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  Share,
   Text,
   TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { LinearGradient } from 'expo-linear-gradient';
-import QRCode from 'react-native-qrcode-svg';
-import { validateAnswers } from '../../../src/lib/events/eventModel';
-import { buildVCard, classifyScan } from './codes';
+import { classifyScan } from './codes';
 import {
   inviteSlug,
   sampleEvent,
   sampleToken,
-  type Answers,
   type Campaign,
   type Contact,
-  type EventCard,
   type Events,
-  type EventQuestion,
-  type GuestRole,
   type Ticket,
 } from './store';
-import {
-  Avatar,
-  Button,
-  C,
-  Fade,
-  fonts,
-  logo,
-  Notice,
-  Round,
-  Row,
-  s,
-  State,
-  Tag,
-  web,
-} from '../ui';
+import { Avatar, Button, C, Fade, logo, Notice, Round, Row, s, State, Tag } from '../ui';
 import { tap, useAction, reason } from '../session';
-import { Icon } from '../Icon';
-import { evening } from './Intro';
+import { Reference } from '../reference/Reference';
+import { liveReference, rehearsalReference } from './referenceEvent';
+import { useWorkflow } from '../workflows/Workflow';
 import type { Role } from '../model';
 
 type Page =
@@ -67,72 +47,16 @@ type Props = {
   initialEvent: Campaign | null;
   rememberEvent: (event: Campaign) => void;
   email?: string;
+  uid?: string;
+  confirmedAt?: string;
+  initialPage?: 'events' | 'contacts';
+  accountReady?: boolean;
+  accountRole?: Role;
+  onDirect?: () => void;
   exit: () => Promise<void>;
   continueAs: (role: Role, displayName: string, detail: string) => Promise<'opened' | 'onboarding'>;
   resume: () => Promise<void>;
 };
-function Fields({
-  question,
-  answers,
-  change,
-}: {
-  question: EventQuestion;
-  answers: Answers;
-  change: (v: Answers) => void;
-}) {
-  const v = answers[question.id],
-    put = (value: string | string[] | boolean) => change({ ...answers, [question.id]: value });
-  return (
-    <View style={{ gap: 7 }}>
-      <Text style={s.badgeText}>
-        {question.label}
-        {question.required ? ' *' : ''}
-      </Text>
-      {question.type === 'short_text' || question.type === 'long_text' ? (
-        <TextInput
-          accessibilityLabel={question.label}
-          style={s.input}
-          value={typeof v === 'string' ? v : ''}
-          onChangeText={put}
-          multiline={question.type === 'long_text'}
-          maxLength={question.type === 'short_text' ? 200 : 1000}
-        />
-      ) : (
-        <View style={s.tags}>
-          {(question.type === 'yes_no' ? ['Yes', 'No'] : question.options || []).map((option) => {
-            const chosen =
-              question.type === 'yes_no'
-                ? v === (option === 'Yes')
-                : Array.isArray(v)
-                  ? v.includes(option)
-                  : v === option;
-            return (
-              <Button
-                key={option}
-                small
-                tone={chosen ? 'primary' : 'light'}
-                label={option}
-                onPress={() =>
-                  question.type === 'yes_no'
-                    ? put(option === 'Yes')
-                    : question.type === 'multi_choice'
-                      ? put(
-                          Array.isArray(v)
-                            ? v.includes(option)
-                              ? v.filter((item) => item !== option)
-                              : [...v, option]
-                            : [option],
-                        )
-                      : put(option)
-                }
-              />
-            );
-          })}
-        </View>
-      )}
-    </View>
-  );
-}
 export function EventHub(props: Props) {
   const { service, rememberEvent } = props,
     ins = useSafeAreaInsets(),
@@ -140,20 +64,20 @@ export function EventHub(props: Props) {
   const [active, setActive] = useState<Campaign | null>(
       props.initialEvent ?? (service.demo ? sampleEvent : null),
     ),
-    [page, setPage] = useState<Page>(active ? 'wallet' : 'events');
+    [page, setPage] = useState<Page>(props.initialPage || (active ? 'wallet' : 'events'));
+  const workflow = useWorkflow();
+  const reference = React.useMemo(
+    () => (props.uid ? liveReference(props.uid) : rehearsalReference(service)),
+    [service, props.uid],
+  );
+  const latestPath = useRef('');
   const [events, setEvents] = useState<{ mine: Campaign[]; open: Campaign[] }>(),
     [ticket, setTicket] = useState<Ticket | null>(null),
-    [card, setCard] = useState<EventCard | null>(null),
     [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true),
     [failure, setFailure] = useState(''),
     [notice, setNotice] = useState(''),
     [invite, setInvite] = useState('');
-  const [first, setFirst] = useState(service.demo ? 'Kiara' : ''),
-    [last, setLast] = useState(service.demo ? 'Martis' : ''),
-    [org, setOrg] = useState(''),
-    [role, setRole] = useState<GuestRole>('student'),
-    [answers, setAnswers] = useState<Answers>({});
   const [value, setValue] = useState(''),
     [camera, setCamera] = useState(false),
     [permission, request] = useCameraPermissions(),
@@ -181,7 +105,7 @@ export function EventHub(props: Props) {
         setEvents(list.value);
         if (firstVisit.current) {
           firstVisit.current = false;
-          if (!active && list.value.mine.length === 1) {
+          if (!props.initialPage && !active && list.value.mine.length === 1) {
             const onlyEvent = list.value.mine[0];
             rememberEvent(onlyEvent);
             setActive(onlyEvent);
@@ -194,11 +118,6 @@ export function EventHub(props: Props) {
       if (registration.status === 'fulfilled') {
         const t = registration.value;
         setTicket(t);
-        if (t) {
-          const c = await service.card(t);
-          if (n !== seq.current) return;
-          setCard(c);
-        } else setCard(null);
       }
       const required = active ? registration : list;
       if (required.status === 'rejected') throw required.reason;
@@ -235,10 +154,8 @@ export function EventHub(props: Props) {
   function open(e: Campaign) {
     rememberEvent(e);
     setTicket(null);
-    setCard(null);
     setLoading(true);
     setActive(e);
-    setAnswers({});
     setPicked(null);
     setWasSaved(false);
     setHandedOff(false);
@@ -246,6 +163,10 @@ export function EventHub(props: Props) {
     if (active?.id === e.id) void reload();
   }
   const back = () => {
+    if (page === 'wallet' && latestPath.current.includes('/card')) {
+      go('pass');
+      return true;
+    }
     if (page === 'events' || (page === 'wallet' && service.demo)) {
       void act.run(props.exit);
       return true;
@@ -309,12 +230,120 @@ export function EventHub(props: Props) {
       <Button label="Explore LANSA" icon="chevron" onPress={enterCareer} />
     </View>
   );
-  const q = selected
-    ? role === 'student'
-      ? selected.studentQuestions
-      : selected.companyQuestions
-    : [];
   const selectedContacts = contacts.filter((c) => !selected || c.slug === selected.slug);
+  if (selected && ['wallet', 'pass', 'card', 'join'].includes(page)) {
+    const base = '/e/' + selected.slug;
+    const path = page === 'card' ? base + '/card' : page === 'pass' ? base + '/pass' : base;
+    const uid = props.uid || 'demo-event-member';
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: C.white,
+          paddingTop: ins.top,
+          paddingBottom: ins.bottom,
+        }}
+      >
+        <Reference
+          key={path}
+          state={{
+            path,
+            demo: service.demo,
+            complete: props.accountReady,
+            role: props.accountRole === 'seeker' ? 'job_seeker' : props.accountRole,
+            user: {
+              id: uid,
+              email: props.email || 'kiara@example.test',
+              email_confirmed_at:
+                props.confirmedAt || (service.demo ? '2026-01-01T12:00:00Z' : undefined),
+              user_metadata: service.demo ? { first_name: 'Kiara', last_name: 'Martis' } : {},
+            },
+          }}
+          handle={async (action, args) => {
+            if (action === 'location') {
+              latestPath.current = String(args.path);
+              return;
+            }
+            if (action === 'vcard') {
+              await shareCard(args.data, args.name);
+              return;
+            }
+            if (action === 'exit') {
+              await props.exit();
+              return;
+            }
+            if (action === 'navigate') {
+              const next = String(args.path);
+              if (next === base + '/scan') {
+                go('scan');
+                return;
+              }
+              if (next.startsWith('/connections')) {
+                await reload();
+                go('contacts');
+                return;
+              }
+              if (next === '/events') {
+                go('events');
+                return;
+              }
+              if (
+                next.startsWith('/onboarding') ||
+                next === '/dashboard' ||
+                next === '/employer-dashboard'
+              ) {
+                if (props.accountReady) await props.resume();
+                else enterCareer();
+                return;
+              }
+              if (next.startsWith('/') && !next.startsWith('//')) {
+                workflow({
+                  path: next,
+                  title: 'LANSA',
+                  demo: service.demo,
+                  onReturn: () => go('pass'),
+                });
+                return;
+              }
+              throw new Error('This link is unavailable.');
+            }
+            const result = await reference.request(selected, action, args);
+            if (action === 'join' || action === 'design') await reload();
+            return result;
+          }}
+        />
+        <View
+          style={{
+            borderTopWidth: 1,
+            borderColor: C.line,
+            paddingHorizontal: 16,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            minHeight: 42,
+          }}
+        >
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => go('events')}
+            hitSlop={4}
+            style={{ minHeight: 42, justifyContent: 'center' }}
+          >
+            <Text style={s.badgeText}>My events</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={props.accountReady ? () => void act.run(props.resume) : enterCareer}
+            style={{ minHeight: 42, justifyContent: 'center' }}
+          >
+            <Text style={s.badgeText}>
+              {service.demo ? 'Explore LANSA' : 'My LANSA workspace'} ›
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -408,285 +437,6 @@ export function EventHub(props: Props) {
                   />
                 </View>
                 {journey}
-              </>
-            ) : null}
-            {page === 'wallet' && selected ? (
-              <>
-                <View
-                  style={{
-                    height: 224,
-                    justifyContent: 'flex-end',
-                    padding: 19,
-                    borderRadius: 25,
-                    overflow: 'hidden',
-                    backgroundColor: C.ink,
-                  }}
-                >
-                  {selected.sample || selected.photo ? (
-                    <Image
-                      source={selected.sample ? evening : { uri: selected.photo! }}
-                      style={s.fill}
-                    />
-                  ) : null}
-                  <LinearGradient colors={['#10183B12', '#10183BD9']} style={s.fill} />
-                  <Text style={[s.over, { color: '#FFD9AB' }]}>
-                    {service.demo ? 'Event rehearsal' : 'Your event'}
-                  </Text>
-                  <Text style={[s.heroTitle, { fontSize: 38 }]}>{selected.title}</Text>
-                  <Text style={s.heroDetail}>{selected.venue}</Text>
-                </View>
-                <View style={s.inline}>
-                  <Icon name="events" />
-                  <Text style={s.caption}>{selected.when}</Text>
-                </View>
-                <State loading={loading} error={failure} onRetry={reload} />
-                {!loading && !failure && !ticket ? (
-                  <>
-                    <Text style={s.h2}>Meet people at the event.</Text>
-                    <Text style={s.body}>
-                      Get your pass, then share a contact card with the people you want to remember.
-                    </Text>
-                    <Button
-                      label={
-                        selected.open
-                          ? service.demo
-                            ? 'Get my demo pass'
-                            : 'Get my pass'
-                          : 'Registration is closed'
-                      }
-                      disabled={!selected.open}
-                      icon="apply"
-                      onPress={() => go('join')}
-                    />
-                  </>
-                ) : null}
-                {ticket ? (
-                  <>
-                    <Text style={s.h2}>Your event tools</Text>
-                    <View style={s.group}>
-                      <Row
-                        title="Show my admission pass"
-                        detail={ticket.checked ? 'Checked in' : 'Show at the door'}
-                        icon="events"
-                        onPress={() => go('pass')}
-                      />
-                      <Row
-                        title="My contact card"
-                        detail={card?.shared ? 'Ready to share' : 'Choose when to share'}
-                        icon="card"
-                        tint={C.sky}
-                        onPress={() => go('card')}
-                      />
-                    </View>
-                    <Button
-                      label="Scan a contact card"
-                      icon="connections"
-                      onPress={() => {
-                        setValue('');
-                        go('scan');
-                      }}
-                    />
-                    <View style={s.group}>
-                      <Row
-                        icon="connections"
-                        tint={C.sea}
-                        title="People I met"
-                        detail={selectedContacts.length + ' saved'}
-                        onPress={() => go('contacts')}
-                      />
-                    </View>
-                    {journey}
-                  </>
-                ) : null}
-                {!service.demo ? (
-                  <Button tone="plain" label="All my events" onPress={() => go('events')} />
-                ) : null}
-              </>
-            ) : null}
-            {page === 'join' && selected ? (
-              <>
-                <Text style={s.over}>{selected.title}</Text>
-                <Text style={s.title}>Get your pass.</Text>
-                <Text style={s.body}>
-                  {service.demo
-                    ? 'The sample names below are ready for your rehearsal.'
-                    : 'Register with your signed-in LANSA account.'}
-                </Text>
-                <Text style={s.badgeText}>First name</Text>
-                <TextInput
-                  style={s.input}
-                  accessibilityLabel="First name"
-                  value={first}
-                  onChangeText={setFirst}
-                />
-                <Text style={s.badgeText}>Last name</Text>
-                <TextInput
-                  style={s.input}
-                  accessibilityLabel="Last name"
-                  value={last}
-                  onChangeText={setLast}
-                />
-                <Text style={s.badgeText}>I’m attending as</Text>
-                <View style={s.tags}>
-                  {(['student', 'company'] as const).map((v, i) => (
-                    <Button
-                      key={v}
-                      small
-                      label={selected.labels[i]}
-                      tone={role === v ? 'primary' : 'light'}
-                      onPress={() => {
-                        setRole(v);
-                        setAnswers({});
-                      }}
-                    />
-                  ))}
-                </View>
-                {role === 'company' ? (
-                  <TextInput
-                    style={s.input}
-                    accessibilityLabel="Organization name"
-                    placeholder="Organization name"
-                    value={org}
-                    onChangeText={setOrg}
-                  />
-                ) : null}
-                {q.map((question) => (
-                  <Fields
-                    key={question.id}
-                    question={question}
-                    answers={answers}
-                    change={setAnswers}
-                  />
-                ))}
-                <Button
-                  label="Create my pass"
-                  icon="events"
-                  busy={act.busy}
-                  disabled={!first.trim() || !last.trim() || (role === 'company' && !org.trim())}
-                  onPress={() =>
-                    void act.run(async () => {
-                      const issue = validateAnswers(q, answers);
-                      if (issue) throw new Error(issue);
-                      await service.join(selected, {
-                        first: first.trim(),
-                        last: last.trim(),
-                        org: org.trim(),
-                        role,
-                        answers,
-                      });
-                      await reload();
-                      go('wallet');
-                      setNotice('Your pass is ready.');
-                      tap(true);
-                    })
-                  }
-                />
-              </>
-            ) : null}
-            {page === 'pass' && ticket && selected ? (
-              <>
-                <View style={[s.panel, { backgroundColor: C.ink, padding: 20 }]}>
-                  <Text style={[s.over, { color: '#FFD7A2' }]}>
-                    {service.demo ? 'Sample admission pass' : 'Admission pass'}
-                  </Text>
-                  <Text style={[s.heroTitle, { fontSize: 34 }]}>{selected.title}</Text>
-                  <Text style={s.heroDetail}>{selected.when}</Text>
-                  <View
-                    style={{
-                      backgroundColor: C.white,
-                      padding: 18,
-                      borderRadius: 14,
-                      alignSelf: 'center',
-                      marginVertical: 12,
-                    }}
-                  >
-                    <QRCode value={ticket.code} size={182} color={C.ink} />
-                  </View>
-                  <Text style={[s.h2, { color: C.white }]}>{me}</Text>
-                  <Text style={s.heroDetail}>
-                    {service.demo
-                      ? 'Rehearsal only'
-                      : ticket.checked
-                        ? 'Checked in'
-                        : 'Show this code at the entrance'}
-                  </Text>
-                </View>
-                <Button
-                  label="Open my contact card"
-                  tone="light"
-                  icon="card"
-                  onPress={() => go('card')}
-                />
-              </>
-            ) : null}
-            {page === 'card' && ticket && selected ? (
-              <>
-                <View
-                  style={[s.panel, { alignItems: 'center', padding: 22, backgroundColor: C.peach }]}
-                >
-                  <Avatar name={me} size={68} />
-                  <Text style={s.h2}>{me}</Text>
-                  <Text style={s.caption}>{card?.headline || selected.title}</Text>
-                  {card?.shared ? (
-                    <View style={{ padding: 13, backgroundColor: C.white, borderRadius: 14 }}>
-                      <QRCode
-                        value={buildVCard({
-                          first: ticket.first,
-                          last: ticket.last,
-                          title: card.headline,
-                          org: card.org ? ticket.org : null,
-                          email: card.email,
-                          phone: card.phone,
-                          token: card.token,
-                          eventTitle: selected.title,
-                        })}
-                        size={185}
-                        color={C.ink}
-                      />
-                    </View>
-                  ) : (
-                    <Tag label="Private" color={C.white} />
-                  )}
-                </View>
-                <Text style={s.body}>
-                  {card?.shared
-                    ? 'Show this QR to someone you meet. They choose whether to save your contact.'
-                    : 'Turn on your contact card when you are ready to meet someone.'}{' '}
-                  {service.demo
-                    ? ''
-                    : 'Your card sharing settings apply across your registered events.'}
-                </Text>
-                <Button
-                  label={card?.shared ? 'Make my card private' : 'Enable my contact card'}
-                  tone={card?.shared ? 'light' : 'primary'}
-                  busy={act.busy}
-                  onPress={() =>
-                    void act.run(async () => {
-                      await service.sharing(selected, ticket, !card?.shared);
-                      await reload();
-                    })
-                  }
-                />
-                {!service.demo && card?.shared ? (
-                  <Button
-                    label="Share contact link"
-                    icon="share"
-                    tone="light"
-                    onPress={() =>
-                      void Share.share({ message: 'https://lansa.online/c/' + card.token }).catch(
-                        () => {},
-                      )
-                    }
-                  />
-                ) : null}
-                <Button
-                  label="Scan a contact card"
-                  icon="connections"
-                  onPress={() => {
-                    setValue('');
-                    go('scan');
-                  }}
-                />
               </>
             ) : null}
             {page === 'scan' ? (

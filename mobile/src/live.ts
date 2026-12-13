@@ -1,3 +1,4 @@
+import { liveProduct } from './liveProduct';
 import { client } from './client';
 import {
   canReview,
@@ -178,9 +179,23 @@ export function liveRepository(account: Account): Repository {
     note: r.cover_note || '',
     date: r.created_at,
   });
-  return {
+  const repo: Repository = {
     account,
     isDemo: false,
+    product: liveProduct(
+      account,
+      () => repo.getCompanyJobs(),
+      async () =>
+        person(
+          one(
+            await db
+              .from('user_profiles')
+              .select('user_id,name,title,about_text,location,skills,profile_image')
+              .eq('user_id', uid)
+              .single(),
+          ),
+        ),
+    ),
     async getJobs() {
       requireSeeker();
       const [feed, historyResult, appsResult] = await Promise.all([
@@ -485,4 +500,5 @@ export function liveRepository(account: Account): Repository {
         .contains('participant_ids', [uid]);
     },
   };
+  return repo;
 }

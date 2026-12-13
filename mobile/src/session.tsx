@@ -1,12 +1,22 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, AccessibilityInfo, Platform } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as Haptics from 'expo-haptics';
-import type { Application, Job, Organization, Person, Repository, Thread } from './model';
+import { workflowIsActive } from './client';
+import type { Job, Organization, Person, Repository, Thread } from './model';
 
 export type Routes = {
   Workspace: undefined;
+  Feed: { compose?: boolean };
+  Activity: undefined;
+  EditProfile: { person: Person };
+  OwnProfile: undefined;
+  JobList: undefined;
+  HiringJobs: undefined;
+  Messages: undefined;
+  ManageVacancy: { job?: Job };
+  HiringMetrics: undefined;
   Vacancy: { job: Job };
   Person: { person: Person };
   Saved: undefined;
@@ -25,7 +35,7 @@ interface Workspace {
   changeOrg: (org: Organization) => void;
   leave: () => Promise<void>;
   restart: () => void;
-  returnEvent: () => void;
+  returnEvent: (page?: 'events' | 'contacts') => void;
 }
 export const WorkspaceContext = createContext<Workspace | null>(null);
 export function useWorkspace() {
@@ -68,6 +78,7 @@ export function useResource<T>(load: (repo: Repository) => Promise<T>, key = '')
     active = useRef(false);
   loader.current = load;
   const reload = useCallback(async () => {
+    if (!repo.isDemo && workflowIsActive()) return;
     const token = ++sequence.current;
     try {
       const value = await loader.current(repo);

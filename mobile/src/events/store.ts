@@ -67,7 +67,7 @@ export const sampleEvent: Campaign = {
   slug: 'sample-event',
   title: 'Let’s Link',
   venue: 'University of Curaçao · outdoors',
-  when: 'Fri, Jan 15, 2027 · 5:30 PM Curaçao',
+  when: 'Fri, Jan 15, 2027 · Time to be confirmed',
   sample: true,
   open: true,
   labels: ['Individual', 'Organization'],
@@ -119,7 +119,7 @@ export function rehearsalEvents(): Events {
           first: f.first,
           last: f.last,
           org: f.role === 'company' ? f.org : '',
-          code: 'LANSA-DEMO-ADMISSION-ONLY',
+          code: 'DEMO15JANUOC',
           checked: false,
         };
     },
