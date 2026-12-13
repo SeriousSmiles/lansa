@@ -45,7 +45,11 @@ function WordmarkFilm() {
       accessibilityLabel="LANSA"
       style={{ width: 105, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: C.white }}
     >
-      <Image source={logo} resizeMode="contain" style={{ width: 84, height: 32 }} />
+      <Image
+        source={logo}
+        resizeMode="contain"
+        style={{ width: 84, height: 32, opacity: filmVisible && hasInk ? 0 : 1 }}
+      />
       <VideoView
         player={player}
         nativeControls={false}
