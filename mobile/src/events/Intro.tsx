@@ -43,9 +43,9 @@ function WordmarkFilm() {
     <View
       accessible
       accessibilityLabel="LANSA"
-      style={{ width: 120, height: 51, backgroundColor: C.white, overflow: 'hidden' }}
+      style={{ width: 105, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: C.white }}
     >
-      <Image source={logo} resizeMode="contain" style={{ width: 110, height: 51 }} />
+      <Image source={logo} resizeMode="contain" style={{ width: 84, height: 32 }} />
       <VideoView
         player={player}
         nativeControls={false}
@@ -59,9 +59,9 @@ function WordmarkFilm() {
         allowsPictureInPicture={false}
         style={{
           position: 'absolute',
-          width: 120,
-          height: 57,
-          top: -3,
+          width: 94,
+          height: 40,
+          top: 0,
           opacity: filmVisible && hasInk ? 1 : 0,
         }}
       />
