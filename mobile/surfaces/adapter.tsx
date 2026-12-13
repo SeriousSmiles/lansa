@@ -15,6 +15,8 @@ type State = {
 };
 declare global {
   interface Window {
+    lansaScan: () => Promise<string | null>;
+    lansaSample: () => Promise<string>;
     lansaExport: (data: string, name: string) => Promise<unknown>;
     __LANSA_STATE__: State;
     ReactNativeWebView?: { postMessage: (m: string) => void };
@@ -71,12 +73,19 @@ export const supabase = { auth };
 export const useAuth = () => ({ signIn });
 export const useUnifiedAuth = () => ({
   user: state().user,
+  session: session(),
   loading: false,
   userType: state().role,
   hasCompletedOnboarding: !!state().complete,
   signOut: auth.signOut,
 });
-export const fetchCampaignBySlug = () => ask('event');
+export const fetchCampaignBySlug = (slug: string) => ask('event', { slug });
+export const fetchListedEvents = () => ask('listed');
+export const fetchMyEvents = () => ask('mine');
+export const fetchOrganizerEvents = () => ask('hosted');
+export const fetchConnections = () => ask('connections');
+export const fetchSharedCard = (token: string) => ask('sharedCard', { token });
+export const saveConnection = (token: string, method: string) => ask('connect', { token, method });
 export const fetchHostName = () => ask('host');
 export const fetchMyRegistration = () => ask('ticket');
 export const fetchMyCard = () => ask('card');
@@ -136,3 +145,14 @@ window.addEventListener('message', (e) => {
 });
 
 window.lansaExport = (data, name) => ask('vcard', { data, name });
+
+window.lansaScan = () => ask('camera');
+window.lansaSample = () => ask('sample');
+document.addEventListener('click', (e) => {
+  const link = (e.target as Element)?.closest?.('a[href]');
+  const href = link?.getAttribute('href') || '';
+  if (/^(tel:|mailto:|https:\/\/wa\.me\/)/i.test(href)) {
+    e.preventDefault();
+    void ask('openContact', { href }).catch(() => {});
+  }
+});

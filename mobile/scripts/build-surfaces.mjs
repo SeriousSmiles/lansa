@@ -20,11 +20,18 @@ const local = new Set([
 ]);
 const data = (p, m) => 'data:' + m + ';base64,' + fs.readFileSync(p).toString('base64');
 const media = (f, m) => data(path.join(mobile, 'assets', f), m);
+const surfaceMedia = (f, type) => data(path.join(mobile, 'surfaces/media', f), type);
+const employerArtFile = 'journey-business-handshake.jpg.asset.json';
+const employerArt = JSON.parse(
+  fs.readFileSync(path.join(root, 'src/assets/journey', employerArtFile), 'utf8'),
+);
 const resources = {
-  'uoc-konekta-hosts.webp.asset.json': JSON.parse(fs.readFileSync(path.join(mobile,'assets/event-hosts.json'),'utf8')).uri,
+  'uoc-konekta-hosts.webp.asset.json': JSON.parse(
+    fs.readFileSync(path.join(mobile, 'assets/event-hosts.json'), 'utf8'),
+  ).uri,
   'lets-link-campus-evening.jpg.asset.json': media('event-evening.jpg', 'image/jpeg'),
-  'journey-business-handshake.jpg.asset.json': media('team.jpg', 'image/jpeg'),
-  'journey-seeker-cv.jpg.asset.json': media('office.jpg', 'image/jpeg'),
+  [employerArtFile]: new URL(employerArt.url, 'https://lansa.online').href,
+  'journey-seeker-cv.jpg.asset.json': surfaceMedia('journey-seeker-cv.jpg', 'image/jpeg'),
 };
 const result = await build({
   root,
@@ -41,6 +48,11 @@ const result = await build({
         if (resources[last]) return '\0local-media:' + last + '.js';
       },
       load(id) {
+        if (id === '\0local-media:' + employerArtFile + '.js') {
+          const live = JSON.stringify(resources[employerArtFile]);
+          const rehearsal = JSON.stringify(media('team.jpg', 'image/jpeg'));
+          return 'export default {url:window.__LANSA_STATE__.demo?' + rehearsal + ':' + live + '};';
+        }
         if (id.startsWith('\0local-media:'))
           return (
             'export default ' +
@@ -49,6 +61,29 @@ const result = await build({
           );
       },
       transform(src, id) {
+        const original = src;
+        const blocking = '<Loader2 className="h-6 w-6 animate-spin" />';
+        if (
+          /\/(?:EventCampaign|EventCard|EventPass|EventScan|SaveContact|Connections)\.tsx$/.test(
+            id,
+          ) &&
+          src.includes(blocking)
+        ) {
+          src =
+            "import { LoadingSpinner as MobileBrandLoader } from '@/components/loading/LoadingSpinner';\n" +
+            src.replaceAll(blocking, '<MobileBrandLoader />');
+        }
+        if (id.endsWith('/QrScanner.tsx')) {
+          return src
+            .replace(
+              'setErr(null); setOn(!on);',
+              'setErr(null); void window.lansaScan().then(text => { if (text) emit(text); }).catch(error => setErr(error.message));',
+            )
+            .replace(
+              '{err && <p',
+              '{window.__LANSA_STATE__.demo && <button type="button" className="ev-link" onClick={() => window.lansaSample().then(emit)}>Try a sample contact card</button>}{err && <p',
+            );
+        }
         if (id.endsWith('/EventCard.tsx'))
           return src.replace(
             'Your admission pass is ready and on its way to your email.',
@@ -78,13 +113,14 @@ const result = await build({
         if (id.endsWith('/AuthLayout.tsx'))
           return src.replace(
             /https:\/\/cdn\.builder\.io\/[^"]+/,
-            media('lansa-logo.png', 'image/png'),
+            surfaceMedia('wordmark.svg', 'image/svg+xml'),
           );
         if (id.endsWith('/LoginForm.tsx'))
           return src.replace(
             /https:\/\/cdn\.builder\.io\/[^"]+/,
-            data(path.join(mobile, 'surfaces/google-mark.svg'), 'image/svg+xml'),
+            surfaceMedia('google.svg', 'image/svg+xml'),
           );
+        return src === original ? null : src;
       },
     },
     react(),
@@ -118,23 +154,9 @@ let css = files
   .map((x) => String(x.source))
   .join('');
 css = css.replace(/@import[^;]+;/g, '');
-const faces = [
-  ['Urbanist', 700, 'urbanist-700'],
-  ['Urbanist', 800, 'urbanist-800'],
-  ['Public Sans', 400, 'public-sans-400'],
-  ['Public Sans', 600, 'public-sans-600'],
-]
-  .map(
-    ([name, w, f]) =>
-      '@font-face{font-family:"' +
-      name +
-      '";font-weight:' +
-      w +
-      ';src:url(' +
-      media(f + '.ttf', 'font/ttf') +
-      ') format("truetype")}',
-  )
-  .join('');
+const faces = fs
+  .readFileSync(path.join(mobile, 'surfaces/media/fonts.css'), 'utf8')
+  .replace(/url\(([^)]+\.woff2)\)/g, (_, file) => 'url(' + surfaceMedia(file, 'font/woff2') + ')');
 const code = files.find((x) => x.type === 'chunk').code.replace(/<\/script/gi, '<\\/script');
 const loading =
   '<div style="min-height:100vh;display:grid;place-items:center"><div class="lx-loader" role="status" aria-label="Loading">' +
@@ -167,4 +189,6 @@ fs.writeFileSync(
   path.join(mobile, 'src/reference/document.json'),
   JSON.stringify(gzipSync(html, { mtime: 0, level: 9 }).toString('base64')),
 );
-console.log('Embedded the LANSA sign-in, invitation, pass and card pages.');
+console.log(
+  'Embedded the LANSA sign-in, event directory, connections, invitation, pass, scanner and card pages.',
+);

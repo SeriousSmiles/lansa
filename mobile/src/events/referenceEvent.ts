@@ -1,5 +1,14 @@
 import { toByteArray } from 'base64-js';
-import type { Campaign, Events, RSVP } from './store';
+import {
+  sampleEvent,
+  ownSampleToken,
+  type Campaign,
+  type Contact,
+  type Events,
+  type RSVP,
+} from './store';
+import { TOKEN_RE } from './codes';
+import { todayIn } from '../../../src/lib/events/contactCard';
 import type { Json } from '../../../src/integrations/supabase/types';
 import { client } from '../client';
 import { projectUrl } from '../publicConfig';
@@ -15,7 +24,7 @@ export type CardDesign = {
   is_shared: boolean;
 };
 export type EventReference = {
-  request: (event: Campaign, action: string, args: Record<string, any>) => Promise<unknown>;
+  request: (event: Campaign | null, action: string, args: Record<string, any>) => Promise<unknown>;
 };
 const check = <T>(r: { data: T; error: { message: string } | null }) => {
   if (r.error) throw new Error(r.error.message);
@@ -26,7 +35,7 @@ const cardFields =
 const registrationFields =
   'id,pass_code,first_name,last_name,guest_role,organization_name,checked_in_at,email_status,email_last_error,email_claimed_at,email_next_attempt_at';
 const campaignFields =
-  'id,organization_id,slug,title,welcome,visual_key,accent,student_questions,company_questions,is_published,venue,event_date,start_time,time_note,starts_at,ends_at,timezone,cover_url,brand_color,host_mark,role_style,registration_open,program,sponsors';
+  'id,organization_id,slug,title,welcome,visual_key,accent,student_questions,company_questions,is_published,listing_status,venue,event_date,start_time,time_note,starts_at,ends_at,timezone,cover_url,brand_color,host_mark,role_style,registration_open,program,sponsors';
 function imageBytes(raw: unknown) {
   if (typeof raw !== 'string' || raw.length > 11_300_000)
     throw new Error('Choose a photo smaller than 8 MB.');
@@ -48,16 +57,82 @@ export function liveReference(uid: string): EventReference {
   return {
     async request(event, action, args) {
       const db = client();
+      const scoped = () => {
+        if (!event) throw new Error('Open an event first.');
+        return event;
+      };
+      const shared = async (token: string) => {
+        if (!TOKEN_RE.test(token)) throw new Error('That contact code is invalid.');
+        const card = check(await db.rpc('get_event_card', { p_token: token })) as Record<
+          string,
+          unknown
+        > | null;
+        if (card?.status === 'ok' && card.event_slug !== scoped().slug)
+          throw new Error('Open the event where you met this person.');
+        return card;
+      };
       const reg = async () =>
         check(
           await db
             .from('event_registrations')
             .select(registrationFields)
             .eq('user_id', uid)
-            .eq('campaign_id', event.id)
+            .eq('campaign_id', scoped().id)
             .maybeSingle(),
         );
       switch (action) {
+        case 'listed':
+          return check(
+            await db
+              .from('event_campaigns')
+              .select(campaignFields)
+              .eq('is_published', true)
+              .eq('listing_status', 'listed')
+              .or('event_date.is.null,event_date.gte.' + todayIn('America/Curacao'))
+              .order('event_date', { ascending: true, nullsFirst: false }),
+          );
+        case 'mine':
+          return check(
+            await db
+              .from('event_registrations')
+              .select(`id,campaign_id,event_campaigns(${campaignFields})`)
+              .eq('user_id', uid),
+          );
+        case 'hosted': {
+          const memberships = check(
+            await db
+              .from('organization_memberships')
+              .select('organization_id')
+              .eq('user_id', uid)
+              .eq('is_active', true)
+              .in('role', ['owner', 'admin', 'manager']),
+          );
+          const ids = (memberships || []).map((m) => m.organization_id);
+          return ids.length
+            ? check(
+                await db
+                  .from('event_campaigns')
+                  .select(campaignFields)
+                  .in('organization_id', ids)
+                  .order('created_at', { ascending: false }),
+              )
+            : [];
+        }
+        case 'connections':
+          return check(await db.rpc('my_event_connections'));
+        case 'sharedCard':
+          return shared(String(args.token));
+        case 'connect': {
+          const token = String(args.token);
+          if ((await shared(token))?.status !== 'ok')
+            throw new Error('This contact is unavailable.');
+          return check(
+            await db.rpc('save_event_connection', {
+              p_token: token,
+              p_method: args.method === 'link' ? 'link' : 'scan',
+            }),
+          );
+        }
         case 'journey': {
           const track = args.track;
           if (track !== 'seeker' && track !== 'business') throw new Error('Unknown journey.');
@@ -160,12 +235,12 @@ export function liveReference(uid: string): EventReference {
             await db
               .from('event_campaigns')
               .select(campaignFields)
-              .eq('id', event.id)
+              .eq('id', scoped().id)
               .eq('is_published', true)
               .single(),
           );
         case 'host':
-          return check(await db.rpc('get_event_host_name', { p_slug: event.slug }));
+          return check(await db.rpc('get_event_host_name', { p_slug: scoped().slug }));
         case 'ticket':
           return reg();
         case 'card':
@@ -173,7 +248,7 @@ export function liveReference(uid: string): EventReference {
             await db
               .from('event_contact_cards')
               .select(cardFields)
-              .eq('campaign_id', event.id)
+              .eq('campaign_id', scoped().id)
               .eq('user_id', uid)
               .maybeSingle(),
           );
@@ -225,7 +300,7 @@ export function liveReference(uid: string): EventReference {
         case 'join':
           return check(
             await db.rpc('register_for_event', {
-              p_slug: event.slug,
+              p_slug: scoped().slug,
               p_role: args.role,
               p_first_name: args.first,
               p_last_name: args.last,
@@ -266,6 +341,46 @@ export function liveReference(uid: string): EventReference {
     },
   };
 }
+function rehearsalCampaign(e: Campaign) {
+  return {
+    id: e.id,
+    slug: e.slug,
+    title: e.title,
+    venue: 'University of Curaçao',
+    event_date: '2027-01-15',
+    time_note: null,
+    timezone: 'America/Curacao',
+    is_published: true,
+    listing_status: 'listed',
+    registration_open: true,
+    role_style: 'individual_organization',
+    visual_key: 'plain',
+    accent: 'orange',
+    host_mark: 'uoc_konekta',
+    welcome: 'Meet the people building what’s next in Curaçao.',
+    student_questions: e.studentQuestions,
+    company_questions: e.companyQuestions,
+  };
+}
+function rehearsalContact(c: Contact) {
+  const [first_name, ...family] = c.name.split(' ');
+  return {
+    connection_id: c.token,
+    first_name,
+    last_name: family.join(' '),
+    headline: c.headline,
+    organization_name: c.org,
+    guest_role: 'student',
+    phone: c.phone || null,
+    email: c.email || null,
+    photo_url: c.photo || null,
+    event_title: c.event,
+    event_slug: c.slug,
+    share_token: c.token,
+    connected: c.connected,
+    created_at: c.createdAt,
+  };
+}
 const stored = new WeakMap<Events, EventReference>();
 export function rehearsalReference(service: Events): EventReference {
   const previous = stored.get(service);
@@ -273,9 +388,32 @@ export function rehearsalReference(service: Events): EventReference {
   let design: CardDesign | null = null;
   let guestRole: 'company' | 'student' = 'student';
   const reference: EventReference = {
-    async request(e, action, args) {
+    async request(activeEvent, action, args) {
+      const e = activeEvent || sampleEvent;
       const t = await service.ticket(e);
       switch (action) {
+        case 'mine':
+          return t ? [{ id: t.id, campaign_id: e.id, event_campaigns: rehearsalCampaign(e) }] : [];
+        case 'listed':
+          return [rehearsalCampaign(sampleEvent)];
+        case 'hosted':
+          return [];
+        case 'connections':
+          return (await service.contacts()).map(rehearsalContact);
+        case 'sharedCard': {
+          if (!t) return { status: 'not_registered', event_slug: e.slug, event_title: e.title };
+          if (args.token === ownSampleToken) return { status: 'self' };
+          try {
+            return { ...rehearsalContact(await service.preview(e, args.token)), status: 'ok' };
+          } catch {
+            return { status: 'not_found' };
+          }
+        }
+        case 'connect': {
+          const previous = await service.preview(e, args.token);
+          await service.connect(e, args.token, args.method === 'link' ? 'link' : 'scan');
+          return { status: previous.connected ? 'already' : 'created' };
+        }
         case 'journey':
           return {
             progress: null,
@@ -299,24 +437,7 @@ export function rehearsalReference(service: Events): EventReference {
         case 'markJourney':
           return null;
         case 'event':
-          return {
-            id: e.id,
-            slug: e.slug,
-            title: e.title,
-            venue: 'University of Curaçao',
-            event_date: '2027-01-15',
-            time_note: null,
-            timezone: 'America/Curacao',
-            is_published: true,
-            registration_open: true,
-            role_style: 'individual_organization',
-            visual_key: 'plain',
-            accent: 'orange',
-            host_mark: 'uoc_konekta',
-            welcome: 'Meet the people building what’s next in Curaçao.',
-            student_questions: e.studentQuestions,
-            company_questions: e.companyQuestions,
-          };
+          return rehearsalCampaign(e);
         case 'host':
           return 'University of Curaçao and Konektá';
         case 'ticket':

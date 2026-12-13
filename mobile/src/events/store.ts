@@ -40,6 +40,7 @@ export interface Contact {
   email?: string | null;
   phone?: string | null;
   connected?: boolean;
+  createdAt?: string;
 }
 export interface RSVP {
   first: string;
@@ -134,7 +135,8 @@ export function rehearsalEvents(): Events {
     preview,
     async connect(c, token) {
       const person = await preview(c, token);
-      saved.set(token, { ...person, connected: true });
+      if (!saved.has(token))
+        saved.set(token, { ...person, connected: true, createdAt: new Date().toISOString() });
     },
     async contacts() {
       return [...saved.values()];

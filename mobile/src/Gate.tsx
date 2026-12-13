@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, Text, TextInput, View } from 'react-native';
 import * as Linking from 'expo-linking';
 import * as Browser from 'expo-web-browser';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,6 +24,14 @@ export function Gate({
   const ins = useSafeAreaInsets(),
     a = useAction(),
     open = useWorkflow();
+  useEffect(() => {
+    if (page === 'intro') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      show('intro');
+      return true;
+    });
+    return () => sub.remove();
+  }, [page]);
   const useSession = async () => {
     const { data, error } = await client().auth.getSession();
     if (error) throw error;
@@ -92,6 +100,11 @@ export function Gate({
         state={{ path: '/login', user: null, demo: presentationOnly }}
         handle={async (action, args) => {
           if (action === 'location') return;
+          if (action === 'mobileNavigation') {
+            if (args.to === 'intro') show('intro');
+            else if (args.to === 'demo' && presentationOnly) demo();
+            return;
+          }
           if (action === 'navigate') {
             if (args.path === '/') {
               if (!presentationOnly) await useSession();
@@ -137,26 +150,6 @@ export function Gate({
           throw new Error('Action unavailable.');
         }}
       />
-      <View
-        style={{
-          minHeight: 42,
-          paddingHorizontal: 20,
-          borderTopWidth: 1,
-          borderColor: C.line,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <Pressable accessibilityRole="button" onPress={() => show('intro')} hitSlop={6}>
-          <Text style={s.badgeText}>‹ Introduction</Text>
-        </Pressable>
-        {presentationOnly ? (
-          <Pressable accessibilityRole="button" onPress={demo} hitSlop={6}>
-            <Text style={s.badgeText}>Use the sample account</Text>
-          </Pressable>
-        ) : null}
-      </View>
     </View>
   );
 }
