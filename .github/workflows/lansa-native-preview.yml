@@ -1,0 +1,81 @@
+name: LANSA native preview
+on:
+  push:
+    branches: [mobile/demo-builds]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CI: '1'
+  EXPO_NO_TELEMETRY: '1'
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: mobile/native-preview
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npm run typecheck && npm test
+      - run: npx --no-install expo prebuild --platform android --no-install
+      - name: Install Android build tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"'
+      - name: Build phone preview
+        working-directory: mobile/android
+        env:
+          NODE_ENV: production
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a -x lintVitalRelease -x test --max-workers=2
+      - name: Verify the installable package
+        run: '"$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose android/app/build/outputs/apk/release/app-release.apk'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LANSA-Android-preview
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+  ios-simulator:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: mobile/native-preview
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npx --no-install expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: mobile/ios
+      - name: Build for Apple Silicon simulators
+        working-directory: mobile/ios
+        env:
+          NODE_ENV: production
+        run: |
+          xcodebuild -workspace LANSA.xcworkspace -scheme LANSA -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/lansa-ios" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build
+          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/lansa-ios/Build/Products/Release-iphonesimulator/LANSA.app" "$GITHUB_WORKSPACE/mobile/LANSA-iOS-simulator.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LANSA-iOS-simulator
+          path: mobile/LANSA-iOS-simulator.zip
+          if-no-files-found: error
+          retention-days: 30
