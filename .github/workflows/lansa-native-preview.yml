@@ -80,7 +80,24 @@ jobs:
         env:
           NODE_ENV: production
         run: |
-          xcodebuild -workspace LANSA.xcworkspace -scheme LANSA -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/lansa-ios" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build
+          cat > LANSA/LANSA-preview.entitlements <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>application-identifier</key><string>LANSASIM00.online.lansa.mobile</string>
+            <key>com.apple.developer.team-identifier</key><string>LANSASIM00</string>
+            <key>keychain-access-groups</key><array><string>LANSASIM00.online.lansa.mobile</string></array>
+          </dict></plist>
+          PLIST
+          ruby -rxcodeproj -e 'p = Xcodeproj::Project.open("LANSA.xcodeproj"); t = p.targets.find { |x| x.name == "LANSA" }; t.build_configurations.each { |c| c.build_settings["CODE_SIGN_ENTITLEMENTS"] = "LANSA/LANSA-preview.entitlements" }; p.save'
+          xcodebuild -workspace LANSA.xcworkspace -scheme LANSA -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/lansa-ios" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- COMPILER_INDEX_STORE_ENABLE=NO build
+          app="$RUNNER_TEMP/lansa-ios/Build/Products/Release-iphonesimulator/LANSA.app"
+          contents="$app/LANSA"
+          xcrun otool -l "$contents" > "$RUNNER_TEMP/lansa-load-commands.txt"
+          if ! grep -q 'sectname __entitlements' "$RUNNER_TEMP/lansa-load-commands.txt"; then
+            echo "Simulator Keychain entitlements were not embedded" >&2
+            exit 1
+          fi
           ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/lansa-ios/Build/Products/Release-iphonesimulator/LANSA.app" "$GITHUB_WORKSPACE/mobile/LANSA-iOS-simulator.zip"
       - uses: actions/upload-artifact@v4
         with:
