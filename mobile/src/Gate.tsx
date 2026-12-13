@@ -34,10 +34,7 @@ export function Gate({
     }
     return false;
   };
-  const signIn = () =>
-    void a.run(async () => {
-      if (presentationOnly || !(await useSession())) show('login');
-    });
+  const signIn = () => show('login');
   const tools = (path: string, title: string) =>
     open({
       path,
