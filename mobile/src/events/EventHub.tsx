@@ -64,6 +64,8 @@ type Page =
   | 'continue';
 type Props = {
   service: Events;
+  initialEvent: Campaign | null;
+  rememberEvent: (event: Campaign) => void;
   email?: string;
   exit: () => Promise<void>;
   continueAs: (role: Role, displayName: string, detail: string) => Promise<'opened' | 'onboarding'>;
@@ -132,11 +134,13 @@ function Fields({
   );
 }
 export function EventHub(props: Props) {
-  const { service } = props,
+  const { service, rememberEvent } = props,
     ins = useSafeAreaInsets(),
     act = useAction();
-  const [active, setActive] = useState<Campaign | null>(service.demo ? sampleEvent : null),
-    [page, setPage] = useState<Page>(service.demo ? 'wallet' : 'events');
+  const [active, setActive] = useState<Campaign | null>(
+      props.initialEvent ?? (service.demo ? sampleEvent : null),
+    ),
+    [page, setPage] = useState<Page>(active ? 'wallet' : 'events');
   const [events, setEvents] = useState<{ mine: Campaign[]; open: Campaign[] }>(),
     [ticket, setTicket] = useState<Ticket | null>(null),
     [card, setCard] = useState<EventCard | null>(null),
@@ -161,6 +165,7 @@ export function EventHub(props: Props) {
     [handedOff, setHandedOff] = useState(false),
     [previous, setPrevious] = useState<Page>('wallet');
   const gate = useRef(false),
+    firstVisit = useRef(!active),
     seq = useRef(0),
     scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const reload = useCallback(async () => {
@@ -172,7 +177,19 @@ export function EventHub(props: Props) {
         active ? service.ticket(active) : Promise.resolve(null),
       ]);
       if (n !== seq.current) return;
-      if (list.status === 'fulfilled') setEvents(list.value);
+      if (list.status === 'fulfilled') {
+        setEvents(list.value);
+        if (firstVisit.current) {
+          firstVisit.current = false;
+          if (!active && list.value.mine.length === 1) {
+            const onlyEvent = list.value.mine[0];
+            rememberEvent(onlyEvent);
+            setActive(onlyEvent);
+            setPage('wallet');
+            return;
+          }
+        }
+      }
       if (people.status === 'fulfilled') setContacts(people.value);
       if (registration.status === 'fulfilled') {
         const t = registration.value;
@@ -195,7 +212,7 @@ export function EventHub(props: Props) {
     } finally {
       if (n === seq.current) setLoading(false);
     }
-  }, [service, active]);
+  }, [service, active, rememberEvent]);
   useEffect(() => {
     setLoading(true);
     void reload();
@@ -216,6 +233,7 @@ export function EventHub(props: Props) {
     scroll.current?.scrollTo({ y: 0, animated: false });
   }
   function open(e: Campaign) {
+    rememberEvent(e);
     setTicket(null);
     setCard(null);
     setLoading(true);

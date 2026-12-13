@@ -2,7 +2,7 @@ import { presentationOnly } from './src/presentation';
 import { Intro } from './src/events/Intro';
 import { EventHub } from './src/events/EventHub';
 import { liveEvents } from './src/events/liveEvents';
-import { rehearsalEvents, inviteSlug, type Events } from './src/events/store';
+import { rehearsalEvents, inviteSlug, type Campaign, type Events } from './src/events/store';
 import { returningLive, rememberLive } from './src/events/launch';
 import { NeedsOnboarding } from './src/live';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -349,7 +349,12 @@ function Application() {
     email?: string;
   } | null>(null);
   const [restoring, setRestoring] = useState(true);
+  const lastEvent = useRef<Campaign | null>(null);
+  const rememberEvent = useCallback((event: Campaign) => {
+    lastEvent.current = event;
+  }, []);
   const startLive = useCallback((uid: string, email: string) => {
+    lastEvent.current = null;
     void rememberLive(true);
     setRepo(null);
     setEventSession({ service: liveEvents(uid), uid, email });
@@ -395,6 +400,7 @@ function Application() {
   }, []);
   const demo = (role: Role = 'seeker') => enter(rehearsal.current.repository(role));
   const restart = () => {
+    lastEvent.current = null;
     rehearsal.current = createRehearsal();
     setRepo(null);
     setEventSession({ service: rehearsalEvents() });
@@ -473,6 +479,8 @@ function Application() {
     return (
       <EventHub
         service={eventSession.service}
+        initialEvent={lastEvent.current}
+        rememberEvent={rememberEvent}
         email={eventSession.email}
         exit={leave}
         continueAs={async (role, displayName, detail) => {

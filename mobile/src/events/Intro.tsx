@@ -71,7 +71,13 @@ function WordmarkFilm() {
           if (Platform.OS === 'web') player.play();
         }}
         allowsPictureInPicture={false}
-        style={{ position: 'absolute', width: 120, height: 57, top: -3, opacity: filmVisible ? 1 : 0 }}
+        style={{
+          position: 'absolute',
+          width: 120,
+          height: 57,
+          top: -3,
+          opacity: filmVisible ? 1 : 0,
+        }}
       />
     </View>
   );
