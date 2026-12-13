@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "LANSA",
+    "slug": "lansa-mobile",
+    "scheme": "lansa-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "online.lansa.mobile",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "online.lansa.mobile",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      "expo-video",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow LANSA to scan the contact card someone shares with you at an event.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+# LANSA mobile
+
+LANSA’s native iPhone and Android app opens at the event. Guests can register, show their admission pass, exchange contact cards, and revisit the people they met. They can then build a seeker profile or set up a hiring workspace using the same LANSA identity.
+
+## Run the demo on a phone
+
+Use Node.js 24, npm, and Expo Go for SDK 58. Connect the phone and computer to the same Wi-Fi.
+
+```sh
+git clone --single-branch --branch mobile/native-preview https://github.com/SeriousSmiles/lansa.git
+cd lansa/mobile
+npm ci
+npm run demo
+```
+
+Scan the terminal QR with Camera on iPhone or Expo Go on Android. Leave the terminal open during the demo. The LANSA artwork, type, intro film, event passes, and sample profiles ship with the app.
+
+## Present Let’s Link
+
+1. Swipe through the three intro scenes and choose **Try the event demo**. Choose **Get my demo pass**, confirm the sample registration, and open **Show my admission pass**.
+2. Open **My contact card** and enable sharing. Choose **Scan a contact card** and **Try a sample contact card**. Preview Milan, choose **Save connection**, and find him in **People I met**.
+3. Choose **Explore LANSA**. Follow **Build my seeker profile** to explore opportunities or **Set up my hiring workspace** to discover candidates. From either workspace, **My event pass & connections** opens the same event again.
+4. For a two-sided hiring demo, apply to a vacancy as a seeker, open **Demo controls**, switch to the employer, and review the application under **Jobs**. An accepted application is visible when you switch back.
+
+The rehearsal uses fictional people and local session data. Exit and re-enter the demo to start fresh. To present from a laptop without Wi-Fi, `npm run demo:html` makes `dist/LANSA-event-demo.html`; open the file in a browser. The file contains its own fonts, motion, photos, and sample contact card.
+
+## Live accounts and events
+
+**Open my live event** signs in to LANSA’s existing Supabase project. **I have an event invitation** opens the original LANSA registration URL. A listed event or a private invitation leads to its event questions and registration. Previously registered attendees can sign in with that email and open their pass directly. Guests control whether their event contact card can be shared. The admission QR and contact QR serve separate purposes.
+
+**Explore LANSA** opens an existing professional workspace for a completed account. For an incomplete account, continue through LANSA’s web onboarding with the registration email. Return to the app and select **I’ve completed setup**. Organization membership and account permissions come from the existing web service.
+
+The native package lives in `mobile/`. It uses the published client key, signed-in user permissions, existing Supabase functions, and the shared event-question model. Native sessions are stored in the platform keychain or keystore. Event data refreshes on return to the app and pull to refresh. Career views refresh on focus and subscribe to supported data changes. Development and package installation take place inside `mobile/`.
+
+## Checks and independent builds
+
+```sh
+npm run typecheck
+npm test
+npm run export
+```
+
+`npm run android` and `npm run ios` open local native development builds with the corresponding platform tools installed. For a distributable internal build, sign in to your Expo account and run one of the commands below inside `mobile/`. EAS will link the mobile project on first use. iPhone device distribution uses an Apple developer team and a registered device. The simulator profile is available for a Mac.
+
+```sh
+npx eas-cli@latest build --profile preview --platform android
+npx eas-cli@latest build --profile preview --platform ios
+npx eas-cli@latest build --profile simulator --platform ios
+```
