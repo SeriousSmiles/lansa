@@ -11,6 +11,18 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 4d7fa05d2ef9984d5c14beba6e932cad2e59c4e7
+          path: phone
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: phone/mobile/package-lock.json
+      - name: Install phone JavaScript dependencies
+        working-directory: phone/mobile
+        run: npm ci
       - name: Set up the independent UI test
         working-directory: mobile-qa
         run: |
@@ -29,10 +41,22 @@ jobs:
             sleep 15
           done
           ditto -x -k "$RUNNER_TEMP/lansa-package/LANSA-iOS-simulator.zip" "$RUNNER_TEMP/lansa-package"
-          xcrun simctl install "$DEVICE_ID" "$RUNNER_TEMP/lansa-package/LANSA.app"
+      - name: Exercise the revised JavaScript in the compiled release shell
+        working-directory: phone/mobile
+        env:
+          CI: '1'
+          NODE_ENV: production
+          EXPO_NO_TELEMETRY: '1'
+        run: |
+          python3 "$GITHUB_WORKSPACE/mobile-qa/session-check.py"
+          app="$RUNNER_TEMP/lansa-package/LANSA.app"
+          npx --no-install expo export:embed --entry-file index.ts --platform ios --dev false --max-workers 3 --bundle-output "$app/main.jsbundle" --assets-dest "$app"
+          codesign --force --sign - "$app"
+          xcrun simctl install "$DEVICE_ID" "$app"
       - name: Check login, RSVP and the native event pass
         working-directory: mobile-qa
         run: |
+          set -o pipefail
           xcodebuild test -project LansaProbe.xcodeproj -scheme Probe -configuration Debug -destination "id=$DEVICE_ID" -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/event-ui" | tee "$RUNNER_TEMP/phone-test.log"
       - uses: actions/upload-artifact@v4
         if: always()

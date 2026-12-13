@@ -5,7 +5,9 @@ final class EventJourney: XCTestCase {
     func visible(_ name: String, timeout: TimeInterval = 30) -> XCUIElement {
         let candidates = app.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@ OR identifier ==[c] %@", name, name))
         let target = candidates.firstMatch
-        XCTAssertTrue(target.waitForExistence(timeout: timeout), "Missing " + name)
+        let found = target.waitForExistence(timeout: timeout)
+        if !found { print("SCREEN TREE " + app.debugDescription); saveScreen("Missing " + name) }
+        XCTAssertTrue(found, "Missing " + name)
         return target
     }
     func tap(_ name: String) {
@@ -19,20 +21,25 @@ final class EventJourney: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
     }
-    func testGuestRegistersAndOpensPass() throws {
+    func testLoginScreenAndSessionStorage() throws {
         continueAfterFailure = false
         app.launch()
         tap("Log in")
-        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 35))
-        _ = visible("Welcome Back")
+        _ = visible("Welcome Back", timeout: 35)
         saveScreen("Sign in")
-        tap("‹ Introduction")
+        _ = visible("QA session ready", timeout: 18)
+    }
+    func testGuestRegistersAndOpensPass() throws {
+        continueAfterFailure = false
+        app.launch()
         tap("Skip intro")
         tap("Try the event demo")
         _ = visible("Reserve your place")
         saveScreen("Invitation")
-        let individual = app.webViews.firstMatch.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Individual")).firstMatch
-        XCTAssertTrue(individual.waitForExistence(timeout: 15))
+        let individual = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Individual")).firstMatch
+        let exists = individual.waitForExistence(timeout: 15)
+        if !exists { print("SCREEN TREE " + app.debugDescription) }
+        XCTAssertTrue(exists)
         for _ in 0..<3 where !individual.isHittable { app.swipeUp() }
         individual.tap()
         tap("Get my pass")
