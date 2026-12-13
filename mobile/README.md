@@ -22,7 +22,13 @@ Scan the terminal QR with Camera on iPhone or Expo Go on Android. Leave the term
 3. Choose **Explore LANSA**. Follow **Build my seeker profile** to explore opportunities or **Set up my hiring workspace** to discover candidates. From either workspace, **My event pass & connections** opens the same event again.
 4. For a two-sided hiring demo, apply to a vacancy as a seeker, open **Demo controls**, switch to the employer, and review the application under **Jobs**. An accepted application is visible when you switch back.
 
-The rehearsal uses fictional people and local session data. Exit and re-enter the demo to start fresh. To present from a laptop without Wi-Fi, `npm run demo:html` makes `dist/LANSA-event-demo.html`; open the file in a browser. The file contains its own fonts, motion, photos, and sample contact card.
+The rehearsal uses fictional people and local session data. Exit and re-enter the demo to start fresh. To present from a laptop without Wi-Fi, `npm run demo:html` makes `dist/LANSA-event-demo.html`. Open the file in a browser. The file contains its own fonts, motion, photos, and sample contact card.
+
+## Install the preview packages
+
+The [native preview build](https://github.com/SeriousSmiles/lansa/actions/runs/49156026320) produces an Android phone package and an Apple Silicon iOS simulator package. Download the relevant artifact from the build summary and unzip it. Open the APK on an ARM64 Android phone. For iOS Simulator, unzip `LANSA-iOS-simulator.zip` and drag `LANSA.app` onto a running simulator. For a physical iPhone, use Expo Go as described above.
+
+The build workflow lives on a separate `mobile/demo-builds` branch. Each run checks out the current `mobile/native-preview` source and keeps its downloads for 30 days. Choose **Re-run all jobs** in the build summary, or push an empty commit to `mobile/demo-builds` to generate a new set. The offline HTML can be regenerated from the same source at any time.
 
 ## Live accounts and events
 
