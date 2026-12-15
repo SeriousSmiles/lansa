@@ -3324,3 +3324,67 @@ textarea.mn-input { resize: vertical; min-height: 110px; line-height: 1.45; }
     width: auto !important; transform: none !important;
   }
 }
+
+/* === Welcome intro (.wi-*): three branded screens shown once before sign-in or sign-up === */
+.wi { --wi-bg-a: 236 64% 20%; --wi-bg-b: 236 64% 27%; --wi-ink: 0 0% 100%; --wi-accent: 38 100% 66%; --wi-btn: 38 100% 66%; --wi-btn-ink: 236 64% 20%; --wi-knob: 44 100% 84%;
+  position: fixed; inset: 0; z-index: 60; overflow: hidden; color: hsl(var(--wi-ink)); font-family: 'Public Sans', sans-serif;
+  background: linear-gradient(180deg, hsl(var(--wi-bg-a)), hsl(var(--wi-bg-b))); transition: background .45s ease, color .45s ease; }
+.wi[data-tone="coral"] { --wi-bg-a: 14 100% 88%; --wi-bg-b: 6 92% 81%; --wi-ink: 236 64% 24%; --wi-accent: 342 42% 36%; --wi-btn: 236 64% 24%; --wi-btn-ink: 0 0% 100%; --wi-knob: 236 40% 38%; }
+.wi[data-tone="lagoon"] { --wi-bg-a: 158 52% 84%; --wi-bg-b: 168 48% 72%; --wi-ink: 180 55% 16%; --wi-accent: 176 50% 24%; --wi-btn: 180 55% 16%; --wi-btn-ink: 0 0% 100%; --wi-knob: 178 38% 30%; }
+.wi-bg { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; }
+.wi[data-tone="night"] .wi-bg { opacity: 1; }
+.wi-bg-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.wi-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, hsl(236 64% 20% / .45) 0%, hsl(236 64% 20% / 0) 22%, hsl(236 64% 20% / .25) 42%, hsl(236 64% 20% / .96) 64%, hsl(236 64% 20%) 100%); }
+.wi-frame { position: relative; height: 100%; width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 20px calc(env(safe-area-inset-bottom, 0px) + 18px); }
+.wi-top { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.wi-logo { display: inline-flex; align-items: center; gap: 8px; font-family: 'Urbanist', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -.02em; }
+.wi-logo svg { height: 30px; width: auto; }
+.wi-login { height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid hsl(var(--wi-ink) / .35); background: hsl(var(--wi-ink) / .08); color: inherit; font-weight: 600; font-size: 14px; backdrop-filter: blur(6px); }
+.wi-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.wi-art { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
+.wi-art-pass { place-items: end; padding-bottom: 4px; }
+.wi-float { position: relative; display: block; width: min(78%, 46vh); animation: wi-float 5.2s ease-in-out infinite; will-change: transform; }
+.wi-art-pass .wi-float { width: min(56%, 30vh); margin-right: -4%; filter: drop-shadow(0 18px 26px hsl(236 70% 10% / .45)); animation-duration: 4.6s; }
+.wi-art-connect .wi-float { filter: drop-shadow(0 22px 24px hsl(350 60% 36% / .22)); }
+.wi-float img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; animation: wi-sway 7.4s ease-in-out infinite; transform-origin: 50% 60%; }
+.wi-float-shadow { position: absolute; left: 50%; bottom: 6%; width: 44%; height: 16px; border-radius: 50%; background: hsl(var(--wi-ink) / .16); filter: blur(8px); translate: -50% 0; animation: wi-shadow 5.2s ease-in-out infinite; }
+.wi-art-pass .wi-float-shadow { display: none; }
+.wi-ring { position: absolute; left: 50%; top: 50%; width: min(104%, 60vh); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 1px solid hsl(var(--wi-ink) / .14); animation: wi-ring 9s ease-in-out infinite; }
+.wi-ring-2 { width: min(150%, 86vh); border-color: hsl(var(--wi-ink) / .08); animation-delay: -4.5s; }
+.wi-art-photos { align-content: center; }
+.wi-photo { position: absolute; margin: 0; width: 54%; padding: 7px 7px 0; border-radius: 16px; background: hsl(0 0% 100%); color: hsl(180 55% 16%); box-shadow: 0 18px 34px hsl(180 55% 16% / .22); }
+.wi-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; user-select: none; -webkit-user-drag: none; }
+.wi-photo figcaption { padding: 7px 4px 9px; font-family: 'Urbanist', sans-serif; font-weight: 700; font-size: 15px; }
+.wi-photo-a { left: 3%; top: 16%; --wi-tilt: -8deg; animation: wi-card 5.4s ease-in-out infinite; }
+.wi-photo-b { right: 2%; top: 30%; --wi-tilt: 8deg; animation: wi-card 6.2s ease-in-out -2.4s infinite; }
+.wi-copy { flex-shrink: 0; padding-top: 10px; }
+.wi-title { font-family: 'Urbanist', sans-serif; font-weight: 800; font-size: clamp(38px, 11.4vw, 50px); line-height: .98; letter-spacing: -.035em; margin: 0; }
+.wi-title span { color: hsl(var(--wi-accent)); }
+.wi-body { margin: 16px 0 0; font-size: 16px; line-height: 1.4; max-width: 30ch; color: hsl(var(--wi-ink) / .92); min-height: 4.2em; }
+.wi-foot { flex-shrink: 0; padding-top: 8px; }
+.wi-dots { display: flex; gap: 0; margin: 0 0 4px -8px; }
+.wi-dots button { position: relative; width: 20px; height: 28px; padding: 0; background: none; border: 0; transition: width .3s ease; }
+.wi-dots button::after { content: ""; position: absolute; left: 8px; right: 0; top: 50%; height: 4px; translate: 0 -50%; border-radius: 4px; background: hsl(var(--wi-ink) / .35); transition: background .3s ease; }
+.wi-dots button[aria-current="step"] { width: 34px; }
+.wi-dots button[aria-current="step"]::after { background: hsl(var(--wi-ink)); }
+.wi-slide { position: relative; height: 56px; border-radius: 999px; background: hsl(var(--wi-btn)); color: hsl(var(--wi-btn-ink)); overflow: hidden; user-select: none; -webkit-user-select: none; box-shadow: 0 10px 24px hsl(236 64% 12% / .22); }
+.wi-slide-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: hsl(var(--wi-knob) / .55); }
+.wi-slide-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; padding-left: 34px; font-weight: 700; font-size: 16px; pointer-events: none; }
+.wi-slide-chevrons { display: inline-flex; gap: 1px; }
+.wi-slide-chevrons i { width: 7px; height: 7px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; rotate: 45deg; opacity: .2; animation: wi-chev 1.4s ease-in-out infinite; }
+.wi-slide-chevrons i:nth-child(2) { animation-delay: .16s; } .wi-slide-chevrons i:nth-child(3) { animation-delay: .32s; }
+.wi-slide-knob { position: absolute; left: 5px; top: 5px; width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; background: hsl(var(--wi-knob)); color: hsl(var(--wi-btn-ink)); cursor: grab; touch-action: none; box-shadow: 0 2px 8px hsl(236 64% 12% / .25); }
+.wi[data-tone="night"] .wi-slide-knob { color: hsl(236 64% 20%); }
+.wi-slide-knob:active { cursor: grabbing; }
+.wi-slide-knob:focus-visible, .wi-login:focus-visible, .wi-skip:focus-visible, .wi-dots button:focus-visible { outline: 2px solid hsl(var(--wi-ink)); outline-offset: 3px; }
+.wi-skip { display: block; margin: 6px auto 0; min-height: 40px; padding: 0 16px; background: none; border: 0; color: inherit; font-weight: 600; font-size: 14px; }
+@keyframes wi-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes wi-sway { 0%, 100% { transform: rotate(-2.2deg) scale(1); } 50% { transform: rotate(2.4deg) scale(1.025); } }
+@keyframes wi-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.78); opacity: .55; } }
+@keyframes wi-ring { 0%, 100% { scale: 1; } 50% { scale: 1.04; } }
+@keyframes wi-card { 0%, 100% { transform: translateY(0) rotate(var(--wi-tilt)); } 50% { transform: translateY(-10px) rotate(calc(var(--wi-tilt) * .7)); } }
+@keyframes wi-chev { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+@media (min-width: 1024px) { .wi-frame { max-width: 520px; padding-top: 28px; padding-bottom: 32px; } }
+@media (max-height: 640px) { .wi-title { font-size: 34px; } .wi-body { margin-top: 10px; font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .wi-float, .wi-float img, .wi-float-shadow, .wi-ring, .wi-photo, .wi-slide-chevrons i { animation: none; } .wi-photo { transform: rotate(var(--wi-tilt)); } }

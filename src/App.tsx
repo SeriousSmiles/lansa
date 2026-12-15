@@ -83,6 +83,7 @@ import { NotificationProvider } from "./contexts/NotificationContext";
 import { Guard } from "./components/auth/Guard";
 const AdminLayout = lazy(() => import("./components/admin/AdminLayout").then((m) => ({ default: m.AdminLayout })));
 import { DefaultRoute } from "./components/auth/DefaultRoute";
+import { IntroGate } from "./components/intro/IntroGate";
 import { PasswordRecoveryRedirect } from "./components/auth/PasswordRecoveryRedirect";
 
 const queryClient = new QueryClient({
@@ -120,11 +121,11 @@ const App: React.FC = () => {
               <Routes>
                 {/* Public routes */}
                 <Route path="/" element={<DefaultRoute />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/signup" element={<Signup />} />
+                <Route path="/login" element={<IntroGate><Login /></IntroGate>} />
+                <Route path="/signup" element={<IntroGate><Signup /></IntroGate>} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
-                <Route path="/auth" element={<Login />} />
+                <Route path="/auth" element={<IntroGate><Login /></IntroGate>} />
                 <Route path="/auth/callback" element={<AuthCallback />} />
                 <Route path="/help" element={<Help />} />
                 <Route path="/privacy" element={<Privacy />} />
