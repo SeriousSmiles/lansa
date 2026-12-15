@@ -136,4 +136,4 @@
 
 ## Welcome intro (new look campaign)
 - [x] Three branded welcome screens before sign-in and sign-up, shown once per device, with slide-to-continue and floating pictures; checked on phone and desktop sizes
-- [ ] Last screen's button: owner to choose between continuing to sign up (current), Events, or a new event demo
+- [x] Last screen's button continues to sign up or log in (owner's choice)
