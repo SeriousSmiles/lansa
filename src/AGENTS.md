@@ -16,3 +16,7 @@
 
 # Mobile admin entry
 - SeekerMenu, EmployerCompanyHub and MentorShell reuse AdminAccessButton with UnifiedAuthProvider's existing account check; keep /admin Guard and server policies authoritative so menu visibility never grants access or adds account queries.
+
+# Welcome intro
+- IntroGate wraps /login, /signup and /auth and shows WelcomeIntro once per device (localStorage) to signed-out visitors; who sees it, slide order and the slide-to-continue threshold live in welcomeIntroModel (tested), and email-link arrivals always skip it so confirmation and recovery never stall.
+- Intro screens advance only through SlideToContinue (drag past the threshold, or keyboard); its shared progress value drives the floating artwork, so keep new intro art inside IntroArt.

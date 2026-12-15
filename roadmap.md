@@ -133,3 +133,7 @@
 - [x] Verify both notice styles and dismissal on phone and desktop with isolated messages; build passes.
 - [ ] Verify automatic login reminders with a live account (blocked: user-managed Supabase cannot provide a sandbox session).
 
+
+## Welcome intro (new look campaign)
+- [x] Three branded welcome screens before sign-in and sign-up, shown once per device, with slide-to-continue and floating pictures; checked on phone and desktop sizes
+- [ ] Last screen's button: owner to choose between continuing to sign up (current), Events, or a new event demo

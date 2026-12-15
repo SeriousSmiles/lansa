@@ -28,7 +28,7 @@ export function SlideToContinue({ label, progress, onComplete }: { label: string
   const x = useTransform(progress, (p) => p * travel);
   const fill = useTransform(progress, (p) => p * travel + KNOB + PAD * 2);
   const labelOpacity = useTransform(progress, [0, 0.55], [1, 0]);
-  const knobTurn = useTransform(progress, [0, 1], [0, 360]);
+  const knobPush = useTransform(progress, [0, 1], [0, 3]);
 
   const finish = () => {
     if (done.current) return;
@@ -62,7 +62,7 @@ export function SlideToContinue({ label, progress, onComplete }: { label: string
         }}
         onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); finish(); } }}
       >
-        <motion.svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ rotate: knobTurn }}>
+        <motion.svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ x: knobPush }}>
           <path d="M9 5l7 7-7 7" />
         </motion.svg>
       </motion.button>
