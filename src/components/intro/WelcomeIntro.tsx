@@ -6,7 +6,23 @@ import connectArt from "@/assets/intro/lansa-intro-connect.webp.asset.json";
 import findWorkPhoto from "@/assets/intro/lansa-intro-find-work.webp.asset.json";
 import hireTalentPhoto from "@/assets/intro/lansa-intro-hire-talent.webp.asset.json";
 import { SlideToContinue } from "./SlideToContinue";
-import { INTRO_SLIDES, nextIntroStep, type IntroSlide } from "./welcomeIntroModel";
+import seekerCoach from "@/assets/intro/lansa-welcome-seeker-coach.webp.asset.json";
+import seekerCert from "@/assets/intro/lansa-welcome-seeker-cert.webp.asset.json";
+import seekerJobs from "@/assets/intro/lansa-welcome-seeker-jobs.webp.asset.json";
+import employerTalent from "@/assets/intro/lansa-welcome-employer-talent.webp.asset.json";
+import employerMatch from "@/assets/intro/lansa-welcome-employer-match.webp.asset.json";
+import employerPost from "@/assets/intro/lansa-welcome-employer-post.webp.asset.json";
+import mentorShare from "@/assets/intro/lansa-welcome-mentor-share.webp.asset.json";
+import mentorStudio from "@/assets/intro/lansa-welcome-mentor-studio.webp.asset.json";
+import mentorGrow from "@/assets/intro/lansa-welcome-mentor-grow.webp.asset.json";
+import { nextIntroStep, type IntroSlide } from "./welcomeIntroModel";
+
+/** One picture per screen, never shared between screens. */
+const OBJECT_ART: Record<string, string> = {
+  "seeker-coach": seekerCoach.url, "seeker-cert": seekerCert.url, "seeker-jobs": seekerJobs.url,
+  "employer-talent": employerTalent.url, "employer-match": employerMatch.url, "employer-post": employerPost.url,
+  "mentor-share": mentorShare.url, "mentor-studio": mentorStudio.url, "mentor-grow": mentorGrow.url,
+};
 
 function IntroLogo() {
   return (
@@ -32,10 +48,10 @@ function IntroArt({ slide, progress }: { slide: IntroSlide; progress: MotionValu
       </motion.div>
     );
   }
-  const src = slide.art === "pass" ? passArt.url : connectArt.url;
+  const src = slide.art === "pass" ? passArt.url : slide.art === "connect" ? connectArt.url : OBJECT_ART[slide.image || ""];
   return (
     <motion.div className={`wi-art wi-art-${slide.art}`} style={{ x: drift, rotate: lean, scale: grow }} aria-hidden="true">
-      {slide.art === "connect" && <><span className="wi-ring" /><span className="wi-ring wi-ring-2" /></>}
+      {slide.art !== "pass" && <><span className="wi-ring" /><span className="wi-ring wi-ring-2" /></>}
       <span className="wi-float">
         <img src={src} alt="" draggable={false} />
       </span>
@@ -44,17 +60,17 @@ function IntroArt({ slide, progress }: { slide: IntroSlide; progress: MotionValu
   );
 }
 
-export default function WelcomeIntro({ onDone }: { onDone: () => void }) {
+export default function WelcomeIntro({ slides, onDone }: { slides: IntroSlide[]; onDone: () => void }) {
   const [index, setIndex] = useState(0);
   const progress = useMotionValue(0);
   const calm = useReducedMotion();
-  const slide = INTRO_SLIDES[index];
-  const last = index === INTRO_SLIDES.length - 1;
+  const slide = slides[index];
+  const last = index === slides.length - 1;
 
   useEffect(() => { progress.set(0); }, [index, progress]);
 
   const advance = () => {
-    const next = nextIntroStep(index);
+    const next = nextIntroStep(index, slides.length);
     if (next === "done") onDone(); else setIndex(next);
   };
 
@@ -64,7 +80,7 @@ export default function WelcomeIntro({ onDone }: { onDone: () => void }) {
   return (
     <main className="wi" data-tone={slide.tone} data-testid="welcome-intro">
       <div className="wi-bg" aria-hidden="true">
-        <img className="wi-bg-photo" src={nightPhoto.url} alt="" decoding="async" />
+        {slides.some((s) => s.tone === "night") && <img className="wi-bg-photo" src={nightPhoto.url} alt="" decoding="async" />}
       </div>
 
       <div className="wi-frame">
@@ -84,8 +100,8 @@ export default function WelcomeIntro({ onDone }: { onDone: () => void }) {
         </AnimatePresence>
 
         <footer className="wi-foot">
-          <div className="wi-dots" role="group" aria-label={`Screen ${index + 1} of ${INTRO_SLIDES.length}`}>
-            {INTRO_SLIDES.map((s, i) => (
+          <div className="wi-dots" role="group" aria-label={`Screen ${index + 1} of ${slides.length}`}>
+            {slides.map((s, i) => (
               <button key={s.id} type="button" aria-label={`Go to screen ${i + 1}`} aria-current={i === index ? "step" : undefined} onClick={() => setIndex(i)} />
             ))}
           </div>

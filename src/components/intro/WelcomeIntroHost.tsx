@@ -1,36 +1,40 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useUnifiedAuth } from "@/contexts/UnifiedAuthProvider";
-import { clearIntroPending, introStep, markIntroPending, markIntroSeen, readIntroPending, readIntroSeen } from "./welcomeIntroModel";
+import { introFor, introSlides, markIntroSeen, readIntroSeen, type IntroKind } from "./welcomeIntroModel";
 
 const WelcomeIntro = lazy(() => import("./WelcomeIntro"));
 
 /**
- * Welcomes a brand-new member once, right after they finish setting up their account
- * and before they start using the app. Never sits in front of log in or sign up.
+ * Opens a welcome once per member and journey: the event screens right after a first RSVP,
+ * and the screens about LANSA itself for every member whose account is set up.
+ * Never sits in front of log in or sign up.
  */
 export function WelcomeIntroHost() {
-  const { session, loading, hasCompletedOnboarding, isPasswordRecovery } = useUnifiedAuth();
-  const { pathname } = useLocation();
+  const { session, loading, hasCompletedOnboarding, isPasswordRecovery, userType } = useUnifiedAuth();
+  const { pathname, search } = useLocation();
   const userId = session?.user?.id;
-  const [openFor, setOpenFor] = useState<string | null>(null);
+  const [open, setOpen] = useState<{ userId: string; kind: IntroKind } | null>(null);
 
   useEffect(() => {
-    if (!userId) { setOpenFor(null); return; }
-    const step = introStep({
+    if (!userId) { setOpen(null); return; }
+    if (open?.userId === userId) return;
+    const kind = introFor({
       signedIn: true, accountLoaded: !loading, setupDone: hasCompletedOnboarding,
-      pending: readIntroPending(userId), seen: readIntroSeen(userId), pathname, recovering: isPasswordRecovery,
+      seenGeneral: readIntroSeen("general", userId), seenEvent: readIntroSeen("event", userId),
+      pathname, search, recovering: isPasswordRecovery,
     });
-    if (step === "remember") markIntroPending(userId);
-    else if (step === "show") setOpenFor(userId);
-  }, [userId, loading, hasCompletedOnboarding, pathname, isPasswordRecovery]);
+    if (kind !== "none") setOpen({ userId, kind });
+  }, [userId, loading, hasCompletedOnboarding, pathname, search, isPasswordRecovery, open]);
 
-  if (!userId || openFor !== userId) return null;
+  if (!userId || open?.userId !== userId) return null;
 
-  const close = () => { markIntroSeen(userId); clearIntroPending(userId); setOpenFor(null); };
+  const { kind } = open;
+  const slides = introSlides(kind, userType);
+  const close = () => { markIntroSeen(kind, userId); setOpen(null); };
   return (
-    <Suspense fallback={<div className="wi" data-tone="night" />}>
-      <WelcomeIntro onDone={close} />
+    <Suspense fallback={<div className="wi" data-tone={slides[0].tone} />}>
+      <WelcomeIntro slides={slides} onDone={close} />
     </Suspense>
   );
 }
