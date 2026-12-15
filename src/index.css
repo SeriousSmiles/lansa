@@ -3327,7 +3327,7 @@ textarea.mn-input { resize: vertical; min-height: 110px; line-height: 1.45; }
 
 /* === Welcome intro (.wi-*): three branded screens shown once to a new member after account setup === */
 .wi { --wi-bg-a: 236 64% 20%; --wi-bg-b: 236 64% 27%; --wi-ink: 0 0% 100%; --wi-accent: 38 100% 66%; --wi-btn: 38 100% 66%; --wi-btn-ink: 236 64% 20%; --wi-knob: 44 100% 84%;
-  position: fixed; inset: 0; z-index: 60; overflow: hidden; color: hsl(var(--wi-ink)); font-family: 'Public Sans', sans-serif;
+  position: fixed; inset: 0; z-index: 250; overflow: hidden; color: hsl(var(--wi-ink)); font-family: 'Public Sans', sans-serif;
   background: linear-gradient(180deg, hsl(var(--wi-bg-a)), hsl(var(--wi-bg-b))); transition: background .45s ease, color .45s ease; }
 .wi[data-tone="coral"] { --wi-bg-a: 14 100% 88%; --wi-bg-b: 6 92% 81%; --wi-ink: 236 64% 24%; --wi-accent: 342 42% 36%; --wi-btn: 236 64% 24%; --wi-btn-ink: 0 0% 100%; --wi-knob: 236 40% 38%; }
 .wi[data-tone="lagoon"] { --wi-bg-a: 158 52% 84%; --wi-bg-b: 168 48% 72%; --wi-ink: 180 55% 16%; --wi-accent: 176 50% 24%; --wi-btn: 180 55% 16%; --wi-btn-ink: 0 0% 100%; --wi-knob: 178 38% 30%; }
