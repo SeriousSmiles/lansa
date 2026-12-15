@@ -137,3 +137,4 @@
 ## Welcome intro (new look campaign)
 - [x] Three branded welcome screens before sign-in and sign-up, shown once per device, with slide-to-continue and floating pictures; checked on phone and desktop sizes
 - [x] Last screen's button continues to sign up or log in (owner's choice)
+- [x] Moved: welcome screens now appear once right after a new member finishes setup, never in front of log in or sign up

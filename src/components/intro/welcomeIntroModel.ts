@@ -1,5 +1,5 @@
 /**
- * The welcome intro shown once per device before sign-in or sign-up (LANSA new look campaign).
+ * The welcome intro shown once to a new member right after account setup (LANSA new look campaign).
  * Pure rules live here so the gate, the screens and the tests agree.
  */
 export type IntroTone = "night" | "coral" | "lagoon";
@@ -22,8 +22,6 @@ export const INTRO_SLIDES: IntroSlide[] = [
   { id: "beyond", tone: "lagoon", art: "photos", titleTop: "Beyond", titleAccent: "the event.", body: "Build a profile to find work, or introduce your company to the people you want to hire.", slideLabel: "Slide to get started" },
 ];
 
-export const INTRO_SEEN_KEY = "lansa.welcomeIntro.v1";
-
 /** How far (0..1) the handle must travel before the slide counts; anything less springs back. */
 export const SLIDE_COMPLETE_AT = 0.85;
 
@@ -41,21 +39,35 @@ export function nextIntroStep(index: number, total = INTRO_SLIDES.length): numbe
   return index >= total - 1 ? "done" : index + 1;
 }
 
+export type IntroStep = "none" | "remember" | "show";
+
+/** Screens where the welcome must never appear: password recovery, email-link landings and the admin area. */
+const INTRO_BLOCKED_PATHS = /^\/(reset-password|forgot-password|auth\/callback|admin)(\/|$)/;
+
 /**
- * Show the intro only to someone who has not seen it on this device, is not signed in,
- * and is not arriving through an email link (confirmation, recovery, sign-in code) that must finish first.
+ * The welcome belongs to brand-new members, after their account exists and setup is done:
+ * - "remember": this signed-in account has not finished setup yet, so it is new; note that on this device.
+ * - "show": that same account has now finished setup and has not been welcomed yet.
+ * - "none": signed out, still loading, an existing member who never needed setup here, or already welcomed.
+ * It never appears in front of log in or sign up.
  */
-export function shouldShowIntro(input: { seen: boolean; signedIn: boolean; search?: string; hash?: string }): boolean {
-  if (input.seen || input.signedIn) return false;
-  const carried = `${input.search || ""}&${(input.hash || "").replace(/^#/, "")}`;
-  if (/(^|[?&])(code|token|token_hash|access_token|refresh_token|type|error|error_description)=/.test(carried)) return false;
-  return true;
+export function introStep(input: {
+  signedIn: boolean; accountLoaded: boolean; setupDone: boolean; pending: boolean; seen: boolean;
+  pathname?: string; recovering?: boolean;
+}): IntroStep {
+  if (!input.signedIn || !input.accountLoaded || input.seen) return "none";
+  if (!input.setupDone) return input.pending ? "none" : "remember";
+  if (!input.pending || input.recovering) return "none";
+  if (INTRO_BLOCKED_PATHS.test(input.pathname || "")) return "none";
+  return "show";
 }
 
-export function readIntroSeen(): boolean {
-  try { return window.localStorage.getItem(INTRO_SEEN_KEY) === "1"; } catch { return false; }
-}
+const key = (kind: "pending" | "seen", userId: string) => `lansa.welcomeIntro.v2.${kind}.${userId}`;
+const read = (k: string) => { try { return window.localStorage.getItem(k) === "1"; } catch { return false; } };
+const write = (k: string) => { try { window.localStorage.setItem(k, "1"); } catch { /* private mode: the welcome is simply skipped */ } };
 
-export function markIntroSeen(): void {
-  try { window.localStorage.setItem(INTRO_SEEN_KEY, "1"); } catch { /* private mode: the intro simply shows again */ }
-}
+export const readIntroPending = (userId: string) => read(key("pending", userId));
+export const markIntroPending = (userId: string) => write(key("pending", userId));
+export const clearIntroPending = (userId: string) => { try { window.localStorage.removeItem(key("pending", userId)); } catch { /* nothing stored */ } };
+export const readIntroSeen = (userId: string) => read(key("seen", userId));
+export const markIntroSeen = (userId: string) => write(key("seen", userId));

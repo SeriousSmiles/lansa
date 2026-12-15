@@ -18,5 +18,5 @@
 - SeekerMenu, EmployerCompanyHub and MentorShell reuse AdminAccessButton with UnifiedAuthProvider's existing account check; keep /admin Guard and server policies authoritative so menu visibility never grants access or adds account queries.
 
 # Welcome intro
-- IntroGate wraps /login, /signup and /auth and shows WelcomeIntro once per device (localStorage) to signed-out visitors; who sees it, slide order and the slide-to-continue threshold live in welcomeIntroModel (tested), and email-link arrivals always skip it so confirmation and recovery never stall.
+- WelcomeIntroHost (inside BrowserRouter) shows WelcomeIntro once to a new member after setup finishes, never in front of /login, /signup or /auth; introStep in welcomeIntroModel (tested) decides from UnifiedAuthProvider state plus per-user localStorage flags, so existing members and recovery/email-link landings are never interrupted.
 - Intro screens advance only through SlideToContinue (drag past the threshold, or keyboard); its shared progress value drives the floating artwork, so keep new intro art inside IntroArt.

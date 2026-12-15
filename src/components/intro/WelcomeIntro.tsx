@@ -44,7 +44,7 @@ function IntroArt({ slide, progress }: { slide: IntroSlide; progress: MotionValu
   );
 }
 
-export default function WelcomeIntro({ onDone, onLogin }: { onDone: () => void; onLogin: () => void }) {
+export default function WelcomeIntro({ onDone }: { onDone: () => void }) {
   const [index, setIndex] = useState(0);
   const progress = useMotionValue(0);
   const calm = useReducedMotion();
@@ -70,7 +70,6 @@ export default function WelcomeIntro({ onDone, onLogin }: { onDone: () => void; 
       <div className="wi-frame">
         <header className="wi-top">
           <IntroLogo />
-          <button type="button" className="wi-login" onClick={onLogin}>Log in</button>
         </header>
 
         <AnimatePresence mode="wait" initial={false}>

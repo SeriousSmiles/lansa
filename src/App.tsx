@@ -83,7 +83,7 @@ import { NotificationProvider } from "./contexts/NotificationContext";
 import { Guard } from "./components/auth/Guard";
 const AdminLayout = lazy(() => import("./components/admin/AdminLayout").then((m) => ({ default: m.AdminLayout })));
 import { DefaultRoute } from "./components/auth/DefaultRoute";
-import { IntroGate } from "./components/intro/IntroGate";
+import { WelcomeIntroHost } from "./components/intro/WelcomeIntroHost";
 import { PasswordRecoveryRedirect } from "./components/auth/PasswordRecoveryRedirect";
 
 const queryClient = new QueryClient({
@@ -115,17 +115,18 @@ const App: React.FC = () => {
             <PasswordRecoveryRedirect />
             <EventIntentResolver />
             <PrivateQueryReset />
+            <WelcomeIntroHost />
             <AppShell>
               {/* Each screen is its own download, fetched when first opened. */}
               <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background"><LoadingSpinner /></div>}>
               <Routes>
                 {/* Public routes */}
                 <Route path="/" element={<DefaultRoute />} />
-                <Route path="/login" element={<IntroGate><Login /></IntroGate>} />
-                <Route path="/signup" element={<IntroGate><Signup /></IntroGate>} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<Signup />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
-                <Route path="/auth" element={<IntroGate><Login /></IntroGate>} />
+                <Route path="/auth" element={<Login />} />
                 <Route path="/auth/callback" element={<AuthCallback />} />
                 <Route path="/help" element={<Help />} />
                 <Route path="/privacy" element={<Privacy />} />

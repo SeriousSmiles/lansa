@@ -1,20 +1,34 @@
 import { describe, it, expect } from "vitest";
-import { INTRO_SLIDES, SLIDE_COMPLETE_AT, isSlideComplete, nextIntroStep, shouldShowIntro, slideProgress } from "./welcomeIntroModel";
+import { INTRO_SLIDES, SLIDE_COMPLETE_AT, isSlideComplete, introStep, nextIntroStep, slideProgress } from "./welcomeIntroModel";
+
+const base = { signedIn: true, accountLoaded: true, setupDone: true, pending: true, seen: false, pathname: "/dashboard" };
 
 describe("welcome intro: who sees it", () => {
-  it("shows to a first-time visitor who is not signed in", () => {
-    expect(shouldShowIntro({ seen: false, signedIn: false, search: "", hash: "" })).toBe(true);
-    expect(shouldShowIntro({ seen: false, signedIn: false, search: "?role=employer" })).toBe(true);
+  it("never appears in front of log in or sign up", () => {
+    expect(introStep({ ...base, signedIn: false, pathname: "/login" })).toBe("none");
+    expect(introStep({ ...base, signedIn: false, pathname: "/signup" })).toBe("none");
+    expect(introStep({ ...base, signedIn: false, setupDone: false, pending: false, pathname: "/auth" })).toBe("none");
   });
-  it("never shows again once seen, or to a signed-in member", () => {
-    expect(shouldShowIntro({ seen: true, signedIn: false })).toBe(false);
-    expect(shouldShowIntro({ seen: false, signedIn: true })).toBe(false);
+  it("notes a new account while it is still being set up, without showing anything", () => {
+    expect(introStep({ ...base, setupDone: false, pending: false, pathname: "/onboarding" })).toBe("remember");
+    expect(introStep({ ...base, setupDone: false, pending: true, pathname: "/onboarding" })).toBe("none");
   });
-  it("stays out of the way of email links that must finish first", () => {
-    expect(shouldShowIntro({ seen: false, signedIn: false, hash: "#access_token=abc&type=recovery" })).toBe(false);
-    expect(shouldShowIntro({ seen: false, signedIn: false, search: "?code=123" })).toBe(false);
-    expect(shouldShowIntro({ seen: false, signedIn: false, search: "?next=/x&token_hash=abc" })).toBe(false);
-    expect(shouldShowIntro({ seen: false, signedIn: false, hash: "#error=access_denied" })).toBe(false);
+  it("welcomes that new member once setup is finished", () => {
+    expect(introStep(base)).toBe("show");
+  });
+  it("leaves existing members who log in alone", () => {
+    expect(introStep({ ...base, pending: false })).toBe("none");
+  });
+  it("never shows twice, or before the account has loaded", () => {
+    expect(introStep({ ...base, seen: true })).toBe("none");
+    expect(introStep({ ...base, accountLoaded: false })).toBe("none");
+    expect(introStep({ ...base, accountLoaded: false, setupDone: false, pending: false })).toBe("none");
+  });
+  it("stays out of password recovery, email-link landings and the admin area", () => {
+    expect(introStep({ ...base, recovering: true })).toBe("none");
+    expect(introStep({ ...base, pathname: "/reset-password" })).toBe("none");
+    expect(introStep({ ...base, pathname: "/auth/callback" })).toBe("none");
+    expect(introStep({ ...base, pathname: "/admin/users" })).toBe("none");
   });
 });
 

@@ -3325,7 +3325,7 @@ textarea.mn-input { resize: vertical; min-height: 110px; line-height: 1.45; }
   }
 }
 
-/* === Welcome intro (.wi-*): three branded screens shown once before sign-in or sign-up === */
+/* === Welcome intro (.wi-*): three branded screens shown once to a new member after account setup === */
 .wi { --wi-bg-a: 236 64% 20%; --wi-bg-b: 236 64% 27%; --wi-ink: 0 0% 100%; --wi-accent: 38 100% 66%; --wi-btn: 38 100% 66%; --wi-btn-ink: 236 64% 20%; --wi-knob: 44 100% 84%;
   position: fixed; inset: 0; z-index: 60; overflow: hidden; color: hsl(var(--wi-ink)); font-family: 'Public Sans', sans-serif;
   background: linear-gradient(180deg, hsl(var(--wi-bg-a)), hsl(var(--wi-bg-b))); transition: background .45s ease, color .45s ease; }
