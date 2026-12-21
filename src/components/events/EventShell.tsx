@@ -16,7 +16,7 @@ export function EventShell(p: { title: string; host?: string | null; welcome?: s
   if (mark) return (
     <div className={`ev-root ev-marked ev-accent-${p.accent || 'orange'}${brand ? ' has-brand' : ''}${p.bare ? ' ev-bare' : ''} ${p.className || ''}`} style={style}>
       <section className={`ll-stage${p.compact ? ' is-compact' : ''}${p.bare ? ' is-bare' : ''}`}>
-        {!p.bare && <div className="ll-plate"><img src={mark.src} alt={mark.alt} width={484} height={195} /></div>}
+        {!p.bare && <div className="ll-plate"><img src={mark.src} alt={mark.alt} width={797} height={192} /></div>}
         <div className="ll-photo" aria-hidden="true"><img src={p.cover || campusEvening.url} alt="" /></div>
         <div className="ll-spacer" />
         {p.bare ? <h1 className="sr-only">{p.title}</h1> : (
