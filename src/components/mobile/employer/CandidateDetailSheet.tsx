@@ -3,10 +3,12 @@ import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from '@/compone
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MapPin, Briefcase, GraduationCap, Award, Globe, X, Sparkles, BadgeCheck } from 'lucide-react';
+import { MapPin, Briefcase, GraduationCap, Award, Globe, X, Sparkles } from 'lucide-react';
 import type { DiscoveryProfile } from '@/services/discoveryService';
 import type { SwipeDirection } from '@/services/swipeService';
 import { matchSummaryService } from '@/services/matchSummaryService';
+import { CertSeals } from '@/components/common/CertSeals';
+import { sealsFor, CERT_SECTOR_LABEL } from '@/components/common/certSealModel';
 import { CandidateActions } from './CandidateActions';
 import { initials, skillNames } from './mobileDiscoveryModel';
 
@@ -22,6 +24,7 @@ export function CandidateDetailSheet({ open, onOpenChange, profile, onAction, us
   }, [open, profile, userId]);
   if (!profile) return null;
   const skills = skillNames(profile);
+  const seals = sealsFor(profile.isCertified, profile.certSectors);
   return <Drawer open={open} onOpenChange={value => { if (!disabled) onOpenChange(value); }} shouldScaleBackground={false}>
     <DrawerContent className="employer-theme discovery-sheet discovery-detail-sheet">
       <div className="flex items-center justify-between px-5 py-2 border-b border-border shrink-0">
@@ -30,8 +33,9 @@ export function CandidateDetailSheet({ open, onOpenChange, profile, onAction, us
       <DrawerDescription className="sr-only">Professional background and qualifications of {profile.name}.</DrawerDescription>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">
         <div className="flex items-start gap-4 mb-6"><Avatar className="h-20 w-20 rounded-xl shrink-0"><AvatarImage src={profile.profile_image} alt="" className="object-cover object-[center_25%]" /><AvatarFallback className="bg-primary/10 text-primary font-bold text-2xl rounded-xl">{initials(profile.name)}</AvatarFallback></Avatar>
-          <div className="min-w-0"><DrawerTitle className="text-2xl break-words">{profile.name}</DrawerTitle><p className="text-sm mt-1">{profile.title}</p>{profile.location && <p className="text-xs text-muted-foreground mt-2 flex gap-1"><MapPin size={14} className="shrink-0" />{profile.location}</p>}{profile.isCertified && <p className="text-xs text-primary mt-2 flex items-center gap-1"><BadgeCheck size={14} />Lansa certified</p>}</div>
+          <div className="min-w-0"><DrawerTitle className="text-2xl break-words">{profile.name}</DrawerTitle><p className="text-sm mt-1">{profile.title}</p>{profile.location && <p className="text-xs text-muted-foreground mt-2 flex gap-1"><MapPin size={14} className="shrink-0" />{profile.location}</p>}{seals.length > 0 && <p className="text-xs font-semibold mt-2 flex items-center gap-1.5"><CertSeals seals={seals} size={18} />LANSA certified</p>}</div>
         </div>
+        {seals.length > 0 && <Section title="Certification"><div className="cd-certifications" data-testid="candidate-certifications">{seals.map(seal => <div key={seal}><CertSeals seals={[seal]} size={30} /><span>{seal === 'general' ? 'LANSA certified' : CERT_SECTOR_LABEL[seal]}<small>{seal === 'general' ? 'Verified certification' : 'Exam passed'}</small></span></div>)}</div></Section>}
         {userId && <Section title="Why this match" icon={<Sparkles size={17} />}><p className="text-sm text-muted-foreground leading-relaxed">{insight || 'Reviewing professional strengths…'}</p></Section>}
         {profile.about_text && <Section title="About"><p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{profile.about_text}</p></Section>}
         {Boolean(profile.experiences?.length) && <Section title="Experience" icon={<Briefcase size={17} />}><div className="space-y-4">{profile.experiences?.map((e, i) => <div key={i} className="border-l-2 border-primary/25 pl-3"><h4 className="text-sm font-semibold">{e.title}</h4>{e.subtitle && <p className="text-sm text-muted-foreground">{e.subtitle}</p>}<p className="text-xs text-muted-foreground mt-1">{e.period}</p>{e.description && <p className="text-sm leading-relaxed mt-2 whitespace-pre-line">{e.description}</p>}</div>)}</div></Section>}
