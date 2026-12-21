@@ -12,7 +12,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { EventShell } from '@/components/events/EventShell';
 import { EventQuestionField } from '@/components/events/EventQuestionField';
 import { claimRsvpDraft, discardRsvpDraft, fetchCampaignBySlug, fetchHostName, fetchMyRegistration, registerForEvent, saveRsvpDraft, sendPassEmail } from '@/lib/events/eventService';
-import { rememberEvent } from '@/lib/events/eventReturn';
+import { forgetEventReturn, rememberEvent } from '@/lib/events/eventReturn';
 import { cleanAnswers, draftKey, orgStepText, roleText, draftUsableBy, guestSteps, questionsFor, sanitizeDraft, validateAnswers, type EventDraft, type GuestRole } from '@/lib/events/eventModel';
 
 export function useSession() {
@@ -109,6 +109,7 @@ export default function EventCampaign() {
     const id = user?.user_metadata?.event_intent?.draft;
     if (typeof id === 'string') discardRsvpDraft(id).catch(() => {});
     clearIntent();
+    forgetEventReturn(); // booked: account setup later ends in LANSA, not back here
     if (regId) sendPassEmail(regId).catch(() => {}); // fast path; the server outbox also delivers it
     // First RSVP: welcome on the card page (pass one tap away). Returning holders go straight to their pass.
     navigate(created ? `/e/${slug}/card?welcome=1` : `/e/${slug}/pass`, { replace: true });
@@ -134,7 +135,7 @@ export default function EventCampaign() {
   useEffect(() => {
     if (!ev || !user || !confirmed || !adopted || finishing.current) return;
     if (draft.ready && draft.role && draft.first && draft.last) { finish(draft); return; }
-    fetchMyRegistration(ev.id, user.id).then((r) => { if (r) { clearIntent(); navigate(`/e/${slug}/pass`, { replace: true }); } }).catch(() => {});
+    fetchMyRegistration(ev.id, user.id).then((r) => { if (r) { clearIntent(); forgetEventReturn(); navigate(`/e/${slug}/pass`, { replace: true }); } }).catch(() => {});
   }, [ev, user, confirmed, adopted, draft.ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isLoading || session === undefined || !adopted) return <EventShell title="" visual="plain" compact><div className="ev-card ev-center"><Loader2 className="h-6 w-6 animate-spin" /></div></EventShell>;

@@ -13,6 +13,8 @@ import { loadAnswers, saveDraft, readSignupIntent, clearSignupIntent, type Draft
 import { FLOW_VERSION, shouldAutoCompleteLegacy, type OnboardingIntent } from "@/components/onboarding/carousel/onboardingFlowModel";
 import { getRoleHomePath } from "@/utils/roleRoutes";
 import { afterSetupPath } from "@/lib/events/eventReturn";
+import { fetchMyLatestRsvp } from "@/lib/events/eventService";
+import { seedCompanyName, setupHintFromRsvp, type RsvpForSetup } from "@/lib/events/eventSetupHint";
 
 const INVITE_KEY = 'lansa.invite_token';
 
@@ -27,6 +29,7 @@ export default function Onboarding() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [draft, setDraft] = useState<DraftInputs | null>(null);
   const [intent, setIntent] = useState<OnboardingIntent | null>(null);
+  const [rsvp, setRsvp] = useState<RsvpForSetup>(null);
   const [choosing, setChoosing] = useState(false);
   const [choiceError, setChoiceError] = useState<string | null>(null);
   const finishing = useRef(false);
@@ -53,8 +56,10 @@ export default function Onboarding() {
     (async () => {
       setLoading(true); setLoadError(null);
       try {
-        const row = await loadAnswers(user.id);
+        // An RSVP made before setup only shapes the first card; setup still works if it can't be read.
+        const [row, booked] = await Promise.all([loadAnswers(user.id), fetchMyLatestRsvp(user.id).catch(() => null)]);
         if (!alive) return;
+        setRsvp(booked);
         const inputs = row?.onboarding_inputs || null;
         // Legacy seekers stuck after choosing a career path complete as before;
         // an open multi-step draft never does.
@@ -79,12 +84,18 @@ export default function Onboarding() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, attempt]);
 
+  const signupHint = () => {
+    const meta = (user as any)?.user_metadata?.signup_intent;
+    return setupHintFromRsvp(rsvp, readSignupIntent() || (meta === "job_seeker" || meta === "employer" ? meta : null));
+  };
+
   const choose = async (i: OnboardingIntent) => {
     if (!user?.id || choosing) return;
     setChoosing(true); setChoiceError(null);
     try {
       // Starting a role resets the step but keeps any typed company details.
-      const next = await saveDraft(user.id, draft, { user_intent: i, step: undefined, flow_version: FLOW_VERSION });
+      const company = i === 'create_org' || i === 'join_org' ? seedCompanyName(draft?.company, signupHint().company) : draft?.company;
+      const next = await saveDraft(user.id, draft, { user_intent: i, step: undefined, flow_version: FLOW_VERSION, ...(company ? { company } : {}) });
       setDraft(next); setIntent(i);
     } catch {
       setChoiceError('That didn’t save. Try again.');
@@ -115,9 +126,8 @@ export default function Onboarding() {
 
   let body: JSX.Element;
   if (!intent) {
-    const meta = (user as any)?.user_metadata?.signup_intent;
-    const hint = readSignupIntent() || (meta === "job_seeker" || meta === "employer" ? meta : null);
-    body = <RoleChoice initial={hint === 'job_seeker' ? 'job_seeker' : null} employerHint={hint === 'employer'} busy={choosing} error={choiceError} onSelect={choose} />;
+    const hint = signupHint();
+    body = <RoleChoice initial={hint.initial} employerHint={hint.employerHint} lead={hint.lead} busy={choosing} error={choiceError} onSelect={choose} />;
   } else if (intent === 'job_seeker') {
     body = <SeekerFlow {...flowProps} onFinish={finish('job_seeker')} />;
   } else if (intent === 'create_org') {

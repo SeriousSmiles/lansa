@@ -28,6 +28,14 @@ export async function fetchMyRegistration(campaignId: string, userId: string): P
   return data as MyRegistration | null;
 }
 
+/** The signed-in person's most recent RSVP (own rows only), used to shape account setup after an event. */
+export async function fetchMyLatestRsvp(userId: string): Promise<{ guest_role: GuestRole; organization_name: string | null } | null> {
+  const { data, error } = await supabase.from('event_registrations')
+    .select('guest_role, organization_name').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  return data as { guest_role: GuestRole; organization_name: string | null } | null;
+}
+
 export async function registerForEvent(input: { slug: string; role: GuestRole; first: string; last: string; org: string; answers: Answers }) {
   const { data, error } = await supabase.rpc('register_for_event', {
     p_slug: input.slug, p_role: input.role, p_first_name: input.first, p_last_name: input.last,

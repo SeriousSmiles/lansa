@@ -191,7 +191,7 @@ export function JoinCompanyFlow({ userId, draft, setDraft, onChangeRole, onFinis
   const { refreshOrganization } = useOrganization();
   const [step, setStep] = useState(() => inviteToken ? 'invite' : resumeStep('join_org', draft?.step, { requestSent: !!draft?.join_request_sent }));
   const [dir, setDir] = useState<1 | -1>(1);
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(() => draft?.company?.name || '');
   const [results, setResults] = useState<Organization[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [selected, setSelected] = useState<Organization | null>(null);

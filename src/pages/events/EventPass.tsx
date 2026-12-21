@@ -8,7 +8,7 @@ import { eventAppAction } from '@/lib/events/eventAppAction';
 import { Button } from '@/components/ui/button';
 import { roleText } from '@/lib/events/eventModel';
 import { AddToCalendar, EventDetails } from '@/components/events/EventDetails';
-import { enterLansaFromEvent, rememberEvent } from '@/lib/events/eventReturn';
+import { enterLansaFromEvent, forgetEventReturn, rememberEvent } from '@/lib/events/eventReturn';
 import { EventShell } from '@/components/events/EventShell';
 import { EventJourneyCard } from '@/components/events/journey/EventJourney';
 import { EventUnavailable, useSession } from './EventCampaign';
@@ -23,7 +23,6 @@ export default function EventPass() {
   const qc = useQueryClient();
   const user = session?.user;
   const auth = useUnifiedAuth();
-  const appAction = eventAppAction(auth);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const { data: ev, isLoading } = useQuery({ queryKey: ['event', slug], queryFn: () => fetchCampaignBySlug(slug) });
@@ -34,7 +33,9 @@ export default function EventPass() {
     refetchInterval: (q) => (['pending', 'sending'].includes((q.state.data as any)?.email_status) ? 3000 : false),
   });
   const { data: card } = useQuery({ queryKey: ['event-card', user?.id, reg?.id], queryFn: () => fetchMyCard(reg!.id), enabled: !!reg });
-  useEffect(() => { rememberEvent(slug); }, [slug]);
+  // No pass yet: setup started from here should end back on this event. With a pass, setup ends in LANSA.
+  useEffect(() => { if (reg) forgetEventReturn(); else if (!regLoading) rememberEvent(slug); }, [slug, reg?.id, regLoading]); // eslint-disable-line react-hooks/exhaustive-deps
+  const appAction = eventAppAction({ ...auth, rsvpRole: reg?.guest_role });
   const [qr, setQr] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
   useEffect(() => {

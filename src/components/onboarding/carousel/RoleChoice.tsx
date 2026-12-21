@@ -5,10 +5,10 @@ import { MiniProfileCard, MiniCompanyCard } from "./Previews";
 import type { OnboardingIntent } from "./onboardingFlowModel";
 import heroImg from "@/assets/landing/people/p1-couch-phone.jpg";
 
-type Props = { initial: OnboardingIntent | null; employerHint: boolean; busy: boolean; error: string | null; onSelect: (i: OnboardingIntent) => void };
+type Props = { initial: OnboardingIntent | null; employerHint: boolean; lead?: string; busy: boolean; error: string | null; onSelect: (i: OnboardingIntent) => void };
 
 /** First card: one choice, a visibly different preview for each role. */
-export function RoleChoice({ initial, employerHint, busy, error, onSelect }: Props) {
+export function RoleChoice({ initial, employerHint, lead, busy, error, onSelect }: Props) {
   const [v, setV] = useState<OnboardingIntent | null>(initial);
   const opts: { value: OnboardingIntent; label: string; detail: string; icon: JSX.Element }[] = [
     { value: 'job_seeker', label: 'I’m looking for work', detail: 'Build a professional card employers can find', icon: <Briefcase className="h-5 w-5" /> },
@@ -22,7 +22,7 @@ export function RoleChoice({ initial, employerHint, busy, error, onSelect }: Pro
 
   return (
     <CarouselFrame stepKey="role" direction={1} media={v ? undefined : heroImg} eyebrow="Welcome to LANSA" title="What brings you here?"
-      lead="Pick one. You’ll set it up in a few short steps." aside={preview} busy={busy} error={error}
+      lead={lead || "Pick one. You’ll set it up in a few short steps."} aside={preview} busy={busy} error={error}
       nextDisabled={!v} onNext={() => v && onSelect(v)} nextLabel="Continue">
       <div className="ob-choices" role="radiogroup" aria-label="What brings you here">
         {ordered.map((o) => (

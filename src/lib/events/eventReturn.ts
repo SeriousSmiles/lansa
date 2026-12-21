@@ -28,10 +28,13 @@ export function peekEventReturn(now = Date.now()): string | null {
   try { return pendingEventReturn(localStorage.getItem(EVENT_RETURN_KEY), now); } catch { return null; }
 }
 
-/** An explicit app entry from a pass is not setup undertaken to finish an RSVP. */
-export function enterLansaFromEvent() {
+/** Once the booking exists there is nothing to return to: setup then ends in LANSA. */
+export function forgetEventReturn() {
   try { localStorage.removeItem(EVENT_RETURN_KEY); } catch { /* private mode */ }
 }
+
+/** An explicit app entry from a pass is not setup undertaken to finish an RSVP. */
+export const enterLansaFromEvent = forgetEventReturn;
 
 /** Where a finished account setup should land: the remembered event once, otherwise the usual home. */
 export function afterSetupPath(fallback: string, now = Date.now()): string {
