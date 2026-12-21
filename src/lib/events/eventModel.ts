@@ -136,7 +136,8 @@ const RESUME_PATHS = new Set(['/', '/auth', '/auth/callback', '/login', '/signup
  * Internal-only return path for a confirmed user with a pending event intent (from their own auth metadata).
  * Returns null for everyone else so standard routing is untouched.
  */
-export function resolveEventReturn(o: { pathname: string; confirmed: boolean; intent: unknown }): string | null {
+export function resolveEventReturn(o: { pathname: string; confirmed: boolean; intent: unknown; eventAppEntry?: boolean }): string | null {
+  if (o.eventAppEntry) return null;
   if (!o.confirmed || !o.intent || typeof o.intent !== 'object') return null;
   const slug = (o.intent as any).slug;
   if (!isSafeSlug(slug)) return null;

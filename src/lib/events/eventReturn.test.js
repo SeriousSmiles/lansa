@@ -1,10 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import { pendingEventReturn, companyRsvpDraft, EVENT_RETURN_TTL_MS } from './eventReturn.ts';
+import { pendingEventReturn, companyRsvpDraft, EVENT_RETURN_TTL_MS, EVENT_RETURN_KEY, rememberEvent, enterLansaFromEvent, afterSetupPath } from './eventReturn.ts';
 
 const NOW = 1_800_000_000_000;
 const stored = (slug, ago) => JSON.stringify({ slug, at: NOW - ago });
 
 describe('returning to the event after account setup', () => {
+  test('explicit LANSA entry ends company setup in the workspace, not back on the pass', () => {
+    const previous = globalThis.localStorage;
+    const values = new Map();
+    globalThis.localStorage = { getItem: (k) => values.get(k) ?? null, setItem: (k, v) => values.set(k, v), removeItem: (k) => values.delete(k) };
+    try {
+      rememberEvent('konekta', NOW);
+      expect(values.has(EVENT_RETURN_KEY)).toBe(true);
+      enterLansaFromEvent();
+      expect(afterSetupPath('/employer-dashboard', NOW)).toBe('/employer-dashboard');
+      rememberEvent('konekta', NOW);
+      expect(afterSetupPath('/employer-dashboard', NOW)).toBe('/e/konekta');
+      expect(afterSetupPath('/employer-dashboard', NOW)).toBe('/employer-dashboard');
+    } finally { globalThis.localStorage = previous; }
+  });
   test('a recently opened event is where setup ends', () => {
     expect(pendingEventReturn(stored('konekta', 60_000), NOW)).toBe('/e/konekta');
   });

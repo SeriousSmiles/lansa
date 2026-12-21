@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, ChevronRight, X } from 'lucide-react';
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
 import { JOURNEY_COPY, shouldInvite } from '@/lib/events/eventJourneyModel';
+import { enterLansaFromEvent } from '@/lib/events/eventReturn';
 import { useEventJourney } from './useEventJourney';
 import businessPhoto from '@/assets/journey/journey-business-handshake.jpg.asset.json';
 import seekerPhoto from '@/assets/journey/journey-seeker-cv.jpg.asset.json';
@@ -24,7 +25,7 @@ export function EventJourneyCard({ onLater }: { onLater?: () => void }) {
       <p className="jr-eyebrow">{copy.eyebrow}</p>
       <h2 className="jr-title">{copy.title}</h2>
       <p className="jr-body">{copy.body}</p>
-      <Link className="jr-cta" to="/onboarding">{copy.cta}<ChevronRight className="h-4 w-4 shrink-0" /></Link>
+      <Link className="jr-cta" to="/onboarding" state={{ eventAppEntry: true }} onClick={enterLansaFromEvent}>{copy.cta}<ChevronRight className="h-4 w-4 shrink-0" /></Link>
     </aside>
   );
 

@@ -8,7 +8,7 @@ import { eventAppAction } from '@/lib/events/eventAppAction';
 import { Button } from '@/components/ui/button';
 import { roleText } from '@/lib/events/eventModel';
 import { AddToCalendar, EventDetails } from '@/components/events/EventDetails';
-import { rememberEvent } from '@/lib/events/eventReturn';
+import { enterLansaFromEvent, rememberEvent } from '@/lib/events/eventReturn';
 import { EventShell } from '@/components/events/EventShell';
 import { EventJourneyCard } from '@/components/events/journey/EventJourney';
 import { EventUnavailable, useSession } from './EventCampaign';
@@ -67,7 +67,7 @@ export default function EventPass() {
   return shell(
     <>
       <nav className="ev-pass-account" aria-label="LANSA account">
-        {!auth.loading && auth.user?.id === user.id && <Button asChild variant="outline" className="ev-pass-app"><Link to={appAction.to} className="flex min-h-11 items-center gap-2">{appAction.label}<ChevronRight className="h-4 w-4 shrink-0" /></Link></Button>}
+        {!auth.loading && auth.user?.id === user.id && <Button asChild variant="outline" className="ev-pass-app"><Link to={appAction.to} state={{ eventAppEntry: true }} onClick={enterLansaFromEvent} className="flex min-h-11 items-center gap-2">{appAction.label}<ChevronRight className="h-4 w-4 shrink-0" /></Link></Button>}
         <Button type="button" variant="ghost" className="ev-pass-signout" onClick={signOut} disabled={signingOut}>
           {signingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />} Sign out
         </Button>

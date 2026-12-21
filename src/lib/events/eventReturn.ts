@@ -28,10 +28,15 @@ export function peekEventReturn(now = Date.now()): string | null {
   try { return pendingEventReturn(localStorage.getItem(EVENT_RETURN_KEY), now); } catch { return null; }
 }
 
+/** An explicit app entry from a pass is not setup undertaken to finish an RSVP. */
+export function enterLansaFromEvent() {
+  try { localStorage.removeItem(EVENT_RETURN_KEY); } catch { /* private mode */ }
+}
+
 /** Where a finished account setup should land: the remembered event once, otherwise the usual home. */
 export function afterSetupPath(fallback: string, now = Date.now()): string {
   const to = peekEventReturn(now);
-  try { localStorage.removeItem(EVENT_RETURN_KEY); } catch { /* ignore */ }
+  enterLansaFromEvent();
   return to || fallback;
 }
 

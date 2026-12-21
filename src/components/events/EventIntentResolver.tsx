@@ -11,11 +11,11 @@ import { resolveEventReturn } from '@/lib/events/eventModel';
 export function EventIntentResolver() {
   const { session } = useUnifiedAuth();
   const user = session?.user;
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
-    const to = resolveEventReturn({ pathname, confirmed: !!user?.email_confirmed_at, intent: user?.user_metadata?.event_intent });
+    const to = resolveEventReturn({ pathname, confirmed: !!user?.email_confirmed_at, intent: user?.user_metadata?.event_intent, eventAppEntry: state?.eventAppEntry === true });
     if (to) navigate(to, { replace: true });
-  }, [user, pathname, navigate]);
+  }, [user, pathname, state, navigate]);
   return null;
 }

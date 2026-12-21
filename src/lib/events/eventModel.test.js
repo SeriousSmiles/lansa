@@ -56,6 +56,10 @@ describe('event return resolver', () => {
     expect(resolveEventReturn({ pathname: '/', confirmed: false, intent })).toBeNull();
     expect(resolveEventReturn({ pathname: '/jobs', confirmed: true, intent })).toBeNull();
   });
+  test('explicit entry from a pass is not overridden by an old RSVP intent', () => {
+    expect(resolveEventReturn({ pathname: '/onboarding', confirmed: true, intent, eventAppEntry: true })).toBeNull();
+    expect(resolveEventReturn({ pathname: '/employer-dashboard', confirmed: true, intent, eventAppEntry: true })).toBeNull();
+  });
   test('only accepts safe internal slugs', () => {
     for (const slug of ['//evil.com', 'https://x', '../admin', 'KONEKTA', 'a/b', '', '-x']) {
       expect(resolveEventReturn({ pathname: '/', confirmed: true, intent: { slug } })).toBeNull();
