@@ -9,6 +9,8 @@ import { CarouselFrame, Field, ChoiceList } from "./CarouselFrame";
 import { MiniProfileCard } from "./Previews";
 import { saveDraft, type DraftInputs } from "./onboardingDraftService";
 import { afterSetupPath, peekEventReturn } from "@/lib/events/eventReturn";
+import { fillBlanks, type SetupPrefill } from "@/lib/events/eventSetupHint";
+import { Info } from "lucide-react";
 import { SEEKER_STEPS, progressFor, resumeStep, validateSeekerIdentity, validateSkills, addSkill, seekerVisibilitySummary, validateProfilePhoto, type Errors } from "./onboardingFlowModel";
 import introImg from "@/assets/landing/people/p7-blazer-laptop.jpg";
 import doneImg from "@/assets/landing/people/p3-desk-certificate.jpg";
@@ -29,14 +31,17 @@ type Props = {
   setDraft: (d: DraftInputs) => void;
   onChangeRole: () => void;
   onFinish: (name: { first: string; last: string }) => Promise<void>;
+  /** Details from an event RSVP or connection card, offered once for the person to confirm or edit. */
+  prefill?: SetupPrefill;
 };
 
-export function SeekerFlow({ userId, draft, setDraft, onChangeRole, onFinish }: Props) {
+export function SeekerFlow({ userId, draft, setDraft, onChangeRole, onFinish, prefill }: Props) {
   const navigate = useNavigate();
   const [step, setStep] = useState<string>(() => resumeStep('job_seeker', draft?.step));
   const [dir, setDir] = useState<1 | -1>(1);
   const [p, setP] = useState<Profile>(EMPTY);
   const [loaded, setLoaded] = useState(false);
+  const [fromEvent, setFromEvent] = useState<string[]>([]);
   const [errors, setErrors] = useState<Errors>({});
   const [saveError, setSaveError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -74,6 +79,11 @@ export function SeekerFlow({ userId, draft, setDraft, onChangeRole, onFinish }: 
     if (error) { setSaveError('We could not load your profile. Check your connection and try again.'); return; }
     const d: any = data || {};
     let first = d.first_name || '', last = d.last_name || '';
+    // What they typed on their event RSVP or connection card comes first; they confirm or edit it on the next card.
+    const offered = fillBlanks({ first_name: first, last_name: last, title: d.title || '', profile_image: d.profile_image || '' },
+      { first_name: !first && !last ? prefill?.first : '', last_name: !first && !last ? prefill?.last : '', title: prefill?.headline, profile_image: prefill?.photo });
+    first = offered.value.first_name; last = offered.value.last_name;
+    setFromEvent(offered.filled as string[]);
     if (!first && !last) {
       const { data: u } = await supabase.auth.getUser();
       first = u.user?.user_metadata?.first_name || '';
@@ -81,7 +91,7 @@ export function SeekerFlow({ userId, draft, setDraft, onChangeRole, onFinish }: 
     }
     setP({
       ...EMPTY, ...Object.fromEntries(Object.entries(d).filter(([, v]) => v !== null)),
-      first_name: first, last_name: last,
+      first_name: first, last_name: last, title: offered.value.title, profile_image: offered.value.profile_image || null,
       skills: Array.isArray(d.skills) ? d.skills : [],
       experiences: Array.isArray(d.experiences) ? d.experiences : [],
       education: Array.isArray(d.education) ? d.education : [],
@@ -145,11 +155,12 @@ export function SeekerFlow({ userId, draft, setDraft, onChangeRole, onFinish }: 
       const submit = () => {
         const e = validateSeekerIdentity({ firstName: p.first_name, lastName: p.last_name, title: p.title });
         setErrors(e); if (Object.keys(e).length) return;
-        go('goal', { first_name: p.first_name.trim(), last_name: p.last_name.trim(), name: fullName, title: p.title.trim(), location: p.location.trim() || null } as any);
+        go('goal', { first_name: p.first_name.trim(), last_name: p.last_name.trim(), name: fullName, title: p.title.trim(), location: p.location.trim() || null, ...(fromEvent.includes('profile_image') && p.profile_image ? { profile_image: p.profile_image } : {}) } as any);
       };
       return (
         <CarouselFrame {...common} aside={preview} title="Who should employers meet?" lead="Your headline is the first line under your name." onBack={() => back('stage')} onNext={submit}>
           <form className="ob-form" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
+            {fromEvent.length > 0 && <p className="ob-note is-info" role="status"><Info className="h-4 w-4" aria-hidden="true" /><span>We filled in what you gave for your event. Check it and change anything you like.</span></p>}
             <div className="flex items-center gap-3">
               <button type="button" className="ee-secondary" onClick={() => photoInput.current?.click()} disabled={photoBusy} aria-describedby={photoError ? 'ob-photo-err' : 'ob-photo-hint'}>
                 {photoBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Camera className="h-4 w-4" aria-hidden="true" />}

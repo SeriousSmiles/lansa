@@ -9,7 +9,7 @@ import { BIO_MAX, DISPLAY_NAME_MAX, MENTOR_TYPES, mentorTypeLabel, validateMento
 import setupArt from "@/assets/illustrations/mentor-setup.webp";
 
 type Saved = { display_name?: string; mentor_type?: MentorType; bio?: string; plan?: MentorTier };
-type Props = { userId: string; draft: DraftInputs | null; setDraft: (d: DraftInputs) => void; onChangeRole: () => void; onComplete: (upgrade: MentorTier | null) => Promise<void> | void };
+type Props = { userId: string; draft: DraftInputs | null; setDraft: (d: DraftInputs) => void; onChangeRole: () => void; suggestedName?: string; onComplete: (upgrade: MentorTier | null) => Promise<void> | void };
 
 const TYPE_ICON = { teacher: <GraduationCap className="h-5 w-5" />, coach: <Compass className="h-5 w-5" />, organization: <Users className="h-5 w-5" /> };
 const planDetail = (t: MentorTier) => {
@@ -19,11 +19,11 @@ const planDetail = (t: MentorTier) => {
 };
 
 /** Mentor setup in the shared carousel: who you are, what you teach, and a plan to start on. */
-export function MentorOnboarding({ userId, draft, setDraft, onChangeRole, onComplete }: Props) {
+export function MentorOnboarding({ userId, draft, setDraft, onChangeRole, suggestedName, onComplete }: Props) {
   const saved = ((draft as any)?.mentor || {}) as Saved;
   const [step, setStep] = useState<string>(() => resumeStep("mentor", draft?.step));
   const [dir, setDir] = useState<1 | -1>(1);
-  const [name, setName] = useState(saved.display_name || "");
+  const [name, setName] = useState(saved.display_name || (suggestedName || "").slice(0, DISPLAY_NAME_MAX));
   const [type, setType] = useState<MentorType>(saved.mentor_type || "teacher");
   const [bio, setBio] = useState(saved.bio || "");
   const [plan, setPlan] = useState<MentorTier>(saved.plan || "free");
@@ -90,7 +90,7 @@ export function MentorOnboarding({ userId, draft, setDraft, onChangeRole, onComp
       return (
         <CarouselFrame {...common} aside={preview} title="Who is teaching?" lead="This is how members see you next to your lessons." onBack={() => back(prev(step))} onNext={submit}>
           <form className="ob-form" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
-            <Field id="mo-name" label="Display name" error={nameError || undefined} hint="Your own name, or the name of your school or team">
+            <Field id="mo-name" label="Display name" error={nameError || undefined} hint={suggestedName && name === suggestedName ? "Filled in from your event RSVP. Keep it or change it." : "Your own name, or the name of your school or team"}>
               <input id="mo-name" className="ob-input" autoComplete="name" maxLength={DISPLAY_NAME_MAX} value={name} aria-invalid={!!nameError} aria-describedby={nameError ? "mo-name-err" : undefined} onChange={(e) => { setName(e.target.value); if (nameError) setNameError(null); }} />
             </Field>
             <ChoiceList name="Kind of mentor" value={type} onChange={(v) => setType(v as MentorType)} options={MENTOR_TYPES.map((t) => ({ value: t.value, label: t.label, detail: t.detail, icon: TYPE_ICON[t.value] }))} />

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test';
-import { resumeStep, progressFor, isSwipeable, shouldAutoCompleteLegacy, sanitizeDraft, validateSeekerIdentity, validateSkills, validateCompanyName, validateWebsite, seekerVisibilitySummary, validateProfilePhoto, addSkill, FLOW_VERSION } from './onboardingFlowModel';
+import { resumeStep, progressFor, isSwipeable, shouldAutoCompleteLegacy, sanitizeDraft, validateSeekerIdentity, validateSkills, validateCompanyName, validateWebsite, seekerVisibilitySummary, validateProfilePhoto, addSkill, FLOW_VERSION, companyNameCheck, canContinueWithName, normalizeCompanyName } from './onboardingFlowModel';
 
 describe('onboarding flow rules', () => {
   it('open v2 seeker draft is not auto-completed from career_path alone', () => {
@@ -59,5 +59,27 @@ describe('onboarding flow rules', () => {
     expect(validateProfilePhoto({ type: 'image/png', size: 1000 })).toBeNull();
     expect(validateProfilePhoto({ type: 'application/pdf', size: 1000 })).toBeTruthy();
     expect(validateProfilePhoto({ type: 'image/jpeg', size: 6 * 1024 * 1024 })).toBeTruthy();
+  });
+});
+
+describe('company name must be free', () => {
+  const lansa = { id: '1', name: 'Lansa' }, labs = { id: '2', name: 'Lansa Labs' };
+  it('an exact match, ignoring capitals and extra spaces, is taken', () => {
+    const r = companyNameCheck('  LANSA ', [labs, lansa]);
+    expect(r.state).toBe('taken'); expect(r.taken).toBe(lansa); expect(r.similar).toEqual([labs]);
+    expect(normalizeCompanyName('Blue   Bay  Hotel')).toBe('blue bay hotel');
+  });
+  it('near matches are shown but the name is still free', () => {
+    expect(companyNameCheck('Lans', [lansa, labs]).state).toBe('similar');
+    expect(companyNameCheck('Blue Bay Hotel', []).state).toBe('free');
+    expect(companyNameCheck('L', [lansa]).state).toBe('empty');
+  });
+  it('the step cannot continue with a taken name or before the check for this name finished', () => {
+    expect(canContinueWithName('Lansa', { for: 'lansa', state: 'taken' })).toBe(false);
+    expect(canContinueWithName('Lansa', null)).toBe(false);
+    expect(canContinueWithName('Lansa Two', { for: 'lansa', state: 'free' })).toBe(false);
+    expect(canContinueWithName('Lansa Two', { for: 'lansa two', state: 'free' })).toBe(true);
+    expect(canContinueWithName('Lansa Labs Curaçao', { for: 'lansa labs curaçao', state: 'similar' })).toBe(true);
+    expect(canContinueWithName('', { for: '', state: 'free' })).toBe(false);
   });
 });

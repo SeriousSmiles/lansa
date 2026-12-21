@@ -889,6 +889,17 @@
 .ob-eyebrow { color: hsl(14 90% 52%); letter-spacing: .01em; }
 .ob-choice, .ob-input, .ob-search, .ob-chip, .ob-seg, .ob-note, .ob-upload, .ob-verify, .ob-root .ee-group { background: hsl(0 0% 100%); border: 1px solid hsl(var(--ob-line)); box-shadow: var(--ob-lift); }
 .ob-input, .ob-search { box-shadow: 0 1px 2px hsl(232 63% 27% / .05); }
+/* Colour-coded notes: lagoon = good to go, mango = heads-up, coral = blocked, blue = information */
+.ob-note > svg { flex-shrink: 0; margin-top: 2px; }
+.ob-note-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.ob-root .ob-note.is-free { background: hsl(var(--lansa-lagoon) / .1); border-color: hsl(var(--lansa-lagoon) / .45); color: hsl(var(--lansa-lagoon-ink)); box-shadow: none; }
+.ob-root .ob-note.is-similar { background: hsl(var(--lansa-mango) / .12); border-color: hsl(var(--lansa-mango) / .5); color: hsl(var(--lansa-mango-ink)); box-shadow: none; }
+.ob-root .ob-note.is-taken { background: hsl(var(--lansa-coral) / .1); border-color: hsl(var(--lansa-coral) / .55); color: hsl(var(--lansa-coral-ink)); box-shadow: none; }
+.ob-root .ob-note.is-info { background: hsl(215 85% 55% / .08); border-color: hsl(215 85% 55% / .3); color: hsl(var(--primary)); box-shadow: none; }
+.ob-note-org { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 10px; border-radius: 14px; background: hsl(0 0% 100%); color: hsl(var(--foreground)); }
+.ob-note-org .ee-row-text { flex: 1; min-width: 0; }
+.ob-note-join { flex-shrink: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font: 700 14px/1 'Urbanist', sans-serif; }
+.ob-note-join:disabled { opacity: .5; }
 .ob-choice { min-height: 76px; padding: 14px 16px; border-radius: 22px; border-width: 1.5px; transition: border-color .15s ease, box-shadow .2s ease, transform .12s ease, background-color .15s ease; }
 .ob-choice:hover { border-color: hsl(var(--primary) / .35); }
 .ob-choice.is-on { border-color: hsl(var(--primary)); background: linear-gradient(180deg, hsl(215 85% 55% / .07), hsl(0 0% 100%) 70%); box-shadow: 0 0 0 4px hsl(var(--primary) / .08), var(--ob-lift); }

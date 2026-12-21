@@ -110,6 +110,33 @@ export function validateCompanyName(name: string): Errors {
   return {};
 }
 
+/** How company names are compared; create_organization_with_owner applies the same rule in the database. */
+export function normalizeCompanyName(name: string): string {
+  return (name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+export type NameCheckState = 'empty' | 'taken' | 'similar' | 'free';
+
+/** Is this company name free? An exact match is taken; near matches are shown but do not block. */
+export function companyNameCheck<T extends { id: string; name: string }>(name: string, orgs: T[]): { state: NameCheckState; taken: T | null; similar: T[] } {
+  const n = normalizeCompanyName(name);
+  if (n.length < 2) return { state: 'empty', taken: null, similar: [] };
+  const seen = new Set<string>();
+  const unique = orgs.filter((o) => o && !seen.has(o.id) && !!seen.add(o.id));
+  const taken = unique.find((o) => normalizeCompanyName(o.name) === n) || null;
+  const similar = unique.filter((o) => o !== taken);
+  return { state: taken ? 'taken' : similar.length ? 'similar' : 'free', taken, similar };
+}
+
+/** The name step continues only with a valid name whose check finished and found it not taken. A check that could not run does not block; the database refuses a taken name. */
+export function canContinueWithName(name: string, check: { for: string; state: NameCheckState | 'unknown' } | null): boolean {
+  if (Object.keys(validateCompanyName(name)).length) return false;
+  return !!check && check.for === normalizeCompanyName(name) && check.state !== 'taken';
+}
+
+/** Escape a typed value for a case-insensitive database match. */
+export const escapeLike = (s: string) => s.replace(/[\\%_]/g, '\\$&').replace(/[*,()]/g, ' ');
+
 export function validateWebsite(url: string): Errors {
   if (!url.trim()) return {};
   try {

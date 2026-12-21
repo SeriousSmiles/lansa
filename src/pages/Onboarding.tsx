@@ -13,8 +13,9 @@ import { loadAnswers, saveDraft, readSignupIntent, clearSignupIntent, type Draft
 import { FLOW_VERSION, shouldAutoCompleteLegacy, type OnboardingIntent } from "@/components/onboarding/carousel/onboardingFlowModel";
 import { getRoleHomePath } from "@/utils/roleRoutes";
 import { afterSetupPath } from "@/lib/events/eventReturn";
-import { fetchMyLatestRsvp } from "@/lib/events/eventService";
-import { seedCompanyName, setupHintFromRsvp, type RsvpForSetup } from "@/lib/events/eventSetupHint";
+import { fetchLatestCard, fetchMyLatestRsvp } from "@/lib/events/eventService";
+import { isOwnPortraitUrl } from "@/lib/events/contactCard";
+import { seedCompanyName, setupHintFromRsvp, setupPrefill, type CardForSetup, type RsvpForSetup } from "@/lib/events/eventSetupHint";
 
 const INVITE_KEY = 'lansa.invite_token';
 
@@ -30,6 +31,7 @@ export default function Onboarding() {
   const [draft, setDraft] = useState<DraftInputs | null>(null);
   const [intent, setIntent] = useState<OnboardingIntent | null>(null);
   const [rsvp, setRsvp] = useState<RsvpForSetup>(null);
+  const [card, setCard] = useState<CardForSetup>(null);
   const [choosing, setChoosing] = useState(false);
   const [choiceError, setChoiceError] = useState<string | null>(null);
   const finishing = useRef(false);
@@ -57,9 +59,9 @@ export default function Onboarding() {
       setLoading(true); setLoadError(null);
       try {
         // An RSVP made before setup only shapes the first card; setup still works if it can't be read.
-        const [row, booked] = await Promise.all([loadAnswers(user.id), fetchMyLatestRsvp(user.id).catch(() => null)]);
+        const [row, booked, myCard] = await Promise.all([loadAnswers(user.id), fetchMyLatestRsvp(user.id).catch(() => null), fetchLatestCard(user.id).catch(() => null)]);
         if (!alive) return;
-        setRsvp(booked);
+        setRsvp(booked); setCard(myCard);
         const inputs = row?.onboarding_inputs || null;
         // Legacy seekers stuck after choosing a career path complete as before;
         // an open multi-step draft never does.
@@ -122,6 +124,12 @@ export default function Onboarding() {
   if (!user?.id) return null;
 
   const changeRole = () => { setIntent(null); };
+  // The typed name belongs to a company already on LANSA: continue as a join request for it.
+  const joinExisting = async (org: { id: string; name: string }) => {
+    const next = await saveDraft(user.id, draft, { user_intent: 'join_org', step: 'confirm', join_org_id: org.id, company: { ...(draft?.company || {}), name: org.name } });
+    setDraft(next); setIntent('join_org');
+  };
+  const prefill = setupPrefill(rsvp, card, (url) => isOwnPortraitUrl(url, user.id));
   const flowProps = { userId: user.id, draft, setDraft, onChangeRole: changeRole };
 
   let body: JSX.Element;
@@ -129,13 +137,13 @@ export default function Onboarding() {
     const hint = signupHint();
     body = <RoleChoice initial={hint.initial} employerHint={hint.employerHint} lead={hint.lead} busy={choosing} error={choiceError} onSelect={choose} />;
   } else if (intent === 'job_seeker') {
-    body = <SeekerFlow {...flowProps} onFinish={finish('job_seeker')} />;
+    body = <SeekerFlow {...flowProps} prefill={prefill} onFinish={finish('job_seeker')} />;
   } else if (intent === 'create_org') {
-    body = <CreateCompanyFlow {...flowProps} onFinish={() => finish('employer')()} />;
+    body = <CreateCompanyFlow {...flowProps} suggestedName={signupHint().company} onJoinExisting={joinExisting} onFinish={() => finish('employer')()} />;
   } else if (intent === 'join_org') {
     body = <JoinCompanyFlow {...flowProps} inviteToken={inviteToken} onFinish={() => finish('employer')()} />;
   } else {
-    body = <MentorOnboarding {...flowProps} onComplete={async (upgrade) => {
+    body = <MentorOnboarding {...flowProps} suggestedName={`${prefill.first} ${prefill.last}`.trim()} onComplete={async (upgrade) => {
       finishing.current = true;
       await refreshUserState?.();
       navigate(upgrade ? `/mentor-dashboard?tab=plan&upgrade=${upgrade}` : afterSetupPath('/mentor-dashboard'), { replace: true });

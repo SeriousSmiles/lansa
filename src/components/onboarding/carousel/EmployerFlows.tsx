@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, Building2, Upload, Check, ShieldCheck } from "lucide-react";
+import { Search, Building2, Upload, Check, ShieldCheck, CheckCircle2, AlertCircle, Info, Loader2 } from "lucide-react";
+import { CountryPicker } from "@/components/common/CountryPicker";
+import { canonicalCountry } from "@/lib/geo/countries";
 import { supabase } from "@/integrations/supabase/client";
 import { organizationService } from "@/services/organizationService";
 import { useOrganization } from "@/contexts/OrganizationContext";
@@ -11,7 +13,7 @@ import { CarouselFrame, Field } from "./CarouselFrame";
 import { MiniCompanyCard } from "./Previews";
 import { DoneCard } from "./SeekerFlow";
 import { saveDraft, type DraftInputs } from "./onboardingDraftService";
-import { progressFor, resumeStep, validateCompanyName, validateWebsite, type Errors } from "./onboardingFlowModel";
+import { progressFor, resumeStep, validateCompanyName, validateWebsite, companyNameCheck, canContinueWithName, normalizeCompanyName, escapeLike, type NameCheckState, type Errors } from "./onboardingFlowModel";
 import introImg from "@/assets/landing/people/p4-videocall.jpg";
 import doneImg from "@/assets/landing/people/p2-cafe-laptop.jpg";
 
@@ -28,7 +30,22 @@ type FlowProps = {
 
 const SAVE_ERR = 'That didn’t save. Your answers are still here, so try again.';
 
-export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFinish }: FlowProps) {
+type NameCheck = { for: string; state: NameCheckState | 'unknown'; taken: Organization | null; similar: Organization[] };
+
+/** Active companies with this exact name (any capitals) plus a few near matches. */
+async function lookupCompanyName(name: string): Promise<Organization[]> {
+  const like = escapeLike(name.trim().replace(/\s+/g, ' '));
+  const [exact, near] = await Promise.all([
+    supabase.from('organizations').select('*').ilike('name', like).eq('is_active', true).limit(3),
+    supabase.from('organizations').select('*').ilike('name', `%${like}%`).eq('is_active', true).limit(4),
+  ]);
+  if (exact.error) throw exact.error; if (near.error) throw near.error;
+  return [...(exact.data || []), ...(near.data || [])] as Organization[];
+}
+
+const orgLine = (o: Organization) => [o.industry, [o.city, o.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || 'Company on LANSA';
+
+export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFinish, suggestedName, onJoinExisting }: FlowProps & { suggestedName?: string; onJoinExisting?: (org: Organization) => Promise<void> }) {
   const navigate = useNavigate();
   const { session } = useAuth(); const user = session?.user;
   const toEvent = !!peekEventReturn();
@@ -36,11 +53,15 @@ export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFin
   const orgId = draft?.created_org_id;
   const [step, setStep] = useState(() => resumeStep('create_org', draft?.step, { orgCreated: !!orgId }));
   const [dir, setDir] = useState<1 | -1>(1);
-  const [c, setC] = useState<Record<string, string>>({ name: '', industry: '', size_range: '', country: 'Curaçao', city: '', description: '', website: '', ...(draft?.company || {}) });
+  const [c, setC] = useState<Record<string, string>>(() => {
+    const v = { name: '', industry: '', size_range: '', country: 'Curaçao', city: '', description: '', website: '', ...(draft?.company || {}) };
+    // The company named on the event RSVP is offered here; it never replaces a typed name.
+    return { ...v, name: v.name.trim() ? v.name : (suggestedName || ''), country: canonicalCountry(v.country) };
+  });
   const [errors, setErrors] = useState<Errors>({});
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [dup, setDup] = useState('');
+  const [check, setCheck] = useState<NameCheck | null>(null);
   const [logo, setLogo] = useState<string | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const lock = useRef(false);
@@ -54,13 +75,30 @@ export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFin
   };
   const back = (to: string) => { setErrors({}); setErr(null); setDir(-1); setStep(to); };
 
+  const norm = normalizeCompanyName(c.name);
   useEffect(() => {
-    if (step !== 'name' || c.name.trim().length < 3) { setDup(''); return; }
+    if (step !== 'name' || norm.length < 2) { setCheck(null); return; }
+    let alive = true;
     const t = setTimeout(async () => {
-      try { const r = await organizationService.searchOrganizations(c.name.trim()); setDup(r.length ? `${r.length} existing compan${r.length === 1 ? 'y has' : 'ies have'} a similar name. If yours is already on LANSA, join it instead.` : ''); } catch { /* advisory only */ }
-    }, 400);
-    return () => clearTimeout(t);
-  }, [c.name, step]);
+      try { const r = companyNameCheck(norm, await lookupCompanyName(norm)); if (alive) setCheck({ for: norm, ...r }); }
+      catch { if (alive) setCheck({ for: norm, state: 'unknown', taken: null, similar: [] }); }
+    }, 350);
+    return () => { alive = false; clearTimeout(t); };
+  }, [norm, step]);
+  const checking = step === 'name' && norm.length >= 2 && check?.for !== norm;
+  const current = check?.for === norm ? check : null;
+
+  const joinInstead = async (o: Organization) => {
+    if (!onJoinExisting || lock.current) return; lock.current = true; setBusy(true); setErr(null);
+    try { await onJoinExisting(o); } catch { setErr(SAVE_ERR); lock.current = false; setBusy(false); }
+  };
+  const orgRow = (o: Organization, label: string) => (
+    <div key={o.id} className="ob-note-org">
+      <span className="ee-row-icon">{o.logo_url ? <img src={o.logo_url} alt="" className="h-full w-full rounded-[12px] object-cover" /> : <Building2 className="h-4 w-4" />}</span>
+      <span className="ee-row-text"><span className="ee-row-label">{o.name}</span><span className="ee-row-detail">{orgLine(o)}</span></span>
+      {onJoinExisting && <button type="button" className="ob-note-join" disabled={busy} onClick={() => joinInstead(o)} aria-label={`${label} ${o.name}`}>{label}</button>}
+    </div>
+  );
 
   const location = [c.city, c.country].filter(Boolean).join(', ');
   const preview = <MiniCompanyCard name={c.name} industry={c.industry} size={c.size_range} location={location} description={c.description} website={c.website} logo={logo} />;
@@ -94,7 +132,7 @@ export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFin
       await refreshOrganization();
       setDir(1); setStep('logo');
     } catch (e: any) {
-      setErr(e?.message ? `We couldn’t create the company: ${e.message}` : SAVE_ERR);
+      setErr(/already on LANSA/i.test(e?.message || '') ? 'A company with this name is already on LANSA. Go back to the name and pick another, or ask to join it there.' : e?.message ? `We couldn’t create the company: ${e.message}` : SAVE_ERR);
     } finally { lock.current = false; setBusy(false); }
   };
 
@@ -121,14 +159,37 @@ export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFin
     case 'intro':
       return <CarouselFrame {...common} media={introImg} eyebrow="Hire on LANSA" title="Meet certified local talent, one card at a time" lead="Set up your company once. Candidates see your name, industry and story when you show interest or post a job." onBack={onChangeRole} onNext={() => go('name')} nextLabel="Set up my company" swipeable />;
     case 'name': {
-      const submit = () => { const e = validateCompanyName(c.name); setErrors(e); if (!Object.keys(e).length) go('industry'); };
+      const typed = c.name.trim().replace(/\s+/g, ' ');
+      const submit = () => { const e = validateCompanyName(c.name); setErrors(e); if (!Object.keys(e).length && canContinueWithName(c.name, check)) go('industry'); };
+      const fromRsvp = !!suggestedName && typed === suggestedName;
       return (
-        <CarouselFrame {...common} aside={preview} title="What’s your company called?" lead="Use the name candidates know you by." onBack={() => back('intro')} onNext={submit}>
+        <CarouselFrame {...common} aside={preview} title="What’s your company called?" lead={fromRsvp ? 'We filled in the name from your event RSVP. Keep it, or type another.' : 'Use the name candidates know you by.'} onBack={() => back('intro')} onNext={submit} nextDisabled={norm.length >= 2 && !canContinueWithName(c.name, check)}>
           <form className="ob-form" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
-            <Field id="ob-cname" label="Company name" error={errors.name}><input id="ob-cname" className="ob-input" autoComplete="organization" value={c.name} maxLength={100} aria-invalid={!!errors.name} onChange={(e) => set('name', e.target.value)} /></Field>
+            <Field id="ob-cname" label="Company name" error={errors.name}><input id="ob-cname" className="ob-input" autoComplete="organization" value={c.name} maxLength={100} aria-invalid={!!errors.name || current?.state === 'taken'} aria-describedby="ob-cname-status" onChange={(e) => set('name', e.target.value)} /></Field>
             <button type="submit" hidden />
           </form>
-          {dup && <p className="ob-note" role="status">{dup}</p>}
+          <div id="ob-cname-status" role="status" aria-live="polite">
+            {checking && <p className="ob-note is-info"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /><span>Checking this name…</span></p>}
+            {current?.state === 'free' && <p className="ob-note is-free"><CheckCircle2 className="h-4 w-4" aria-hidden="true" /><span><strong>This name is free.</strong> “{typed}” is yours to use on LANSA.</span></p>}
+            {current?.state === 'similar' && (
+              <div className="ob-note is-similar">
+                <Info className="h-4 w-4" aria-hidden="true" />
+                <div className="ob-note-body">
+                  <span><strong>This name is free.</strong> {current.similar.length === 1 ? 'One company on LANSA has a similar name.' : 'Some companies on LANSA have a similar name.'} If it’s yours, join it instead of creating a second one.</span>
+                  {current.similar.slice(0, 3).map((o) => orgRow(o, 'Join'))}
+                </div>
+              </div>
+            )}
+            {current?.state === 'taken' && current.taken && (
+              <div className="ob-note is-taken">
+                <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                <div className="ob-note-body">
+                  <span><strong>“{current.taken.name}” is already on LANSA.</strong> If it’s your company, ask to join it. Otherwise type a different name to continue.</span>
+                  {orgRow(current.taken, 'Ask to join')}
+                </div>
+              </div>
+            )}
+          </div>
         </CarouselFrame>
       );
     }
@@ -150,7 +211,7 @@ export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFin
         <CarouselFrame {...common} aside={preview} title="Where are you based?" onBack={() => back('industry')} onNext={() => go('about')} onSkip={() => go('about')}>
           <form className="ob-form" onSubmit={(e) => { e.preventDefault(); go('about'); }}>
             <Field id="ob-city" label="City"><input id="ob-city" className="ob-input" autoComplete="address-level2" placeholder="Willemstad" value={c.city} onChange={(e) => set('city', e.target.value)} /></Field>
-            <Field id="ob-country" label="Country"><input id="ob-country" className="ob-input" autoComplete="country-name" value={c.country} onChange={(e) => set('country', e.target.value)} /></Field>
+            <Field id="ob-country" label="Country"><CountryPicker id="ob-country" className="ob-input" value={c.country} onChange={(v) => set('country', v)} /></Field>
             <button type="submit" hidden />
           </form>
         </CarouselFrame>
