@@ -15,8 +15,8 @@ export const URL_MAX = 500;
 
 export const IMAGE_RATIOS = [
   { id: "square", label: "Square", ratio: 1, dimensions: "1:1" },
-  { id: "portrait", label: "Portrait", ratio: 4 / 5, dimensions: "4:5" },
-  { id: "landscape", label: "Landscape", ratio: 16 / 9, dimensions: "16:9" },
+  { id: "portrait", label: "Portrait", ratio: 4 / 6, dimensions: "4:6" },
+  { id: "landscape", label: "Rectangle", ratio: 16 / 9, dimensions: "16:9" },
 ] as const;
 export type ImageRatio = (typeof IMAGE_RATIOS)[number]["id"];
 export const IMAGE_MAX_BYTES = 8 * 1024 * 1024;

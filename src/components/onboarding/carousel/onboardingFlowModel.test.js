@@ -9,6 +9,8 @@ describe('onboarding flow rules', () => {
   });
   it('created company resumes at logo, never re-creates', () => {
     expect(resumeStep('create_org', 'review', { orgCreated: true })).toBe('logo');
+    expect(resumeStep('create_org', 'announce', { orgCreated: true })).toBe('announce');
+    expect(resumeStep('create_org', 'announce', {})).toBe('review');
     expect(resumeStep('create_org', 'logo', {})).toBe('review');
   });
   it('sent join request resumes at pending done', () => {
@@ -20,7 +22,8 @@ describe('onboarding flow rules', () => {
   });
   it('progress counts real steps only', () => {
     expect(progressFor('job_seeker', 'stage')).toEqual({ index: 1, total: 6 });
-    expect(progressFor('create_org', 'logo')).toEqual({ index: 6, total: 6 });
+    expect(progressFor('create_org', 'logo')).toEqual({ index: 6, total: 7 });
+    expect(progressFor('create_org', 'announce')).toEqual({ index: 7, total: 7 });
     expect(progressFor('join_org', 'confirm')).toEqual({ index: 2, total: 2 });
   });
   it('only intro is swipeable', () => {

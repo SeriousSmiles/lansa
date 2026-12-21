@@ -9,7 +9,7 @@ export type SignupIntent = 'job_seeker' | 'employer';
 export const FLOW_VERSION = 2;
 
 export const SEEKER_STEPS = ['intro', 'stage', 'identity', 'goal', 'skills', 'background', 'visibility', 'done'] as const;
-export const CREATE_STEPS = ['intro', 'name', 'industry', 'location', 'about', 'review', 'logo', 'done'] as const;
+export const CREATE_STEPS = ['intro', 'name', 'industry', 'location', 'about', 'review', 'logo', 'announce', 'done'] as const;
 export const JOIN_STEPS = ['intro', 'search', 'confirm', 'done'] as const;
 export const MENTOR_STEPS = ['intro', 'identity', 'about', 'plan'] as const;
 
@@ -31,7 +31,8 @@ const LOCKED_AFTER: Record<string, string> = { create_org: 'review', join_org: '
 export function resumeStep(intent: OnboardingIntent, saved: string | undefined, opts: { orgCreated?: boolean; requestSent?: boolean } = {}): string {
   const steps = stepsFor(intent);
   if (intent === 'create_org' && opts.orgCreated) {
-    return saved === 'done' ? 'done' : 'logo';
+    // The company exists: only the logo, the optional announcement and the finish card remain.
+    return saved === 'done' || saved === 'announce' ? saved : 'logo';
   }
   if (intent === 'join_org' && opts.requestSent) return 'done';
   if (!saved || !steps.includes(saved)) return steps[0];

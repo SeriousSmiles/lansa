@@ -11,6 +11,11 @@ import { afterSetupPath, peekEventReturn, seedCompanyRsvp } from "@/lib/events/e
 import type { Organization } from "@/types/organization";
 import { CarouselFrame, Field } from "./CarouselFrame";
 import { MiniCompanyCard } from "./Previews";
+import { AnnounceCard } from "./AnnounceCard";
+import { announcementPost, type AnnounceStyleId } from "@/components/feed/companyAnnouncementModel";
+import { announcementFile, loadCardLogo } from "@/components/feed/companyAnnouncementCard";
+import { careerFeedService } from "@/services/careerFeedService";
+import type { ImageRatio } from "@/components/feed/careerFeedModel";
 import { DoneCard } from "./SeekerFlow";
 import { saveDraft, type DraftInputs } from "./onboardingDraftService";
 import { progressFor, resumeStep, validateCompanyName, validateWebsite, companyNameCheck, canContinueWithName, normalizeCompanyName, escapeLike, type NameCheckState, type Errors } from "./onboardingFlowModel";
@@ -49,7 +54,7 @@ export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFin
   const navigate = useNavigate();
   const { session } = useAuth(); const user = session?.user;
   const toEvent = !!peekEventReturn();
-  const { refreshOrganization } = useOrganization();
+  const { refreshOrganization, activeOrganization } = useOrganization();
   const orgId = draft?.created_org_id;
   const [step, setStep] = useState(() => resumeStep('create_org', draft?.step, { orgCreated: !!orgId }));
   const [dir, setDir] = useState<1 | -1>(1);
@@ -64,6 +69,9 @@ export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFin
   const [check, setCheck] = useState<NameCheck | null>(null);
   const [logo, setLogo] = useState<string | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [cardStyle, setCardStyle] = useState<AnnounceStyleId>('ocean');
+  const [cardRatio, setCardRatio] = useState<ImageRatio>('portrait');
+  const posted = useRef(false);
   const lock = useRef(false);
 
   const go = async (to: string, d: 1 | -1 = 1, patch: DraftInputs = {}) => {
@@ -138,7 +146,7 @@ export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFin
 
   const uploadLogo = async () => {
     const id = draft?.created_org_id;
-    if (!logoFile || !id) return go('done');
+    if (!logoFile || !id) return go('announce');
     if (lock.current) return; lock.current = true; setBusy(true); setErr(null);
     try {
       if (logoFile.size > 2048 * 1024) throw new Error('Logo must be under 2MB');
@@ -150,9 +158,29 @@ export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFin
       await organizationService.updateOrganization(id, { logo_url: publicUrl });
       await refreshOrganization();
       setLogoFile(null);
-      const next = await saveDraft(userId, draft, { user_intent: 'create_org', step: 'done' });
-      setDraft(next); setDir(1); setStep('done');
+      const next = await saveDraft(userId, draft, { user_intent: 'create_org', step: 'announce' });
+      setDraft(next); setDir(1); setStep('announce');
     } catch (e: any) { setErr(e?.message || SAVE_ERR); } finally { lock.current = false; setBusy(false); }
+  };
+
+  // The logo just chosen, or the saved one when setup is resumed later.
+  const cardLogo = logo || (activeOrganization?.id === orgId ? activeOrganization?.logo_url : null) || null;
+  const company = { name: c.name, industry: c.industry, city: c.city, country: c.country };
+  const announce = async () => {
+    const post = announcementPost(company);
+    if (!post) return go('done');
+    if (lock.current) return; lock.current = true; setBusy(true); setErr(null);
+    try {
+      // Publish once: a retry after a failed save must not post the announcement twice.
+      if (!posted.current) {
+        const file = await announcementFile({ ...company, style: cardStyle, ratio: cardRatio, logo: await loadCardLogo(cardLogo) });
+        await careerFeedService.create(post, file, cardRatio);
+        posted.current = true;
+      }
+      const next = await saveDraft(userId, draft, { user_intent: 'create_org', step: 'done', announced: true });
+      setDraft(next); setDir(1); setStep('done');
+    } catch { setErr(posted.current ? SAVE_ERR : 'Your announcement couldn’t be posted. Check your connection and try again, or skip for now.'); }
+    finally { lock.current = false; setBusy(false); }
   };
 
   switch (step) {
@@ -233,11 +261,17 @@ export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFin
       );
     case 'logo':
       return (
-        <CarouselFrame {...common} aside={preview} title="Add your logo" lead="Square images look best. PNG or JPG, under 2MB." onNext={uploadLogo} nextLabel={logoFile ? 'Upload logo' : 'Continue'} onSkip={logoFile ? undefined : () => go('done')}>
+        <CarouselFrame {...common} aside={preview} title="Add your logo" lead="Square images look best. PNG or JPG, under 2MB." onNext={uploadLogo} nextLabel={logoFile ? 'Upload logo' : 'Continue'} onSkip={logoFile ? undefined : () => go('announce')}>
           <label className="ob-upload">
             <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0] || null; setLogoFile(f); setLogo(f ? URL.createObjectURL(f) : null); }} />
             <Upload className="h-5 w-5" /> {logoFile ? logoFile.name : 'Choose an image'}
           </label>
+        </CarouselFrame>
+      );
+    case 'announce':
+      return (
+        <CarouselFrame {...common} title="Tell talent you’re here" lead={`Announce ${c.name.trim() || 'your company'} on the LANSA feed. This is exactly how your post will look. Pick a background and a shape.`} onNext={announce} nextLabel="Post my announcement" onSkip={() => go('done')} skipLabel="Skip for now">
+          <AnnounceCard company={company} logo={cardLogo} style={cardStyle} ratio={cardRatio} onStyle={setCardStyle} onRatio={setCardRatio} disabled={busy} />
         </CarouselFrame>
       );
     default:

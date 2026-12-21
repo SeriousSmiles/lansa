@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { validatePost, isSafeHttpsUrl, categoryLabel, IMAGE_RATIOS, validatePostImage } from "./careerFeedModel.ts";
 
 describe("career post rules", () => {
-  test("picture framing supports square 1:1, portrait 4:5 and landscape 16:9", () => {
-    expect(IMAGE_RATIOS.map((r) => [r.id, r.ratio])).toEqual([["square", 1], ["portrait", 0.8], ["landscape", 16 / 9]]);
+  test("picture framing supports square 1:1, portrait 4:6 and rectangle 16:9", () => {
+    expect(IMAGE_RATIOS.map((r) => [r.id, r.ratio])).toEqual([["square", 1], ["portrait", 4 / 6], ["landscape", 16 / 9]]);
   });
   test("pictures accept JPG, PNG and WebP, not active SVG files", () => {
     for (const type of ["image/jpeg", "image/png", "image/webp"]) expect(validatePostImage({ type, size: 1000 })).toBeNull();
