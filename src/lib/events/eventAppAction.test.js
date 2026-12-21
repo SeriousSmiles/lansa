@@ -18,7 +18,7 @@ describe('event exit follows the career account, not the RSVP role', () => {
     expect(eventAppAction({ hasCompletedOnboarding: false, userType: 'employer' }).to).toBe('/onboarding');
   });
   test('an event-only organization guest is invited to set up their company, still through account setup', () => {
-    expect(eventAppAction({ hasCompletedOnboarding: false, rsvpRole: 'company' })).toEqual({ to: '/onboarding', label: 'Set up my company on LANSA' });
+    expect(eventAppAction({ hasCompletedOnboarding: false, rsvpRole: 'company' })).toEqual({ to: '/onboarding', label: 'Set up my company' });
   });
   test('an unfinished mentor continues mentor setup', () => {
     expect(eventAppAction({ hasCompletedOnboarding: false, userType: 'mentor', rsvpRole: 'company' })).toEqual({ to: '/onboarding', label: 'Continue mentor setup' });
