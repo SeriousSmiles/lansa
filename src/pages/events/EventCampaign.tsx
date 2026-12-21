@@ -12,6 +12,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { EventShell } from '@/components/events/EventShell';
 import { EventQuestionField } from '@/components/events/EventQuestionField';
 import { claimRsvpDraft, discardRsvpDraft, fetchCampaignBySlug, fetchHostName, fetchMyRegistration, registerForEvent, saveRsvpDraft, sendPassEmail } from '@/lib/events/eventService';
+import { rememberEvent } from '@/lib/events/eventReturn';
 import { cleanAnswers, draftKey, orgStepText, roleText, draftUsableBy, guestSteps, questionsFor, sanitizeDraft, validateAnswers, type EventDraft, type GuestRole } from '@/lib/events/eventModel';
 
 export function useSession() {
@@ -71,6 +72,8 @@ export default function EventCampaign() {
   const idx = steps.indexOf(step);
 
   useEffect(() => { localStorage.setItem(draftKey(slug), JSON.stringify(draft)); }, [draft, slug]);
+  // Remembered on this device so a regular sign-up or account setup started from here ends back on this event.
+  useEffect(() => { if (ev?.is_published) rememberEvent(slug); }, [ev?.is_published, slug]);
   const patch = (p: Partial<EventDraft>) => setDraft((d) => ({ ...d, ...p, owner: d.owner || userEmail || undefined }));
 
   const clearIntent = () => {

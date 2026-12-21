@@ -7,7 +7,8 @@ import { useUnifiedAuth } from '@/contexts/UnifiedAuthProvider';
 import { eventAppAction } from '@/lib/events/eventAppAction';
 import { Button } from '@/components/ui/button';
 import { roleText } from '@/lib/events/eventModel';
-import { EventDetails } from '@/components/events/EventDetails';
+import { AddToCalendar, EventDetails } from '@/components/events/EventDetails';
+import { rememberEvent } from '@/lib/events/eventReturn';
 import { EventShell } from '@/components/events/EventShell';
 import { EventJourneyCard } from '@/components/events/journey/EventJourney';
 import { EventUnavailable, useSession } from './EventCampaign';
@@ -33,6 +34,7 @@ export default function EventPass() {
     refetchInterval: (q) => (['pending', 'sending'].includes((q.state.data as any)?.email_status) ? 3000 : false),
   });
   const { data: card } = useQuery({ queryKey: ['event-card', user?.id, reg?.id], queryFn: () => fetchMyCard(reg!.id), enabled: !!reg });
+  useEffect(() => { rememberEvent(slug); }, [slug]);
   const [qr, setQr] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
   useEffect(() => {
@@ -103,6 +105,7 @@ export default function EventPass() {
         <p className="ev-host-dark">{host ? `Hosted by ${host}` : 'Event'}</p>
         <h2 className="ev-step-title">{ev.title}</h2>
         <EventDetails ev={ev} />
+        <AddToCalendar ev={ev} />
         <p className="ev-hint">Show the admission QR above at the door. Your contact card is separate and cannot be used to enter.</p>
       </article>
     </>

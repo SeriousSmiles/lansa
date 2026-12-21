@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { CarouselFrame, Field, ChoiceList } from "./CarouselFrame";
 import { MiniProfileCard } from "./Previews";
 import { saveDraft, type DraftInputs } from "./onboardingDraftService";
+import { afterSetupPath, peekEventReturn } from "@/lib/events/eventReturn";
 import { SEEKER_STEPS, progressFor, resumeStep, validateSeekerIdentity, validateSkills, addSkill, seekerVisibilitySummary, validateProfilePhoto, type Errors } from "./onboardingFlowModel";
 import introImg from "@/assets/landing/people/p7-blazer-laptop.jpg";
 import doneImg from "@/assets/landing/people/p3-desk-certificate.jpg";
@@ -276,8 +277,8 @@ export function SeekerFlow({ userId, draft, setDraft, onChangeRole, onFinish }: 
           media={doneImg} preview={preview}
           title={`Nice work${p.first_name ? `, ${p.first_name}` : ''}. Your card is ready.`}
           lead={vis.line}
-          actionLabel="Open my profile"
-          onAction={async () => { await onFinish({ first: p.first_name.trim(), last: p.last_name.trim() }); navigate('/profile', { replace: true, state: { fromOnboarding: true } }); }}
+          actionLabel={peekEventReturn() ? 'Continue to my event RSVP' : 'Open my profile'}
+          onAction={async () => { await onFinish({ first: p.first_name.trim(), last: p.last_name.trim() }); navigate(afterSetupPath('/profile'), { replace: true, state: { fromOnboarding: true } }); }}
           onBack={() => back('visibility')}
         />
       );

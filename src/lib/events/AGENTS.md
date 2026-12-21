@@ -28,3 +28,5 @@
 - Shown times always carry the event zone label (tzLabel, mirrored in eventPassEmail); pass emails use the event brand_color for header, CTA and QR, otherwise LANSA navy.
 - Post-event guidance is owned by eventJourneyModel (tested): steps derive only from real account data, track comes from the account type (never RSVP role), and EventJourneyCard is always optional with per-user progress in event_journey_progress.
 - Connection cards are designed once: a new event's card editor reuses (and saves) the latest card, and saving updates every event the person is registered for, via save_event_card only.
+- Event pages remember their slug on the device (eventReturn, tested, 6 h); onboarding's finish screens go through afterSetupPath so a regular sign-up started from an event ends on /e/:slug, with a new company's RSVP prefilled by seedCompanyRsvp (never over a chosen role). Add new setup endings there, not per screen.
+- Calendar saving goes through eventCalendar (tested): real instants when a start is set, an all-day entry when the time is unconfirmed, no buttons without a date; AddToCalendar offers Google, Outlook and an .ics file.

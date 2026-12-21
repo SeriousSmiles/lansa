@@ -4,6 +4,8 @@ import { Search, Building2, Upload, Check, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { organizationService } from "@/services/organizationService";
 import { useOrganization } from "@/contexts/OrganizationContext";
+import { useAuth } from "@/contexts/UnifiedAuthProvider";
+import { afterSetupPath, peekEventReturn, seedCompanyRsvp } from "@/lib/events/eventReturn";
 import type { Organization } from "@/types/organization";
 import { CarouselFrame, Field } from "./CarouselFrame";
 import { MiniCompanyCard } from "./Previews";
@@ -28,6 +30,8 @@ const SAVE_ERR = 'That didn’t save. Your answers are still here, so try again.
 
 export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFinish }: FlowProps) {
   const navigate = useNavigate();
+  const { session } = useAuth(); const user = session?.user;
+  const toEvent = !!peekEventReturn();
   const { refreshOrganization } = useOrganization();
   const orgId = draft?.created_org_id;
   const [step, setStep] = useState(() => resumeStep('create_org', draft?.step, { orgCreated: !!orgId }));
@@ -176,12 +180,14 @@ export function CreateCompanyFlow({ userId, draft, setDraft, onChangeRole, onFin
         </CarouselFrame>
       );
     default:
-      return <DoneCard media={doneImg} preview={preview} title={`${c.name.trim() || 'Your company'} is on LANSA`} lead="Your workspace is ready. Post your first job so certified candidates can apply." actionLabel="Open my workspace" onAction={async () => { await onFinish(); navigate('/employer-dashboard?tab=jobs', { replace: true }); }} />;
+      return <DoneCard media={doneImg} preview={preview} title={`${c.name.trim() || 'Your company'} is on LANSA`} lead={toEvent ? 'Your workspace is ready. Next, finish your event RSVP; your company name is already filled in.' : 'Your workspace is ready. Post your first job so certified candidates can apply.'} actionLabel={toEvent ? 'Continue to my event RSVP' : 'Open my workspace'}
+        onAction={async () => { await onFinish(); seedCompanyRsvp({ email: user?.email, first: user?.user_metadata?.first_name, last: user?.user_metadata?.last_name, org: c.name.trim() }); navigate(afterSetupPath('/employer-dashboard?tab=jobs'), { replace: true }); }} />;
   }
 }
 
 export function JoinCompanyFlow({ userId, draft, setDraft, onChangeRole, onFinish, inviteToken }: FlowProps & { inviteToken?: string | null }) {
   const navigate = useNavigate();
+  const { session } = useAuth(); const user = session?.user;
   const { refreshOrganization } = useOrganization();
   const [step, setStep] = useState(() => inviteToken ? 'invite' : resumeStep('join_org', draft?.step, { requestSent: !!draft?.join_request_sent }));
   const [dir, setDir] = useState<1 | -1>(1);
@@ -287,8 +293,8 @@ export function JoinCompanyFlow({ userId, draft, setDraft, onChangeRole, onFinis
         <DoneCard media={doneImg} preview={preview}
           title={accepted ? 'Welcome to the team' : 'Request sent'}
           lead={accepted ? 'Your workspace is ready.' : `An admin${selected ? ` at ${selected.name}` : ''} needs to approve you. Your workspace will show the pending status until then.`}
-          actionLabel={accepted ? 'Open my workspace' : 'Go to my workspace'}
-          onAction={async () => { await onFinish(); navigate('/employer-dashboard', { replace: true }); }} />
+          actionLabel={peekEventReturn() ? 'Continue to my event RSVP' : accepted ? 'Open my workspace' : 'Go to my workspace'}
+          onAction={async () => { await onFinish(); seedCompanyRsvp({ email: user?.email, first: user?.user_metadata?.first_name, last: user?.user_metadata?.last_name, org: selected?.name }); navigate(afterSetupPath('/employer-dashboard'), { replace: true }); }} />
       );
   }
 }

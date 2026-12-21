@@ -1,4 +1,5 @@
-import { CalendarDays, Clock, MapPin } from 'lucide-react';
+import { CalendarDays, CalendarPlus, Clock, MapPin } from 'lucide-react';
+import { calendarEntry, googleCalendarUrl, icsFile, outlookCalendarUrl } from '@/lib/events/eventCalendar';
 import { eventSchedule } from '@/lib/events/contactCard';
 import { parseProgram } from '@/lib/events/programModel';
 import { publicSponsors, type EventCampaign } from '@/lib/events/eventModel';
@@ -13,6 +14,22 @@ export function EventDetails({ ev }: { ev: EventCampaign }) {
       {time && <li><Clock className="h-4 w-4" /><span>{time}</span></li>}
       {ev.venue && <li><MapPin className="h-4 w-4" /><span>{ev.venue}</span></li>}
     </ul>
+  );
+}
+
+/** Save the event to a calendar: Google and Outlook open prefilled, the file covers Apple and other apps. */
+export function AddToCalendar({ ev }: { ev: EventCampaign }) {
+  const c = calendarEntry(ev);
+  if (!c) return null;
+  return (
+    <div className="ev-cal" role="group" aria-labelledby="ev-cal-h">
+      <p className="ev-cal-title" id="ev-cal-h"><CalendarPlus className="h-4 w-4" /> Add to my calendar</p>
+      <div className="ev-cal-row">
+        <a className="ev-cal-btn" href={googleCalendarUrl(c)} target="_blank" rel="noopener noreferrer">Google</a>
+        <a className="ev-cal-btn" href={outlookCalendarUrl(c)} target="_blank" rel="noopener noreferrer">Outlook</a>
+        <a className="ev-cal-btn" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(icsFile(c))}`} download={`${ev.slug}.ics`}>Apple / other</a>
+      </div>
+    </div>
   );
 }
 

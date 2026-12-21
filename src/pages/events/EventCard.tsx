@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Camera, CheckCircle2, Loader2, Pencil, Ticket, Trash2, X } from 'lucide-react';
 import { EventShell } from '@/components/events/EventShell';
+import { rememberEvent } from '@/lib/events/eventReturn';
 import { ConnectionCard } from '@/components/events/ConnectionCard';
 import { EventUnavailable, useSession } from './EventCampaign';
 import { isOwnPortraitUrl } from '@/lib/events/contactCard';
@@ -17,6 +18,7 @@ export default function EventCard() {
   const { slug = '' } = useParams();
   const [sp] = useSearchParams();
   const welcome = sp.get('welcome') === '1';
+  useEffect(() => { rememberEvent(slug); }, [slug]);
   const session = useSession();
   const user = session?.user;
   const qc = useQueryClient();

@@ -12,6 +12,7 @@ import { CarouselFrame } from "@/components/onboarding/carousel/CarouselFrame";
 import { loadAnswers, saveDraft, readSignupIntent, clearSignupIntent, type DraftInputs } from "@/components/onboarding/carousel/onboardingDraftService";
 import { FLOW_VERSION, shouldAutoCompleteLegacy, type OnboardingIntent } from "@/components/onboarding/carousel/onboardingFlowModel";
 import { getRoleHomePath } from "@/utils/roleRoutes";
+import { afterSetupPath } from "@/lib/events/eventReturn";
 
 const INVITE_KEY = 'lansa.invite_token';
 
@@ -127,7 +128,7 @@ export default function Onboarding() {
     body = <MentorOnboarding {...flowProps} onComplete={async (upgrade) => {
       finishing.current = true;
       await refreshUserState?.();
-      navigate(upgrade ? `/mentor-dashboard?tab=plan&upgrade=${upgrade}` : '/mentor-dashboard', { replace: true });
+      navigate(upgrade ? `/mentor-dashboard?tab=plan&upgrade=${upgrade}` : afterSetupPath('/mentor-dashboard'), { replace: true });
     }} />;
   }
 
