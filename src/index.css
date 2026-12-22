@@ -1525,6 +1525,16 @@
   .cv-drawer { max-width: 640px; margin-inline: auto; }
 }
 
+/* Biography is reviewed separately from contact details. */
+.cv-about-review { border: 1px solid hsl(var(--secondary) / .18); background: hsl(var(--secondary) / .035); border-radius: 18px; padding: 18px; display: grid; gap: 12px; }
+.cv-about-review-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cv-about-review-head h3 { font: 800 20px/1.2 'Urbanist', sans-serif; }
+.cv-about-review-head > span { color: hsl(var(--secondary)); font-size: 11px; font-weight: 600; }
+.cv-about-review > p { font-size: 13px; line-height: 1.6; color: hsl(var(--muted-foreground)); }
+.cv-about-review textarea { background: hsl(var(--card)); font-size: 14px; line-height: 1.65; min-height: 170px; }
+.cv-about-review-select { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 600; }
+.cv-about-review .cv-about-review-hint { font-size: 11px; }
+
 /* One intentional CV import presentation across all entry points. */
 .cv-import-eyebrow { color: hsl(var(--muted-foreground)); font: 700 10px/1.4 'Public Sans', sans-serif; letter-spacing: 1.7px; }
 .cv-import-steps { display: flex; gap: 10px; margin: 0 24px 24px; padding: 0; list-style: none; }

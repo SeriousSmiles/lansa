@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { CVDataService } from '@/services/cvDataService';
+import { cvProfileData, cvReviewData } from './cvImportModel';
 import { CVUploadArea } from './CVUploadArea';
 import { CVImportSteps } from './CVLoadingProgress';
 import { CVProcessingStages } from './CVProcessingStages';
@@ -112,6 +113,7 @@ export function CVUploadManager({
 
       // Validate minimum required data
       const hasMinimumData = (
+        !!result.extractedData.personalInfo?.summary?.trim() ||
         (result.extractedData.skills && result.extractedData.skills.length > 0) ||
         (result.extractedData.experience && result.extractedData.experience.length > 0) ||
         (result.extractedData.education && result.extractedData.education.length > 0)
@@ -121,7 +123,7 @@ export function CVUploadManager({
         throw new Error('Unable to extract meaningful data from your CV. Please check if the PDF is text-based (not scanned) and try again.');
       }
 
-      setAnalysisData(result);
+      setAnalysisData({ ...result, extractedData: cvReviewData(result.extractedData) });
       setCurrentStage('results');
       
       // Track successful upload
@@ -148,7 +150,7 @@ export function CVUploadManager({
     if (!user?.id || !analysisData) return;
 
     try {
-      await CVDataService.applyCVDataToProfile(user.id, selectedData);
+      await CVDataService.applyCVDataToProfile(user.id, cvProfileData(selectedData));
       
       toast({
         title: "Profile updated successfully!",
@@ -278,7 +280,7 @@ export function CVUploadManager({
             userId={user?.id}
             onBack={backToUpload}
             onReuse={(data) => {
-              setAnalysisData(data);
+              setAnalysisData({ ...data, extractedData: cvReviewData(data.extractedData) });
               setCurrentStage('results');
             }}
           />

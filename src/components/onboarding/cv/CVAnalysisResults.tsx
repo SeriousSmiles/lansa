@@ -29,6 +29,9 @@ import {
   Phone
 } from 'lucide-react';
 
+import { CVAboutMeReview } from "./CVAboutMeReview";
+import { cvReviewData, selectedCVData, type CVSectionSelection } from "./cvImportModel";
+
 interface CVAnalysisResultsProps {
   data: {
     extractedData: {
@@ -72,12 +75,7 @@ interface CVAnalysisResultsProps {
   fileName?: string;
 }
 
-interface SectionSelection {
-  personalInfo: boolean;
-  skills: boolean;
-  experience: boolean;
-  education: boolean;
-}
+
 
 export function CVAnalysisResults({ 
   data, 
@@ -85,13 +83,17 @@ export function CVAnalysisResults({
   onSkip, 
   fileName
 }: CVAnalysisResultsProps) {
-  const [selections, setSelections] = useState<SectionSelection>({
+  const [selections, setSelections] = useState<CVSectionSelection>({
     personalInfo: true,
+    summary: !!data.extractedData.summary?.trim(),
     skills: true,
     experience: true,
     education: true,
   });
   
+  const [summary, setSummary] = useState(data.extractedData.summary ?? "");
+  const effectiveSelections = { ...selections, summary: selections.summary && !!summary.trim() };
+
   const [expandedSections, setExpandedSections] = useState({
     extracted: true,
     gaps: false,
@@ -99,7 +101,7 @@ export function CVAnalysisResults({
     details: false
   });
 
-  const handleSectionToggle = (section: keyof SectionSelection) => {
+  const handleSectionToggle = (section: keyof CVSectionSelection) => {
     setSelections(prev => ({
       ...prev,
       [section]: !prev[section]
@@ -114,30 +116,12 @@ export function CVAnalysisResults({
   };
 
   const handleApplySelected = () => {
-    const selectedData: any = {};
-    
-    if (selections.personalInfo) {
-      selectedData.personalInfo = {
-        name: data.extractedData.name,
-        title: data.extractedData.title,
-        summary: data.extractedData.summary,
-        ...data.extractedData.contact
-      };
-    }
-    if (selections.skills) {
-      selectedData.skills = data.extractedData.skills || [];
-    }
-    if (selections.experience) {
-      selectedData.experience = data.extractedData.experience || [];
-    }
-    if (selections.education) {
-      selectedData.education = data.extractedData.education || [];
-    }
+    const selectedData = selectedCVData(cvReviewData(data.extractedData), effectiveSelections, summary);
 
     onApply(selectedData);
   };
 
-  const selectedCount = Object.values(selections).filter(Boolean).length;
+  const selectedCount = Object.values(effectiveSelections).filter(Boolean).length;
   const confidence = Math.round(data.suggestions.confidence);
   const hasContact = data.extractedData.contact && 
     (data.extractedData.contact.email || data.extractedData.contact.phone || data.extractedData.contact.location);
@@ -196,6 +180,14 @@ export function CVAnalysisResults({
           </div>
         </CardHeader>
       </Card>
+
+      <CVAboutMeReview
+        value={summary}
+        found={!!data.extractedData.summary?.trim()}
+        selected={effectiveSelections.summary}
+        onChange={setSummary}
+        onSelectedChange={selected => setSelections(prev => ({ ...prev, summary: selected }))}
+      />
 
       {/* Mismatch Warnings */}
       {data.suggestions.mismatchWarnings && data.suggestions.mismatchWarnings.length > 0 && (

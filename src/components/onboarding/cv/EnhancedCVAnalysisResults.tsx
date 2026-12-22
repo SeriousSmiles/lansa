@@ -26,6 +26,9 @@ import {
 import { CVAnalysisData } from "./CVUploadModal";
 import { cn } from "@/lib/utils";
 
+import { CVAboutMeReview } from "./CVAboutMeReview";
+import { cvReviewData, selectedCVData, type CVSectionSelection } from "./cvImportModel";
+
 interface EnhancedCVAnalysisResultsProps {
   data: CVAnalysisData;
   onApply: (selectedData: Partial<CVAnalysisData['extractedData']>) => void;
@@ -34,12 +37,7 @@ interface EnhancedCVAnalysisResultsProps {
   isLoading?: boolean;
 }
 
-interface SectionSelection {
-  personalInfo: boolean;
-  skills: boolean;
-  experience: boolean;
-  education: boolean;
-}
+
 
 export function EnhancedCVAnalysisResults({ 
   data, 
@@ -49,20 +47,24 @@ export function EnhancedCVAnalysisResults({
   isLoading = false
 }: EnhancedCVAnalysisResultsProps) {
   const navigate = useNavigate();
-  const [selections, setSelections] = useState<SectionSelection>({
+  const [selections, setSelections] = useState<CVSectionSelection>({
     personalInfo: true,
+    summary: !!data.extractedData.summary?.trim(),
     skills: true,
     experience: true,
     education: true,
   });
   
+  const [summary, setSummary] = useState(data.extractedData.summary ?? "");
+  const effectiveSelections = { ...selections, summary: selections.summary && !!summary.trim() };
+
   const [expandedSections, setExpandedSections] = useState({
     found: true,
     gaps: false,
     improvements: false
   });
 
-  const handleSectionToggle = (section: keyof SectionSelection) => {
+  const handleSectionToggle = (section: keyof CVSectionSelection) => {
     setSelections(prev => ({
       ...prev,
       [section]: !prev[section]
@@ -77,28 +79,12 @@ export function EnhancedCVAnalysisResults({
   };
 
   const handleApplyAll = () => {
-    const selectedData: Partial<CVAnalysisData['extractedData']> = {};
-    
-    if (selections.personalInfo) {
-      selectedData.name = data.extractedData.name;
-      selectedData.title = data.extractedData.title;
-      selectedData.summary = data.extractedData.summary;
-      selectedData.contact = data.extractedData.contact;
-    }
-    if (selections.skills) {
-      selectedData.skills = data.extractedData.skills;
-    }
-    if (selections.experience) {
-      selectedData.experience = data.extractedData.experience;
-    }
-    if (selections.education) {
-      selectedData.education = data.extractedData.education;
-    }
+    const selectedData = selectedCVData(cvReviewData(data.extractedData), effectiveSelections, summary);
 
     onApply(selectedData);
   };
 
-  const selectedCount = Object.values(selections).filter(Boolean).length;
+  const selectedCount = Object.values(effectiveSelections).filter(Boolean).length;
   const confidence = Math.round(data.suggestions.confidence);
 
   if (isLoading) {
@@ -132,6 +118,14 @@ export function EnhancedCVAnalysisResults({
           </p>
         </div>
       </div>
+
+      <CVAboutMeReview
+        value={summary}
+        found={!!data.extractedData.summary?.trim()}
+        selected={effectiveSelections.summary}
+        onChange={setSummary}
+        onSelectedChange={selected => setSelections(prev => ({ ...prev, summary: selected }))}
+      />
 
       {/* Mismatch Warnings */}
       {data.suggestions.mismatchWarnings && data.suggestions.mismatchWarnings.length > 0 && (

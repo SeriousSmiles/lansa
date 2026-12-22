@@ -12,6 +12,7 @@ import { CVUploadArea } from "./CVUploadArea";
 import { EnhancedCVAnalysisResults } from "./EnhancedCVAnalysisResults";
 import { CVImportSteps, CVLoadingProgress } from "./CVLoadingProgress";
 import { RefreshCw, X } from "lucide-react";
+import { cvReviewData } from "./cvImportModel";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface CVUploadModalProps {
@@ -77,18 +78,7 @@ export function CVUploadModal({ open, onOpenChange, onComplete }: CVUploadModalP
 
       // Convert to expected format
       const analysisData: CVAnalysisData = {
-        extractedData: {
-          name: analysisResult.extractedData.personalInfo?.name,
-          title: analysisResult.extractedData.personalInfo?.title,
-          summary: analysisResult.extractedData.personalInfo?.summary,
-          skills: analysisResult.extractedData.skills || [],
-          experience: analysisResult.extractedData.experience || [],
-          education: analysisResult.extractedData.education || [],
-          contact: {
-            email: analysisResult.extractedData.personalInfo?.email,
-            phone: analysisResult.extractedData.personalInfo?.phone,
-          }
-        },
+        extractedData: cvReviewData(analysisResult.extractedData),
         suggestions: analysisResult.suggestions
       };
 

@@ -143,3 +143,8 @@
 ## CV import presentation
 - [x] Clean shared CV import drawer and upload area; one title, three-step progression and LANSA confetti loader.
 - [x] Shared processing display without timer-generated completion claims; verified upload/file removal and processing presentation on phone and desktop with isolated checks.
+
+## CV About me import
+- [x] Recognize differently titled personal introductions without inventing content; six real vision checks passed.
+- [x] Add independent About me review and selection, preserving it through both import paths.
+- [x] Verify extraction, selection and About me persistence with 20 regression tests; both real review screens exercised on phone and desktop with isolated data.

@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { normalizeCVExtraction } from "../../supabase/functions/parse-cv/extractionModel";
 import { toast } from "sonner";
 
 export interface CVExtractedData {
@@ -66,7 +67,7 @@ export class CVDataService {
         throw new Error(error.message || 'Failed to parse CV');
       }
 
-      return data as CVAnalysisResult;
+      return { ...data, extractedData: normalizeCVExtraction(data?.extractedData) } as CVAnalysisResult;
     } catch (error) {
       console.error('Error uploading and parsing CV:', error);
       throw error;

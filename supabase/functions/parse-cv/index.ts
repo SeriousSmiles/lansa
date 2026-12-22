@@ -1,16 +1,31 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3";
+import { GatewayError, streamChatCompletion } from "npm:@lovable.dev/ai-gateway@0.3.8";
+import type {} from "./ai-gateway/models.d.ts";
+import { normalizeCVExtraction } from "./extractionModel.ts";
+import { CV_EXTRACTION_PROMPT, CV_EXTRACTION_SCHEMA } from "./prompt.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+const Body = z.object({
+  imageDataUrls: z.array(z.string().regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/)).min(1).max(4),
+  fileName: z.string().trim().min(1).max(255),
+  userId: z.string().uuid(),
+});
+const nullableText = z.string().nullable();
+const Extraction = z.object({
+  personalInfo: z.object({ name: nullableText, title: nullableText, summary: nullableText, email: nullableText, phone: nullableText }),
+  skills: z.array(z.string()),
+  experience: z.array(z.object({ title: nullableText, company: nullableText, duration: nullableText, description: nullableText })),
+  education: z.array(z.object({ degree: nullableText, institution: nullableText, year: nullableText })),
+});
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+
+  if (req.method !== "POST") return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
   try {
     // Ownership validation: verify the caller owns the userId they're submitting
@@ -27,23 +42,22 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_ANON_KEY")!,
     );
     const token = authHeader.replace("Bearer ", "");
-    const { data: claimsData, error: claimsError } = await supabaseAuthClient.auth.getClaims(token);
-    if (claimsError || !claimsData?.claims) {
+    const { data: authData, error: authError } = await supabaseAuthClient.auth.getUser(token);
+    if (authError || !authData?.user) {
       return new Response(
         JSON.stringify({ error: "Unauthorized" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY is not configured");
-    }
-
-    const { imageDataUrls, fileName, userId } = await req.json();
+    let rawBody: unknown;
+    try { rawBody = await req.json(); } catch { return new Response(JSON.stringify({ error: "Invalid request body" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }); }
+    const parsedBody = Body.safeParse(rawBody);
+    if (!parsedBody.success) return new Response(JSON.stringify({ error: "Invalid CV request", details: parsedBody.error.flatten().fieldErrors }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const { imageDataUrls, fileName, userId } = parsedBody.data;
 
     // Ensure caller can only parse CV for their own account
-    if (claimsData.claims.sub !== userId) {
+    if (authData.user.id !== userId) {
       return new Response(
         JSON.stringify({ error: "Forbidden: can only parse CV for your own account" }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -80,102 +94,35 @@ serve(async (req) => {
       image_url: { url: dataUrl, detail: "high" as const },
     }));
 
-    const systemPrompt = `You are a professional CV/Resume parser that extracts structured data from images.
-Extract information accurately from the CV/resume images provided. Return ONLY valid JSON matching this exact schema:
-
-{
-  "personalInfo": {
-    "name": "Full name from CV",
-    "title": "Professional title/current role",
-    "summary": "The candidate's personal/professional bio paragraph. This section goes by many names: 'Profile', 'About Me', 'Bio', 'Summary', 'Personal Statement', 'Objective', 'Introduction', 'Professional Summary', 'Career Summary', 'Personal Profile', or similar. Extract the full text of this paragraph, it is the section where the candidate describes themselves in their own words. Do NOT invent one if none exists.",
-    "email": "Email address if visible",
-    "phone": "Phone number if visible"
-  },
-  "skills": ["skill1", "skill2", "skill3"],
-  "experience": [
-    {
-      "title": "Job title",
-      "company": "Company name",
-      "duration": "Start date - End date (or Present)",
-      "description": "Key responsibilities and achievements"
-    }
-  ],
-  "education": [
-    {
-      "degree": "Degree type and name",
-      "institution": "School/University name",
-      "year": "Graduation year"
-    }
-  ]
-}
-
-Focus on:
-- Technical and soft skills mentioned
-- Work experience with specific achievements
-- Education and certifications
-- Contact information if visible
-- The personal bio/profile paragraph (look for ANY free-text section describing the person, regardless of its heading name)
-- Extract exact text, don't invent information`;
-
-    // Call Lovable AI gateway (Gemini 2.5 Flash, vision-capable)
-    const aiResponse = await fetch(
-      "https://ai.gateway.lovable.dev/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
-          messages: [
-            { role: "system", content: systemPrompt },
-            {
-              role: "user",
-              content: [
-                {
-                  type: "text",
-                  text: "Please analyze this CV/resume and extract all relevant information. Return only the JSON structure with the extracted data.",
-                },
-                ...imageContent,
-              ],
-            },
-          ],
-          temperature: 0.1,
-        }),
+    // The catalog's current replacement for the retired vision model.
+    const stream = await streamChatCompletion({
+      model: "google/gemini-3.8-flash",
+      messages: [
+        { role: "system", content: CV_EXTRACTION_PROMPT },
+        { role: "user", content: [{ type: "text", text: "Extract the CV as JSON. Check every provided page for the candidate's personal introduction, regardless of its heading." }, ...imageContent] },
+      ],
+      response_format: { type: "json_schema", json_schema: { name: "cv_extraction", strict: true, schema: CV_EXTRACTION_SCHEMA } },
+      temperature: 0.1,
+    });
+    let rawContent = "";
+    for await (const event of stream) {
+      if ("choices" in event) {
+        for (const choice of event.choices) {
+          if (choice.delta.refusal) throw new Error("The CV could not be analyzed. Please review the document and try again.");
+          if (choice.finish_reason && !["stop", "tool_calls"].includes(choice.finish_reason)) throw new Error("CV analysis did not finish. Please try again.");
+          rawContent += choice.delta.content ?? "";
+        }
       }
-    );
-
-    // Surface rate-limit / credit errors to the client
-    if (aiResponse.status === 429) {
-      return new Response(
-        JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }),
-        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
     }
-    if (aiResponse.status === 402) {
-      return new Response(
-        JSON.stringify({ error: "AI credits exhausted. Please top up your workspace credits." }),
-        { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-    if (!aiResponse.ok) {
-      const errText = await aiResponse.text();
-      console.error(`AI gateway error ${aiResponse.status}:`, errText);
-      throw new Error("AI gateway error");
-    }
-
-    const aiData = await aiResponse.json();
-    let rawContent = aiData.choices?.[0]?.message?.content ?? "";
 
     // Strip markdown code fences if present
     rawContent = rawContent.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
 
     let extractedData;
     try {
-      extractedData = JSON.parse(rawContent);
+      extractedData = normalizeCVExtraction(Extraction.parse(JSON.parse(rawContent)));
     } catch {
-      console.error("Failed to parse AI response as JSON:", rawContent);
+      console.error("CV response failed JSON/schema validation");
       throw new Error("AI returned invalid JSON");
     }
 
@@ -314,6 +261,12 @@ Focus on:
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error: unknown) {
+    if (error instanceof GatewayError) {
+      console.error("CV gateway failure", { code: error.code, ids: error.ids });
+      const status = error.httpStatus === 402 ? 402 : error.httpStatus === 429 ? 429 : 502;
+      const message = status === 402 ? "AI credits are unavailable. Please try again later." : status === 429 ? "CV analysis is busy. Please try again in a moment." : "CV analysis could not finish. Your profile has not been changed.";
+      return new Response(JSON.stringify({ error: message }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("Error in parse-cv function:", message);
     return new Response(
