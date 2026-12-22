@@ -21,7 +21,12 @@ test("header collapses only after the title scrolls away", () => {
 });
 
 import { nextStepFor, greetingFor } from "./seekerHomeModel.ts";
+import { nextEditorRoute } from "../../profile/native/profileProofModel.ts";
 const all = { applications: 1, saved: 1, connections: 1, eventsAttended: 1 };
+test("home profile next step opens the same missing editor as Profile", () => {
+  const route = nextEditorRoute([{ key: "languages", label: "Add a language", cta_route: "/profile" }]);
+  expect(nextStepFor({ score: 95, certified: true, stats: all, profileStep: { label: "Add a language", route } }).route).toBe("/profile?action=languages");
+});
 test("next step follows the journey order", () => {
   expect(nextStepFor({ score: 30, certified: false, stats: none }).id).toBe("profile");
   expect(nextStepFor({ score: 100, certified: false, stats: none }).id).toBe("certified");

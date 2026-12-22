@@ -148,3 +148,8 @@
 - [x] Recognize differently titled personal introductions without inventing content; six real vision checks passed.
 - [x] Add independent About me review and selection, preserving it through both import paths.
 - [x] Verify extraction, selection and About me persistence with 20 regression tests; both real review screens exercised on phone and desktop with isolated data.
+
+## Profile action shortcuts
+- [x] Ensure shortcuts wait for their editor, open and focus the exact section without resetting the page; Home completion shortcuts carry the same action.
+- [x] Verify repeated actions, delayed mounting, Preview entry and phone/desktop navigation with isolated profile data.
+- [ ] Verify with a live signed-in member (blocked: user-managed Supabase cannot provide a sandbox session).

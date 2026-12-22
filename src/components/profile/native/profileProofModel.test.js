@@ -15,3 +15,11 @@ test("next missing section opens its editor", () => {
   expect(nextEditorRoute([{ key: "onboarding_done", label: "Finish onboarding", cta_route: "/onboarding" }])).toBe("/onboarding?action=onboarding_done");
   expect(nextEditorRoute([])).toBe(null);
 });
+
+test("every profile completion shortcut carries its exact editor action", () => {
+  for (const key of ["languages", "skills", "education", "experiences", "about_text", "basic_info", "title", "profile_photo", "visibility_on"]) {
+    expect(nextEditorRoute([{ key, label: key, cta_route: "/profile" }])).toBe(`/profile?action=${key}`);
+  }
+  expect(nextEditorRoute([{ key: "languages", label: "Add a language", cta_route: "/profile?view=preview" }])).toBe("/profile?view=preview&action=languages");
+  expect(nextEditorRoute([{ key: "languages", label: "Add a language", cta_route: "/profile?action=languages" }])).toBe("/profile?action=languages");
+});

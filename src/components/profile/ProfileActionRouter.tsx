@@ -8,8 +8,7 @@ import { PROFILE_QR_ACTION } from "@/utils/profileQr";
 
 /**
  * Reads `?action=<step.key>` from the URL when the Profile page loads.
- * - Scrolls to the matching `[data-completion-step~="<key>"]` anchor.
- * - Dispatches `lansa:profile-action` so the matching editor opens itself.
+ * - Waits for an editor to acknowledge `lansa:profile-action` before clearing it.
  * - Handles two special cases inline (no editor listener needed):
  *     - `visibility_on`   → flips user_profiles.visible_to_employers
  *     - `onboarding_done` → routes to /onboarding
@@ -29,7 +28,6 @@ export function ProfileActionRouter() {
     // QR sharing owns its URL until dismissed; do not treat it as a content editor.
     if (action === PROFILE_QR_ACTION) return;
     if (handled.current === action) return;
-    handled.current = action;
 
     const clearParam = () => {
       params.delete("action");
@@ -42,6 +40,7 @@ export function ProfileActionRouter() {
 
     // Special: onboarding, go to /onboarding immediately.
     if (action === "onboarding_done") {
+      handled.current = action;
       clearParam();
       navigate("/onboarding");
       return;
@@ -49,6 +48,8 @@ export function ProfileActionRouter() {
 
     // Special: visibility, flip the flag, toast, do not dispatch.
     if (action === "visibility_on") {
+      if (!user?.id) return;
+      handled.current = action;
       (async () => {
         if (!user?.id) return;
         const { error } = await supabase
@@ -65,29 +66,22 @@ export function ProfileActionRouter() {
       return;
     }
 
-    // Default: scroll to the anchor, then dispatch the event one frame later
-    // so the target component has mounted its state handlers.
-    const tryScroll = () => {
-      const el = document.querySelector(
-        `[data-completion-step~="${action}"]`
-      ) as HTMLElement | null;
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      // Dispatch even if scroll target is missing, the listener may live
-      // inside a deep child whose container did not carry the attribute.
-      window.dispatchEvent(
-        new CustomEvent("lansa:profile-action", { detail: { key: action } })
-      );
+    // Do not consume a deep link before its editor exists (loading or Preview).
+    // Readiness events cover newly mounted editors; the first frame covers existing ones.
+    const tryOpen = () => {
+      if (handled.current === action) return;
+      const event = new CustomEvent("lansa:profile-action", { detail: { key: action }, cancelable: true });
+      window.dispatchEvent(event);
+      if (!event.defaultPrevented) return;
+      handled.current = action;
       clearParam();
     };
-
-    // Defer to next frame so the page has painted.
-    const raf = requestAnimationFrame(() => {
-      // Small extra timeout for editors that mount async (e.g. profile data still loading).
-      setTimeout(tryScroll, 120);
-    });
-    return () => cancelAnimationFrame(raf);
+    window.addEventListener("lansa:profile-action-ready", tryOpen);
+    const raf = requestAnimationFrame(tryOpen);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("lansa:profile-action-ready", tryOpen);
+    };
   }, [location.search, location.pathname, navigate, user?.id]);
 
   const qrOpen = new URLSearchParams(location.search).get("action") === PROFILE_QR_ACTION;

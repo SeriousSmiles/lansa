@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { DashboardActionBand } from "../DashboardActionBand";
 import { SeekerMobileHome } from "./SeekerMobileHome";
 import { useCompactSeeker } from "@/hooks/useCompactSeeker";
+import { nextEditorRoute } from "@/components/profile/native/profileProofModel";
 
 interface PortalShellProps {
   userName: string;
@@ -34,17 +35,18 @@ export function PortalShell({ userName, role, goal, openAIPlan }: PortalShellPro
   const certified: boolean | null = authLoading ? null : Boolean(lansaCertified && verified);
   const nextStep = completion.missing_steps[0];
   const profileNeedsWork = !completion.is_complete && Boolean(nextStep);
+  const profileRoute = nextEditorRoute(completion.missing_steps) || "/profile";
   const loading = completion.loading || certified === null;
   const compact = useCompactSeeker();
   const next = {
     title: profileNeedsWork ? nextStep?.label || "Complete your profile" : !certified ? "Let employers see your potential" : "Find your next opportunity",
     description: profileNeedsWork ? "Bring your experience into focus, one step at a time." : !certified ? "Explore a sector certification and take the next step toward employer discovery." : "Explore open roles and keep the opportunities that feel right for you.",
     action: profileNeedsWork ? "Continue my profile" : !certified ? "Explore certification" : "Explore jobs",
-    route: profileNeedsWork ? nextStep?.cta_route || "/profile" : !certified ? "/certification" : "/jobs",
+    route: profileNeedsWork ? profileRoute : !certified ? "/certification" : "/jobs",
   };
 
   if (compact) {
-    return <SeekerMobileHome userId={user?.id} firstName={userName.split(" ")[0] || "there"} score={completion.loading ? null : completion.score} certified={certified} loading={loading} profileStep={profileNeedsWork ? { label: nextStep?.label, route: nextStep?.cta_route } : null} />;
+    return <SeekerMobileHome userId={user?.id} firstName={userName.split(" ")[0] || "there"} score={completion.loading ? null : completion.score} certified={certified} loading={loading} profileStep={profileNeedsWork ? { label: nextStep?.label, route: profileRoute } : null} />;
   }
 
   return (
@@ -59,7 +61,7 @@ export function PortalShell({ userName, role, goal, openAIPlan }: PortalShellPro
           actionLabel={profileNeedsWork ? "Continue my profile" : !certified ? "Explore certification" : "Explore jobs"}
           icon={profileNeedsWork ? UserRound : !certified ? ShieldCheck : Briefcase}
           loading={loading}
-          onAction={() => navigate(profileNeedsWork ? nextStep?.cta_route || "/profile" : !certified ? "/certification" : "/jobs")}
+          onAction={() => navigate(profileNeedsWork ? profileRoute : !certified ? "/certification" : "/jobs")}
         />
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="min-w-0 lg:col-span-7 space-y-8">

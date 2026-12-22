@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/UnifiedAuthProvider";
 import { ArrowRight, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { nextEditorRoute } from "./native/profileProofModel";
 
 export function ProfileCompletionCard({ className = "" }: { className?: string }) {
   const { user } = useAuth();
@@ -64,11 +65,7 @@ export function ProfileCompletionCard({ className = "" }: { className?: string }
             <button
               type="button"
               onClick={() => {
-                const base = step.cta_route || "/profile";
-                // Append ?action= so ProfileActionRouter can trigger the
-                // actual editor / toggle for this missing step.
-                const sep = base.includes("?") ? "&" : "?";
-                navigate(`${base}${sep}action=${encodeURIComponent(step.key)}`);
+                navigate(nextEditorRoute([step])!);
               }}
               className="w-full flex items-center justify-between gap-3 rounded-2xl bg-white border border-border/40 px-4 py-3 hover:border-[hsl(14_90%_60%/0.5)] hover:bg-[hsl(14_90%_60%/0.04)] transition-colors text-left group"
             >

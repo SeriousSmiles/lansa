@@ -83,7 +83,7 @@ export function LanguagesList({
   };
 
   return (
-    <Card>
+    <Card data-completion-step="languages">
       <CardContent className="pt-6">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-semibold" style={{ color: highlightColor }}>Languages</h3>

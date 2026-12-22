@@ -124,7 +124,7 @@ export function SeekerMobileHome({ userId, firstName, score, certified, loading,
           <ol>
             {journey.steps.map((st) => (
               <li key={st.id}>
-                <button className={st.done ? "is-done" : st === nextMilestone ? "is-next" : ""} onClick={() => navigate(st.route)}>
+                <button className={st.done ? "is-done" : st === nextMilestone ? "is-next" : ""} onClick={() => navigate(st.id === "profile" && !st.done ? profileStep?.route || st.route : st.route)}>
                   <span className="sk-journey-dot">{st.done ? <LansaIcon name="check" size={14} strokeWidth={3} /> : null}</span>
                   <span className="flex-1 text-left">{st.label}</span>
                   {!st.done && <LansaIcon name="chevron" size={16} />}
