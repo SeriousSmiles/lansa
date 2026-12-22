@@ -10,8 +10,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { CVUploadArea } from "./CVUploadArea";
 import { EnhancedCVAnalysisResults } from "./EnhancedCVAnalysisResults";
-import { CVLoadingProgress } from "./CVLoadingProgress";
-import { FileText, Sparkles, AlertTriangle, RefreshCw, X } from "lucide-react";
+import { CVImportSteps, CVLoadingProgress } from "./CVLoadingProgress";
+import { RefreshCw, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface CVUploadModalProps {
@@ -175,25 +175,21 @@ export function CVUploadModal({ open, onOpenChange, onComplete }: CVUploadModalP
 
   const head = {
     upload: {
-      icon: <FileText className="h-6 w-6" />,
       tone: "brand",
-      title: "Upload Your CV/Resume",
-      text: "Skip the blank page. Upload your CV and we'll jumpstart your profile.",
+      title: "Bring your experience in",
+      text: "Start with your CV. We’ll help turn your experience into a profile.",
     },
     parsing: {
-      icon: <Sparkles className="h-6 w-6 animate-spin" />,
       tone: "brand",
-      title: "Analyzing Your CV",
+      title: "Making sense of your CV",
       text: "Reading your file and turning it into profile content.",
     },
     results: {
-      icon: <Sparkles className="h-6 w-6" />,
       tone: "brand",
-      title: "Your Profile is Ready!",
-      text: "We've analyzed your CV and found great content to build your profile",
+      title: "Your CV, ready to review",
+      text: "Choose the information you want to add to your profile.",
     },
     error: {
-      icon: <AlertTriangle className="h-6 w-6" />,
       tone: "danger",
       title: "Couldn't Read Your CV",
       text: errorMessage || "Something went wrong while processing your CV.",
@@ -213,7 +209,7 @@ export function CVUploadModal({ open, onOpenChange, onComplete }: CVUploadModalP
     >
       <DrawerContent className="cv-drawer">
         <div className="cv-drawer-head">
-          <span className={`cv-drawer-badge is-${head.tone}`} aria-hidden>{head.icon}</span>
+          <span className="cv-import-eyebrow">LANSA · CV IMPORT</span>
           <DrawerTitle className="cv-drawer-title">{head.title}</DrawerTitle>
           <DrawerDescription className="cv-drawer-sub">{head.text}</DrawerDescription>
           <DrawerClose asChild>
@@ -223,6 +219,7 @@ export function CVUploadModal({ open, onOpenChange, onComplete }: CVUploadModalP
           </DrawerClose>
         </div>
 
+        <CVImportSteps step={currentStep} />
         <div className="cv-drawer-body">
           {currentStep === 'upload' && <CVUploadArea onFileUpload={handleFileUpload} hideHeading />}
 
@@ -253,7 +250,7 @@ export function CVUploadModal({ open, onOpenChange, onComplete }: CVUploadModalP
 
         {currentStep === 'upload' && (
           <DrawerFooter className="cv-drawer-foot">
-            <Button variant="outline" className="w-full h-12" onClick={handleSkip}>
+            <Button variant="ghost" className="cv-import-skip" onClick={handleSkip}>
               Skip for Now
             </Button>
           </DrawerFooter>

@@ -1,186 +1,43 @@
-import React, { useState, useEffect } from "react";
-import { Progress } from "@/components/ui/progress";
-import { 
-  FileText, 
-  Eye, 
-  Brain, 
-  CheckCircle, 
-  Sparkles,
-  Target,
-  Zap
-} from "lucide-react";
+import { LoadingSpinner } from "@/components/loading/LoadingSpinner";
 
 interface CVLoadingProgressProps {
   fileName: string;
   onComplete?: () => void;
 }
 
-const loadingSteps = [
-  {
-    icon: FileText,
-    title: "Reading your CV",
-    description: "Extracting text and understanding layout...",
-    duration: 2000
-  },
-  {
-    icon: Eye,
-    title: "Analyzing content",
-    description: "Identifying skills, experience, and education...",
-    duration: 3000
-  },
-  {
-    icon: Brain,
-    title: "AI insights generation",
-    description: "Comparing with your goals and industry standards...",
-    duration: 2500
-  },
-  {
-    icon: Target,
-    title: "Finding opportunities",
-    description: "Spotting gaps and improvement areas...",
-    duration: 2000
-  },
-  {
-    icon: Zap,
-    title: "Creating recommendations",
-    description: "Crafting personalized suggestions just for you...",
-    duration: 1500
-  }
-];
-
-export function CVLoadingProgress({ fileName, onComplete }: CVLoadingProgressProps) {
-  const [currentStep, setCurrentStep] = useState(0);
-  const [progress, setProgress] = useState(0);
-  const [isComplete, setIsComplete] = useState(false);
-
-  useEffect(() => {
-    let progressInterval: NodeJS.Timeout;
-    let stepTimeout: NodeJS.Timeout;
-
-    const runStep = (stepIndex: number) => {
-      if (stepIndex >= loadingSteps.length) {
-        setProgress(100);
-        setIsComplete(true);
-        if (onComplete) {
-          setTimeout(onComplete, 1000);
-        }
-        return;
-      }
-
-      setCurrentStep(stepIndex);
-      const step = loadingSteps[stepIndex];
-      const startProgress = (stepIndex / loadingSteps.length) * 100;
-      const endProgress = ((stepIndex + 1) / loadingSteps.length) * 100;
-      
-      let currentProgress = startProgress;
-      setProgress(currentProgress);
-
-      progressInterval = setInterval(() => {
-        currentProgress += (endProgress - startProgress) / (step.duration / 100);
-        if (currentProgress >= endProgress) {
-          currentProgress = endProgress;
-          clearInterval(progressInterval);
-        }
-        setProgress(Math.min(currentProgress, 100));
-      }, 100);
-
-      stepTimeout = setTimeout(() => {
-        clearInterval(progressInterval);
-        runStep(stepIndex + 1);
-      }, step.duration);
-    };
-
-    runStep(0);
-
-    return () => {
-      clearInterval(progressInterval);
-      clearTimeout(stepTimeout);
-    };
-  }, [onComplete]);
-
-  const CurrentIcon = isComplete ? CheckCircle : loadingSteps[currentStep]?.icon || Sparkles;
-
+/** Completion belongs to the upload request, never to a presentation timer. */
+export function CVLoadingProgress({ fileName }: CVLoadingProgressProps) {
   return (
-    <div className="space-y-6 py-8">
-      {/* Header */}
-      <div className="text-center space-y-2">
-        <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center">
-          <CurrentIcon className={`w-8 h-8 text-white ${!isComplete ? 'animate-pulse' : ''}`} />
-        </div>
-        <h3 className="text-xl font-semibold">
-          {isComplete ? "Analysis Complete!" : "Analyzing Your CV"}
-        </h3>
-        <p className="text-sm text-muted-foreground">
-          Processing <span className="font-medium">{fileName}</span>
-        </p>
+    <div className="cv-import-progress">
+      <div className="cv-import-loader"><LoadingSpinner /></div>
+      <div className="cv-import-file">
+        <span className="cv-import-eyebrow">YOUR DOCUMENT</span>
+        <p title={fileName}>{fileName}</p>
       </div>
-
-      {/* Progress Bar */}
-      <div className="space-y-2">
-        <Progress value={progress} className="h-2" />
-        <div className="flex justify-between text-xs text-muted-foreground">
-          <span>{Math.round(progress)}% complete</span>
-          <span>Less than a minute remaining</span>
-        </div>
+      <div className="cv-import-meter" role="progressbar" aria-label="CV analysis in progress" aria-valuetext="Processing your document">
+        <span />
       </div>
-
-      {/* Current Step */}
-      {!isComplete && (
-        <div className="bg-muted/50 rounded-lg p-4 space-y-3">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-              <CurrentIcon className="w-4 h-4 text-primary animate-pulse" />
-            </div>
-            <div className="flex-1">
-              <h4 className="font-medium text-sm">
-                {loadingSteps[currentStep]?.title}
-              </h4>
-              <p className="text-xs text-muted-foreground">
-                {loadingSteps[currentStep]?.description}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Completion State */}
-      {isComplete && (
-        <div className="bg-green-50 rounded-lg p-4 space-y-3 border border-green-200">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
-              <CheckCircle className="w-4 h-4 text-green-600" />
-            </div>
-            <div className="flex-1">
-              <h4 className="font-medium text-sm text-green-900">
-                Your profile is ready!
-              </h4>
-              <p className="text-xs text-green-700">
-                We've analyzed your CV and found great content to build your profile
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Encouraging Messages */}
-      <div className="text-center space-y-2">
-        <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-          <Sparkles className="w-3 h-3" />
-        <span>
-            {isComplete 
-              ? "Analysis complete, let's build something amazing!"
-              : currentStep === 0
-                ? "Reading your CV…"
-                : currentStep === 1
-                  ? "Sending to AI for analysis…"
-                  : currentStep === 2
-                    ? "Extracting your data…"
-                    : "Almost done, creating personalized insights…"
-            }
-          </span>
-          <Sparkles className="w-3 h-3" />
-        </div>
+      <div className="cv-import-status"><span>Analysis in progress</span><span>Keep this window open</span></div>
+      <div className="cv-import-explainer">
+        <h3>From your CV to your profile</h3>
+        <p>We read your document, identify your experience, education and skills, then prepare suggestions for your profile.</p>
+        <div className="cv-import-review-note">You’re in control. Review the results and choose what to add before anything changes on your profile.</div>
       </div>
+      <p className="cv-import-wait">Longer documents can take a little more time. Your results will appear here when they’re ready.</p>
     </div>
+  );
+}
+
+export function CVImportSteps({ step }: { step: "upload" | "parsing" | "results" | "error" }) {
+  const current = step === "results" ? 2 : step === "parsing" ? 1 : 0;
+  return (
+    <ol className="cv-import-steps" aria-label="CV import steps">
+      {["Choose CV", "Analyze", "Review"].map((label, index) => (
+        <li key={label} className={index <= current ? "is-active" : ""} aria-current={index === current ? "step" : undefined}>
+          <span className="cv-import-step-track" aria-hidden="true" />
+          <span><b>{String(index + 1).padStart(2, "0")}</b>{label}</span>
+        </li>
+      ))}
+    </ol>
   );
 }

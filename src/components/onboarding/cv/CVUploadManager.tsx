@@ -6,10 +6,11 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { CVDataService } from '@/services/cvDataService';
 import { CVUploadArea } from './CVUploadArea';
+import { CVImportSteps } from './CVLoadingProgress';
 import { CVProcessingStages } from './CVProcessingStages';
 import { CVAnalysisResults } from './CVAnalysisResults';
 import { CVUploadHistory } from './CVUploadHistory';
-import { AlertTriangle, RefreshCw, Clock, Zap } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Clock } from 'lucide-react';
 
 interface CVUploadManagerProps {
   open: boolean;
@@ -187,7 +188,7 @@ export function CVUploadManager({
       case 'upload':
         return (
           <div className="space-y-6">
-            <CVUploadArea onFileUpload={handleFileUpload} />
+            <CVUploadArea onFileUpload={handleFileUpload} hideHeading />
             
             <div className="flex justify-between items-center pt-4 border-t">
               <Button 
@@ -323,7 +324,6 @@ export function CVUploadManager({
       <DialogContent className="max-w-[56rem] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-primary" />
             {getDialogTitle()}
           </DialogTitle>
           <DialogDescription>
@@ -331,7 +331,8 @@ export function CVUploadManager({
           </DialogDescription>
         </DialogHeader>
         
-        <div className="mt-6">
+        <CVImportSteps step={currentStage === "results" ? "results" : currentStage === "processing" || currentStage === "analyzing" ? "parsing" : "upload"} />
+        <div>
           {renderStageContent()}
         </div>
       </DialogContent>

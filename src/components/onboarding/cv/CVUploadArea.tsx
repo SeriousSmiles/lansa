@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from "react";
-import { Upload, FileText, X } from "lucide-react";
+import { FileText, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -11,7 +11,7 @@ interface CVUploadAreaProps {
   hideHeading?: boolean;
 }
 
-export function CVUploadArea({ onFileUpload, className, hideHeading = false }: CVUploadAreaProps) {
+export function CVUploadArea({ onFileUpload, className }: CVUploadAreaProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -107,14 +107,15 @@ export function CVUploadArea({ onFileUpload, className, hideHeading = false }: C
         accept=".pdf"
         onChange={handleFileInputChange}
         className="hidden"
+        aria-label="Choose CV PDF"
       />
       
       {selectedFile ? (
         <div className="space-y-4">
-          <div className="flex items-center gap-3 p-4 border border-border rounded-lg bg-muted/50">
+          <div className="cv-import-selected">
             <FileText className="h-8 w-8 text-primary" />
-            <div className="flex-1">
-              <p className="font-medium text-foreground">{selectedFile.name}</p>
+            <div className="flex-1 min-w-0">
+              <p className="cv-import-filename">{selectedFile.name}</p>
               <p className="text-sm text-muted-foreground">
                 {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
               </p>
@@ -123,16 +124,16 @@ export function CVUploadArea({ onFileUpload, className, hideHeading = false }: C
               variant="outline"
               size="sm"
               onClick={handleRemoveFile}
-              className="text-red-600 hover:text-red-700 border-red-200"
+              aria-label="Remove selected file"
+              className="text-muted-foreground"
             >
               <X className="h-4 w-4" />
             </Button>
           </div>
           
           <div className="flex gap-3">
-            <Button onClick={handleUpload} className="flex-1">
-              <Upload className="h-4 w-4 mr-2" />
-              Analyze CV
+            <Button onClick={handleUpload} className="flex-1 min-w-0">
+              Analyze my CV
             </Button>
             <Button variant="outline" onClick={handleRemoveFile}>
               Change File
@@ -142,39 +143,29 @@ export function CVUploadArea({ onFileUpload, className, hideHeading = false }: C
       ) : (
         <div
           className={cn(
-            "relative w-full h-48 rounded-lg border-2 border-dashed border-muted-foreground/25 bg-muted/50 hover:border-muted-foreground/50 transition-colors cursor-pointer",
-            isDragging && "border-primary bg-primary/10"
+            "cv-import-dropzone",
+            isDragging && "is-dragging"
           )}
           onDragEnter={handleDragEnter}
           onDragLeave={handleDragLeave}
           onDragOver={handleDragOver}
           onDrop={handleDrop}
-          onClick={() => fileInputRef.current?.click()}
         >
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
-            <div className="rounded-full bg-muted p-3">
-              {isDragging ? (
-                <Upload className="h-8 w-8 text-primary animate-bounce" />
-              ) : (
-                <FileText className="h-8 w-8 text-muted-foreground" />
-              )}
-            </div>
+          <div className="cv-import-drop-inner">
+            <span className="cv-import-document" aria-hidden="true"><FileText className="h-7 w-7" /></span>
             <div className="space-y-2">
-              {(isDragging || !hideHeading) && (
-                <p className="text-lg font-medium text-foreground">
-                  {isDragging ? "Drop your CV here" : "Upload your CV/Resume"}
-                </p>
-              )}
+              <p className="text-lg font-medium text-foreground">
+                  {isDragging ? "Drop your CV here" : "Your next chapter starts here"}
+              </p>
               <p className="text-sm text-muted-foreground">
-                Drag & drop your PDF file or click to browse
+                Choose your CV, or drop it here
               </p>
               <p className="text-xs text-muted-foreground">
-                PDF files only • Max size: 10MB
+                PDF · Up to 10 MB
               </p>
             </div>
-            <Button variant="outline" className="mt-2">
-              <Upload className="h-4 w-4 mr-2" />
-              Choose File
+            <Button className="cv-import-choose" onClick={() => fileInputRef.current?.click()}>
+              Choose my CV
             </Button>
           </div>
         </div>

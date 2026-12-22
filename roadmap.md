@@ -139,3 +139,7 @@
 - [x] Last screen's button continues to sign up or log in (owner's choice)
 - [x] Moved: welcome screens now appear once right after a new member finishes setup, never in front of log in or sign up
 - [x] Split into two journeys: event screens after a first RSVP; new LANSA screens per account type (job seeker, employer, mentor) for every set-up member, new and returning
+
+## CV import presentation
+- [x] Clean shared CV import drawer and upload area; one title, three-step progression and LANSA confetti loader.
+- [x] Shared processing display without timer-generated completion claims; verified upload/file removal and processing presentation on phone and desktop with isolated checks.
