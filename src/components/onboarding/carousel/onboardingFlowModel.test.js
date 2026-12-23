@@ -1,7 +1,20 @@
 import { describe, it, expect } from 'bun:test';
-import { resumeStep, progressFor, isSwipeable, shouldAutoCompleteLegacy, sanitizeDraft, validateSeekerIdentity, validateSkills, validateCompanyName, validateWebsite, seekerVisibilitySummary, validateProfilePhoto, addSkill, FLOW_VERSION, companyNameCheck, canContinueWithName, normalizeCompanyName } from './onboardingFlowModel';
+import { resumeStep, progressFor, isSwipeable, shouldAutoCompleteLegacy, sanitizeDraft, validateSeekerIdentity, validateSkills, validateCompanyName, validateWebsite, seekerVisibilitySummary, validateProfilePhoto, addSkill, FLOW_VERSION, companyNameCheck, canContinueWithName, normalizeCompanyName, seekerBackgroundAction } from './onboardingFlowModel';
 
 describe('onboarding flow rules', () => {
+  it('an accepted CV enables Continue without a duplicate manual entry, even with no imported background', () => {
+    expect(seekerBackgroundAction('', false, true)).toBe('continue');
+  });
+  it('saved experience or education enables Continue on revisiting the step', () => {
+    expect(seekerBackgroundAction('  ', true, false)).toBe('continue');
+  });
+  it('uploading or skipping without accepting a CV does not count as saved background', () => {
+    expect(seekerBackgroundAction('', false, false)).toBe('blocked');
+  });
+  it('a new manual entry is still saved after a CV import', () => {
+    expect(seekerBackgroundAction('Hotel internship', true, true)).toBe('add');
+    expect(seekerBackgroundAction('University course', false, false)).toBe('add');
+  });
   it('open v2 seeker draft is not auto-completed from career_path alone', () => {
     expect(shouldAutoCompleteLegacy({ flow_version: FLOW_VERSION, user_intent: 'job_seeker' }, 'student')).toBe(false);
     expect(shouldAutoCompleteLegacy({ user_intent: 'job_seeker' }, 'student')).toBe(true);

@@ -18,7 +18,7 @@ import { useAuth } from "@/contexts/AuthContext";
 interface CVUploadModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onComplete: () => void;
+  onComplete: (outcome: 'applied' | 'skipped') => void;
 }
 
 type CVUploadStep = 'upload' | 'parsing' | 'results' | 'error';
@@ -145,7 +145,7 @@ export function CVUploadModal({ open, onOpenChange, onComplete }: CVUploadModalP
       }
 
       await CVDataService.applyCVDataToProfile(user.id, convertedData);
-      onComplete();
+      onComplete('applied');
     } catch (error) {
       console.error('Error applying CV data:', error);
       throw error; // Re-throw to show error to user
@@ -153,7 +153,7 @@ export function CVUploadModal({ open, onOpenChange, onComplete }: CVUploadModalP
   };
 
   const handleSkip = () => {
-    onComplete();
+    onComplete('skipped');
   };
 
   const resetModal = () => {

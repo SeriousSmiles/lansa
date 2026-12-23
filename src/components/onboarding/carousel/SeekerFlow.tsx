@@ -11,7 +11,7 @@ import { saveDraft, type DraftInputs } from "./onboardingDraftService";
 import { afterSetupPath, peekEventReturn } from "@/lib/events/eventReturn";
 import { fillBlanks, type SetupPrefill } from "@/lib/events/eventSetupHint";
 import { Info } from "lucide-react";
-import { SEEKER_STEPS, progressFor, resumeStep, validateSeekerIdentity, validateSkills, addSkill, seekerVisibilitySummary, validateProfilePhoto, type Errors } from "./onboardingFlowModel";
+import { SEEKER_STEPS, progressFor, resumeStep, validateSeekerIdentity, validateSkills, addSkill, seekerVisibilitySummary, validateProfilePhoto, seekerBackgroundAction, type Errors } from "./onboardingFlowModel";
 import introImg from "@/assets/landing/people/p7-blazer-laptop.jpg";
 import doneImg from "@/assets/landing/people/p3-desk-certificate.jpg";
 
@@ -50,6 +50,8 @@ export function SeekerFlow({ userId, draft, setDraft, onChangeRole, onFinish, pr
   const [bgKind, setBgKind] = useState<'experience' | 'education'>('experience');
   const [bg, setBg] = useState({ title: '', description: '', startYear: '' });
   const [cvOpen, setCvOpen] = useState(false);
+  const [cvRefreshing, setCvRefreshing] = useState(false);
+  const [cvAccepted, setCvAccepted] = useState(draft?.cv_accepted === true);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
@@ -109,7 +111,7 @@ export function SeekerFlow({ userId, draft, setDraft, onChangeRole, onFinish, pr
         const { error } = await supabase.from('user_profiles').upsert({ user_id: userId, ...fields, updated_at: new Date().toISOString() } as never, { onConflict: 'user_id' });
         if (error) throw error;
       }
-      const next = await saveDraft(userId, draft, { user_intent: 'job_seeker', step: to }, extra);
+      const next = await saveDraft(userId, draft, { user_intent: 'job_seeker', step: to, ...(cvAccepted ? { cv_accepted: true } : {}) }, extra);
       setDraft(next);
       setErrors({}); setDir(d); setStep(to);
     } catch {
@@ -123,10 +125,10 @@ export function SeekerFlow({ userId, draft, setDraft, onChangeRole, onFinish, pr
 
   const vis = seekerVisibilitySummary(p.is_public, p.visible_to_employers);
   const fullName = `${p.first_name} ${p.last_name}`.trim();
-  const bgLines = [...p.experiences, ...p.education].map((x: any) => x?.title).filter(Boolean);
+  const bgLines = [...p.experiences, ...p.education].map((x: any) => x?.title || x?.degree || x?.institution).filter(Boolean);
   const preview = <MiniProfileCard name={fullName} title={p.title} location={p.location} goal={p.professional_goal} skills={p.skills} photo={p.profile_image} visibility={step === 'visibility' || step === 'done' ? vis.badge : undefined} background={bgLines} />;
   const prog = progressFor('job_seeker', step);
-  const common = { stepKey: step, direction: dir, progress: prog, busy, error: saveError };
+  const common = { stepKey: step, direction: dir, progress: prog, busy: busy || cvRefreshing, error: saveError };
 
   if (!loaded) {
     return <CarouselFrame {...common} title="Loading your profile" error={saveError} onNext={saveError ? () => { setSaveError(null); loadProfile(); } : undefined} nextLabel="Try again" />;
@@ -221,7 +223,7 @@ export function SeekerFlow({ userId, draft, setDraft, onChangeRole, onFinish, pr
       );
     }
     case 'background': {
-      const has = bg.title.trim().length > 0;
+      const action = seekerBackgroundAction(bg.title, bgLines.length > 0, cvAccepted);
       const year = parseInt(bg.startYear, 10);
       const add = () => {
         const e: Errors = {};
@@ -237,7 +239,8 @@ export function SeekerFlow({ userId, draft, setDraft, onChangeRole, onFinish, pr
       return (
         <CarouselFrame {...common} aside={preview} title="Add one thing you’ve done" lead="A job, internship or study. Import a CV instead, or add more later from your profile."
           onBack={() => back('skills')} onSkip={() => go('visibility')} skipLabel={bgLines.length ? 'Continue' : 'Skip'}
-          nextLabel="Save and continue" nextDisabled={!has} onNext={add}>
+          nextLabel={action === 'continue' ? 'Continue' : 'Save and continue'} nextDisabled={action === 'blocked'} onNext={() => action === 'continue' ? go('visibility') : add()}>
+          {cvAccepted && <p className="ob-note is-info" role="status">Your CV is saved to your profile. Continue to the next step, or add another experience or qualification below.</p>}
           {bgLines.length > 0 && <p className="ob-hint">Already on your profile: {bgLines.slice(0, 3).join(', ')}</p>}
           <div className="ob-seg" role="tablist" aria-label="Type">
             <button type="button" role="tab" aria-selected={bgKind === 'experience'} onClick={() => setBgKind('experience')}>Experience</button>
@@ -256,7 +259,19 @@ export function SeekerFlow({ userId, draft, setDraft, onChangeRole, onFinish, pr
             <button type="submit" hidden />
           </form>
           <button type="button" className="ob-alt" onClick={() => setCvOpen(true)}><FileUp className="h-4 w-4" />Import from my CV instead</button>
-          <CVUploadModal open={cvOpen} onOpenChange={setCvOpen} onComplete={() => { setCvOpen(false); loadProfile(); }} />
+          <CVUploadModal open={cvOpen} onOpenChange={setCvOpen} onComplete={async (outcome) => {
+            setCvOpen(false); setCvRefreshing(true); setSaveError(null);
+            if (outcome === 'applied') setCvAccepted(true);
+            try {
+              await loadProfile();
+              if (outcome === 'applied') {
+                const next = await saveDraft(userId, draft, { user_intent: 'job_seeker', step: 'background', cv_accepted: true });
+                setDraft(next);
+              }
+            } catch {
+              setSaveError('Your CV is saved. We couldn’t save your setup progress yet; press Continue to try again.');
+            } finally { setCvRefreshing(false); }
+          }} />
         </CarouselFrame>
       );
     }

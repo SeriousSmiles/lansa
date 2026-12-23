@@ -103,6 +103,12 @@ export function validateSkills(skills: string[]): Errors {
   return {};
 }
 
+/** Saved CVs/background satisfy this step; only a new manual entry needs saving. */
+export function seekerBackgroundAction(title: string, hasSavedBackground: boolean, cvAccepted: boolean): 'add' | 'continue' | 'blocked' {
+  if (title.trim()) return 'add';
+  return hasSavedBackground || cvAccepted ? 'continue' : 'blocked';
+}
+
 export function validateCompanyName(name: string): Errors {
   const n = name.trim();
   if (!n) return { name: 'Add your company name' };

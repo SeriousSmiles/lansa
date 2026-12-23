@@ -1,4 +1,9 @@
 # Roadmap
+## CV import during seeker setup
+- [x] Recognize accepted CV details and enable the main Continue action without duplicate manual entry.
+- [x] Remember acceptance on the account setup draft and distinguish acceptance from skipping or analysis.
+- [x] Verify phone/desktop imports, skips, resumed setup, existing education, and new manual entries; run regression tests.
+
 ## "Lansa got a new look" newsletter
 - [x] Newsletter email with nine photo visuals, audience badges, single, two and three column sections and a "See all the changes" button.
 - [x] Newsletter unsubscribe: signed link in the footer and one-click inbox headers, opt-out page that works signed out, and sending to members locked to recorded opt-ins that have not unsubscribed.
